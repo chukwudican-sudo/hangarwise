@@ -23,7 +23,7 @@ with DAG(
     },
     params={
         "job_name": Param(
-            "platform_check_hello",
+            "dev_platform_check_hello",
             type="string",
             description="Name of the Databricks job to run",
         )
