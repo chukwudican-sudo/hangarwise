@@ -1,0 +1,253 @@
+"""Turn the measured results into docs/benchmarks.md.
+
+  python -m benchmarks.report
+
+Every number and every comparison in the report is worked out here from the result files. The fixed
+sentences only describe how it was measured.
+"""
+
+from statistics import median
+
+from benchmarks.planner import NAME as PLANNER
+from benchmarks.refresh import NAME as REFRESH
+from benchmarks.refresh import STEPS
+from benchmarks.results import FOLDER, load
+from benchmarks.spark_vs_pandas import NAME as SPARK
+
+REPORT = FOLDER.parent / "benchmarks.md"
+LABELS = {"pandas": "pandas", "spark": "Spark"}
+GAVE_UP = {
+    "over_memory": "stopped, over the memory budget",
+    "over_time": "stopped, over 30 minutes",
+}
+
+
+def _seconds(value: float) -> str:
+    if value < 1:
+        return f"{value:.3f} s"
+    return f"{value:.1f} s" if value < 120 else f"{value / 60:.1f} min"
+
+
+def _source(context: dict[str, str]) -> str:
+    return (
+        f"Made by `{context['command']}` on {context['date']}, commit `{context['commit']}`,"
+        f" on an {context['machine']}. Data: {context['data']}."
+    )
+
+
+def _table(header: list[str], rows: list[list[str]]) -> list[str]:
+    line = "| " + " | ".join(header) + " |"
+    return [line, "|" + " --- |" * len(header), *("| " + " | ".join(r) + " |" for r in rows)]
+
+
+def middle(runs: list[dict], size: int, engine: str) -> dict | None:
+    """The middle time, the range and the highest memory. None if this combination gave up."""
+    mine = [r for r in runs if r["engines"] == size and r["engine"] == engine]
+    if not mine or any(r["outcome"] != "ok" for r in mine):
+        return None
+    times = [r["seconds"] for r in mine]
+    return {
+        "seconds": median(times),
+        "low": min(times),
+        "high": max(times),
+        "peak_gb": max(r["peak_gb"] for r in mine),
+        "runs": len(mine),
+    }
+
+
+def verdict(runs: list[dict], sizes: list[int]) -> str:
+    """Who was faster at which size, in words."""
+    faster = {}
+    for size in sizes:
+        pandas, spark = middle(runs, size, "pandas"), middle(runs, size, "spark")
+        if pandas and spark:
+            faster[size] = "pandas" if pandas["seconds"] <= spark["seconds"] else "spark"
+        elif pandas or spark:
+            faster[size] = "pandas" if pandas else "spark"
+    won = {e: [s for s in sizes if faster.get(s) == e] for e in LABELS}
+
+    def named(found: list[int]) -> str:
+        return " and ".join(f"{size:,}" for size in found)
+
+    if not won["spark"]:
+        return f"pandas was faster at every size measured, up to {max(sizes):,} engines."
+    if not won["pandas"]:
+        return "Spark was faster at every size measured."
+    only = [s for s in won["spark"] if middle(runs, s, "pandas") is None]
+    text = f"pandas was faster at {named(won['pandas'])} engines, Spark at {named(won['spark'])}."
+    if only:
+        text += f" At {named(only)} engines, pandas didn't finish within the memory budget."
+    return text
+
+
+def spark_section(results: dict) -> list[str]:
+    runs = results["runs"]
+    sizes = sorted(int(size) for size in results["fleets"])
+    rows = []
+    for size in sizes:
+        fleet = results["fleets"][str(size)]
+        for engine in LABELS:
+            found = middle(runs, size, engine)
+            mine = [r for r in runs if r["engines"] == size and r["engine"] == engine]
+            if found:
+                time = _seconds(found["seconds"])
+                spread = f"{_seconds(found['low'])} to {_seconds(found['high'])}"
+                memory = f"{found['peak_gb']:.1f} GB"
+            else:
+                time = next((GAVE_UP[r["outcome"]] for r in mine if r["outcome"] != "ok"), "–")
+                spread, memory = "–", "–"
+            rows.append(
+                [f"{size:,}", f"{fleet['readings']:,}", LABELS[engine], time, spread, memory]
+            )
+    steps = []
+    for size in sizes:
+        for engine in LABELS:
+            mine = [r for r in runs if r["engines"] == size and r["engine"] == engine]
+            if middle(runs, size, engine):
+                parts = [
+                    median(r["steps"].get(name, 0) for r in mine)
+                    for name in ("start", "readings", "flags", "features")
+                ]
+                steps.append(
+                    [f"{size:,}", LABELS[engine], *(_seconds(p) if p else "–" for p in parts)]
+                )
+    return [
+        "## Spark or pandas?",
+        "",
+        verdict(runs, sizes),
+        "",
+        "The same work, from landing files to clean readings, quarantined copies, untrusted sensor"
+        " values and features. Spark uses the functions of the pipeline itself. The pandas version"
+        " (`benchmarks/in_pandas.py`) is the simple one: everything in memory at once. A test"
+        " proves that both give the same answer.",
+        "",
+        *_table(["Engines", "Readings", "Version", "Time", "Range", "Highest memory"], rows),
+        "",
+        "Where the time goes (middle values; Spark also needs time to start):",
+        "",
+        *_table(["Engines", "Version", "Start", "Readings", "Flags", "Features"], steps),
+        "",
+        "What this does and doesn't show:",
+        "",
+        "- Both ran on one laptop. Spark used 4 cores, pandas mostly uses one. Spark's real"
+        " strength, spreading work over many machines, isn't measured here.",
+        f"- Every run was a fresh program, with a budget of {results['budget_gb']:.0f} GB of"
+        " memory. Spark was told to use at most 4 GB for its data.",
+        "- A cleverer pandas program could work through the engines in groups and need less memory."
+        " That is more code to write and to test, and Spark does it by itself.",
+        "- Every engine flew 100 times. The engines are copies of NASA's train engines with a"
+        " little noise.",
+        "",
+        _source(results["context"]),
+        "",
+    ]
+
+
+def refresh_section(results: dict) -> list[str]:
+    rows, steps = [], []
+    for full in results["everything"]:
+        size = full["days"]
+        new = [r["steps"] for r in results["new_day"] if r["days"] == size]
+        one = median(sum(s.values()) for s in new)
+        everything = sum(full["steps"].values())
+        rows.append(
+            [f"{size}", _seconds(one), _seconds(everything), f"{everything / one:.0f} times"]
+        )
+        steps.append(
+            [f"{size}", "new day", *(_seconds(median(s[name] for s in new)) for name in STEPS)]
+        )
+        steps.append([f"{size}", "everything", *(_seconds(full["steps"][n]) for n in STEPS)])
+        share = (full["steps"]["checks"] + full["steps"]["snapshots"]) / everything
+    return [
+        "## Only the new day, or everything again?",
+        "",
+        "The simulated fleet of 240 aircraft. After so many days, either one new day is added to"
+        " the tables, or all of them are built again from the landing files.",
+        "",
+        *_table(["Days", "One new day", "Everything", "Everything takes"], rows),
+        "",
+        *_table(["Days", "", *(name.capitalize() for name in STEPS)], steps),
+        "",
+        f"- Both ways end with the same content in all {results['tables_compared']} tables, checked"
+        " value by value with a checksum.",
+        f"- The quality checks and the frozen snapshots are made day by day, also in a full"
+        f" rebuild, because every day is judged on what was known on that day. After {size} days"
+        f" they take {share:.0%} of a full rebuild.",
+        "- One new day is the middle of three days in a row. Everything was measured once.",
+        "- Spark's own start isn't included. It is the same for both.",
+        "",
+        _source(results["context"]),
+        "",
+    ]
+
+
+def planner_section(results: dict) -> list[str]:
+    rows = [
+        [
+            f"{r['base_size']:,}",
+            f"{r['swaps_planned']:.0f}",
+            _seconds(r["median_s"]),
+            _seconds(r["worst_s"]),
+            f"{r['proved_best']} of {r['evenings']}",
+            f"{r['fallbacks'] + r['infeasible']}",
+        ]
+        for r in results["sizes"]
+    ]
+    first, last = results["sizes"][0], results["sizes"][-1]
+    return [
+        "## How big can the planner get?",
+        "",
+        "One plan for the next 30 days, for one base. The evenings come from simulated validation"
+        " fleets with 30 aircraft per base. Bigger bases are several of those put together, with"
+        " all their crews, slots and spares.",
+        "",
+        *_table(
+            ["Aircraft", "Swaps planned", "Time", "Slowest", "Proved best", "Fallback or no plan"],
+            rows,
+        ),
+        "",
+        "- The solver uses one core. Every plan is also checked by separate code, which isn't"
+        " included in the time.",
+        f"- {last['base_size'] // first['base_size']} times as many aircraft take"
+        f" {last['median_s'] / first['median_s']:.0f} times as long.",
+        "- Bases with several engine models, where not every spare fits, weren't tested.",
+        "",
+        _source(results["context"]),
+        "",
+    ]
+
+
+SECTIONS = {SPARK: spark_section, REFRESH: refresh_section, PLANNER: planner_section}
+
+
+def build() -> str:
+    lines = [
+        "# Benchmarks",
+        "",
+        "How fast, how much memory, and from which size on. Every number comes from a script in"
+        " `benchmarks/`, and the raw results are in `docs/benchmarks/`. Made by"
+        " `python -m benchmarks.report`.",
+        "",
+        "All engines are simulated: NASA C-MAPSS data, with synthetic copies.",
+        "",
+    ]
+    for name, section in SECTIONS.items():
+        if results := load(name):
+            lines += section(results)
+    lines += [
+        "## Measured elsewhere",
+        "",
+        "- Data problems caught: [data-quality-report.md](data-quality-report.md)",
+        "- How good the predictions are: [official-test-report.md](official-test-report.md) and"
+        " [calibration-study.md](calibration-study.md)",
+        "- What the plans achieve: [backtest-report.md](backtest-report.md),"
+        " [sensitivity-report.md](sensitivity-report.md) and"
+        " [scenarios-report.md](scenarios-report.md)",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    REPORT.write_text(build())
+    print(f"wrote {REPORT.name}")

@@ -19,7 +19,7 @@ LEVEL = 0.95
 CODE = ("optimizer", "simulator", "ml", "pipelines", "config")
 
 
-def clean_commit() -> str:
+def clean_commit(code: tuple[str, ...] = CODE) -> str:
     """The commit a result comes from. Refuses if the code was changed since."""
 
     def git(*args: str) -> str:
@@ -27,7 +27,7 @@ def clean_commit() -> str:
             ["git", *args], cwd=REPO, capture_output=True, text=True, check=True
         ).stdout.strip()
 
-    if changed := git("status", "--porcelain", "--", *CODE):
+    if changed := git("status", "--porcelain", "--", *code):
         raise RuntimeError(f"Commit first, so the result belongs to exact code:\n{changed}")
     return git("rev-parse", "--short", "HEAD")
 
