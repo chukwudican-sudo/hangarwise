@@ -110,6 +110,18 @@ def test_every_scenario_gives_a_checked_plan(world, tonight):
     assert planned["c3-s10"] > 5
 
 
+def test_the_planner_knows_the_scenario(tonight, monkeypatch):
+    from optimizer import tonight as module
+
+    problems, real = [], module.make_plan
+    monkeypatch.setattr(
+        module, "make_plan", lambda problem, *rest: problems.append(problem) or real(problem, *rest)
+    )
+    tonight(Scenario(3, 20))
+    assert problems and {problem.shop_days for problem in problems} == {20}
+    assert {problem.swap_days for problem in problems} == {4}
+
+
 def test_fewer_crews_never_make_the_plan_cheaper(tonight, world):
     """The wow of the dashboard: go from 3 crews to 2 and 1, and see what it costs."""
     expected = []

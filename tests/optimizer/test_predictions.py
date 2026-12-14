@@ -95,12 +95,14 @@ def model(training):
 def test_frozen_model_gives_the_prediction_for_this_engine_and_flight(small_world, prepared, model):
     predictions = model.predict(prepared)
     fleet = FleetSimulator(small_world)
-    for _ in range(12):
-        fleet.step([])
+    # Some swaps on the first day, so that a few engines are brand new when we look.
+    for day in range(7):
+        fleet.step(fleet.view().aircraft["aircraft_id"].tolist()[::5] if day == 0 else [])
     view = fleet.view()
     got = Frozen(prepared, predictions)(view)
     now = view.aircraft.set_index("aircraft_id")
     assert set(got.index) == set(now[(now["status"] == FLYING) & (now["cycles"] > 0)].index)
+    assert now.loc[got.index, "cycles"].min() <= 5
     name = got.index[7]
     mine = (prepared["engine_lifecycle_id"] == now.at[name, "engine_lifecycle_id"]) & (
         prepared["cycle"] == now.at[name, "cycles"]
@@ -127,6 +129,9 @@ def test_retraining_uses_only_failures_that_were_seen(small_world, prepared, mod
     assert forecaster.log and all(entry["day"] % 7 == 0 for entry in forecaster.log)
     for entry in forecaster.log:
         assert entry["failures"] == len(seen[entry["day"]])
+    # The same failures would give the same model, so it only trains when there is a new one.
+    learned = [entry["failures"] for entry in forecaster.log]
+    assert learned == sorted(set(learned))
 
 
 def test_before_the_first_failure_retrained_equals_frozen(small_world, prepared, model, training):

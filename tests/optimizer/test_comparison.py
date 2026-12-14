@@ -14,6 +14,7 @@ from optimizer.compare import Difference, difference
 from optimizer.measure import METRICS, by_day, measure
 from optimizer.runs import Run, execute
 from optimizer.settings import TITLES, load_settings
+from optimizer.situation import Durations
 from optimizer.tune import best, optimizer_candidates, rank, simple_candidates
 from simulator.policies import fixed_interval, simulate
 
@@ -171,6 +172,9 @@ def test_changed_assumptions_reach_the_simulator_and_the_planner(prepared):
     one = execute(Run("backtest", 5, "optimizer", settings, costs=COSTS, changes={"crews": 1}))
     assert slow["downtime"] > usual["downtime"]
     assert one["cost"] != usual["cost"]
+    changes = {"swap_days": 8, "repair_days": 12, "shop_days": 15}
+    policy = runs.make_policy(Run("backtest", 5, "optimizer", settings, changes=changes))
+    assert policy.durations == Durations(**changes)
     # If the planner didn't know about the change, it would ask for what isn't there.
     assert slow["refused"] <= 1 and one["refused"] <= 1
 
