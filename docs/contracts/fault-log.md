@@ -28,7 +28,7 @@ A reading is never part of two problems, so a missed problem can't hide behind a
 | sensor_dropout | corruption | One sensor is empty for several flights | Flag, mask that sensor |
 | stuck_sensor | corruption | One sensor repeats its last value for many flights. Only used on sensors that never do this naturally | Flag, mask that sensor |
 | unit_drift | corruption | One base sends temperatures in kelvin instead of rankine for a day | Stop the pipeline |
-| schema_drift | corruption | Files from one day carry a column nobody announced | Rescue the column, alert, continue |
+| schema_drift | corruption | All regular files of one day carry a column nobody announced | Rescue the column, alert, continue |
 | volume_anomaly | corruption | Most of one base's readings for a day never arrive | Stop the pipeline |
 | late_arrival | legitimate | A reading arrives hours or days after the flight | Merge into place |
 | out_of_order | legitimate | Two flights of one engine arrive in the wrong order | Order by cycle |

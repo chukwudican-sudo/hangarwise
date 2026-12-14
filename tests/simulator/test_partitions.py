@@ -4,7 +4,10 @@ import pandas as pd
 import pytest
 
 from simulator.partitions import PARTITIONS_FILE, load_partitions, only, split
-from simulator.source import SUBSETS
+from simulator.policies import fixed_interval
+from simulator.profile import RUNS_FILE, STATS_FILE, sensor_runs, sensor_stats
+from simulator.run import run_simulation
+from simulator.source import SOURCE_DIR, SUBSETS, load_train
 
 
 def engine_keys(table):
@@ -50,3 +53,23 @@ def test_committed_split_is_the_one_the_code_makes():
         zip(SUBSETS, (100, 260, 100, 249), strict=True)
     )
     pd.testing.assert_frame_equal(committed, split(committed[["subset", "unit"]]))
+
+
+@pytest.mark.parametrize("partition", ["validation", "backtest"])
+def test_the_fleet_only_flies_engines_from_its_own_partition(inputs, config, partition):
+    """The most important test in the project. If the fleet copied engines that the model was
+    trained on, every result after this point would be worthless."""
+    simulation = run_simulation(inputs, config, 5, partition, fixed_interval(35), {})
+    allowed = engine_keys(inputs.partitions[inputs.partitions["partition"] == partition])
+    used = engine_keys(simulation.world.truth)
+    assert used <= allowed
+    others = engine_keys(inputs.partitions[inputs.partitions["partition"] != partition])
+    assert not used & others
+
+
+@pytest.mark.skipif(not (SOURCE_DIR / "SHA256").exists(), reason="needs NASA's data")
+def test_committed_statistics_come_from_train_engines_only():
+    """Runs on a computer that has the data. Rebuilds both files from train engines alone."""
+    train = only(load_train(), "train", load_partitions())
+    pd.testing.assert_frame_equal(pd.read_csv(STATS_FILE), sensor_stats(train))
+    pd.testing.assert_frame_equal(pd.read_csv(RUNS_FILE), sensor_runs(train))
