@@ -4,7 +4,7 @@
 
 A predictive-maintenance data platform for a simulated fleet of jet engines. It ingests sensor readings, cleans and models them in a lakehouse, predicts how many cycles each engine has left, and plans maintenance with an optimizer.
 
-**Status: in progress.** Phase 3 of 9 is done: the project foundation, the fleet simulator, and the pipeline up to clean, checked tables. There are no model or maintenance results yet.
+**Status: in progress.** Phase 4 of 9 is done: the project foundation, the fleet simulator, and the full data pipeline from landing files to a star schema. There are no model or maintenance results yet.
 
 ## Run the tests
 
