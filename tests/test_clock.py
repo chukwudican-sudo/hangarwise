@@ -5,7 +5,16 @@ import random
 
 import pytest
 
-from pipelines.clock import Entry, Event, Next, Step, _quoted, next_step
+from pipelines.clock import (
+    Entry,
+    Event,
+    ModelStep,
+    Next,
+    Step,
+    _quoted,
+    next_model_step,
+    next_step,
+)
 
 START = dt.date(2026, 1, 1)
 DAYS = 10
@@ -98,3 +107,47 @@ def test_interruptions_anywhere_never_skip_or_repeat_a_finished_day(seed):
 def test_error_messages_are_safe_to_store():
     assert _quoted(None) == "NULL"
     assert _quoted("it's 70% \\ of 'YVR'") == "'it\\'s 70% \\\\ of \\'YVR\\''"
+
+
+# --- The model's own schedule -----------------------------------------------------------------
+
+
+def done(last, *extra):
+    """Days 0 to last processed, plus other entries."""
+    return entries(*[(n, Event.PROCESSED) for n in range(last + 1)]) + entries(*extra)
+
+
+def test_model_waits_until_a_day_is_finished():
+    assert next_model_step([], START, 30) is None
+    assert next_model_step(entries((0, Event.DELIVERED)), START, 30) is None
+
+
+def test_first_model_is_trained_before_the_first_prediction():
+    assert next_model_step(done(2), START, 30) == ModelStep(day(0), [day(0), day(1), day(2)])
+
+
+def test_predictions_never_cross_a_training_day():
+    """Day 7 is a training day. Days 0 to 6 must not get predictions from that newer model."""
+    step = next_model_step(done(20, (0, Event.TRAINED)), START, 30)
+    assert step == ModelStep(None, [day(n) for n in range(7)])
+    scored = [(n, Event.SCORED) for n in range(7)]
+    step = next_model_step(done(20, (0, Event.TRAINED), *scored), START, 30)
+    assert step == ModelStep(day(7), [day(n) for n in range(7, 14)])
+
+
+def test_catching_up_predicts_every_day_once_and_trains_every_week():
+    logbook, trained, scored = done(29), [], []
+    while (step := next_model_step(logbook, START, 30)) is not None:
+        if step.train:
+            trained.append(step.train)
+            logbook.append(Entry(step.train, Event.TRAINED))
+        scored += step.score
+        logbook += [Entry(date, Event.SCORED) for date in step.score]
+    assert trained == [day(n) for n in (0, 7, 14, 21, 28)]
+    assert scored == [day(n) for n in range(30)]
+
+
+def test_model_events_never_move_the_replay():
+    plain = done(3, (4, Event.GATE_CLOSED))
+    busy = plain + entries((0, Event.TRAINED), (0, Event.SCORED), (3, Event.SCORED))
+    assert next_step(busy, START, DAYS) == next_step(plain, START, DAYS)

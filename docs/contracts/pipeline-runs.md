@@ -28,6 +28,8 @@ Airflow keeps no state of its own that matters. If it is wiped, the replay conti
 | gate_closed | The quality gate stopped the pipeline on this day |
 | corrected | A corrected file for this day has landed |
 | failed | Something else went wrong. See the Databricks run |
+| trained | The model was retrained as of this day. The new version is only promoted if it is better |
+| scored | Every flying engine has a prediction for this day |
 
 ## How the next step is chosen
 

@@ -1,0 +1,56 @@
+# The two model jobs. They run under different logins on purpose: the one that predicts every day must
+# not be able to read the labels that the other one learns from.
+
+resources:
+  jobs:
+    train:
+      name: ${var.prefix}train
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      run_as:
+        service_principal_name: ${var.trainer_login}
+      permissions:
+        - service_principal_name: ${var.pipeline_login}
+          level: CAN_MANAGE_RUN
+      parameters:
+        - name: date
+          default: "2026-01-01"
+      environments:
+        - environment_key: ml
+          spec: &ml-environment
+            environment_version: "5"
+            dependencies:
+              - xgboost==3.1.1
+              - PyYAML==6.0.3
+      tasks:
+        - task_key: train
+          environment_key: ml
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../../ml/jobs/train.py
+            parameters: ["--target", "${bundle.target}", "--date", "{{job.parameters.date}}"]
+
+    score:
+      name: ${var.prefix}score
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      run_as:
+        service_principal_name: ${var.pipeline_login}
+      permissions:
+        - service_principal_name: ${var.pipeline_login}
+          level: CAN_MANAGE_RUN
+      parameters:
+        - name: date
+          default: "2026-01-01"
+      environments:
+        - environment_key: ml
+          spec: *ml-environment
+      tasks:
+        - task_key: score
+          environment_key: ml
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../../ml/jobs/score.py
+            parameters: ["--target", "${bundle.target}", "--date", "{{job.parameters.date}}"]

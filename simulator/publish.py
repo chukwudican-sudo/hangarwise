@@ -151,18 +151,16 @@ def check(
         except (SqlError, PermissionDenied):
             return "refused"
 
-    logins = {name: identity_client(env, name) for name in ("pipeline", "backtest", "ci")}
+    logins = {
+        name: identity_client(env, name) for name in ("pipeline", "trainer", "backtest", "ci")
+    }
     for (schema, name), table in tables.items():
         full, size = f"{target.schema(schema)}.{name}", len(table)
         answers = {"owner": count(target.client, full)}
         answers |= {login: count(client, full) for login, client in logins.items()}
-        secret = schema == "eval_truth"
-        expected = {
-            "owner": size,
-            "pipeline": "refused" if secret else size,
-            "backtest": size,
-            "ci": "refused",
-        }
+        # The pipeline login makes the daily predictions, so it sees neither labels nor truth.
+        expected = {"owner": size, "pipeline": "refused", "backtest": size, "ci": "refused"}
+        expected["trainer"] = "refused" if schema == "eval_truth" else size
         results.append((f"{schema}.{name}: {answers}", answers == expected))
 
     def can_read_files(client: WorkspaceClient, path: str) -> bool:

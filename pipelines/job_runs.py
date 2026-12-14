@@ -24,13 +24,14 @@ def _parameters(run: Run) -> dict[str, str]:
     return {p.name: p.value or p.default for p in run.job_parameters or []}
 
 
-def run_pipeline_job(
-    client: WorkspaceClient, job_name: str, simulated_run: str, dates: list[str], poll_s: int = 10
+def run_job(
+    client: WorkspaceClient, job_name: str, wanted: dict[str, str], poll_s: int = 10
 ) -> Outcome:
+    """Start a job with these parameters and wait for it."""
     jobs = list(client.jobs.list(name=job_name))
     if len(jobs) != 1:
         raise JobFailed(f"Expected one job named {job_name}, found {len(jobs)}")
-    job_id, wanted = jobs[0].job_id, {"run": simulated_run, "date": ",".join(dates)}
+    job_id = jobs[0].job_id
 
     # If Airflow was interrupted, its job may still be running. Join that run instead of starting a
     # second one for the same day.
@@ -49,3 +50,10 @@ def run_pipeline_job(
     if "GateClosed" in error:
         return Outcome(run_id, False, error[error.index("GateClosed") :][:1500])
     raise JobFailed(f"Databricks run {run_id}: {error[:1500]}")
+
+
+def run_pipeline_job(
+    client: WorkspaceClient, job_name: str, simulated_run: str, dates: list[str], poll_s: int = 10
+) -> Outcome:
+    """The daily job, for one or more simulated days."""
+    return run_job(client, job_name, {"run": simulated_run, "date": ",".join(dates)}, poll_s)

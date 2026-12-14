@@ -4,7 +4,7 @@
 
 A predictive-maintenance data platform for a simulated fleet of jet engines. It ingests sensor readings, cleans and models them in a lakehouse, predicts how many cycles each engine has left, and plans maintenance with an optimizer.
 
-**Status: in progress.** Phase 5 of 9 is done: the project foundation, the fleet simulator, the full data pipeline from landing files to a star schema, and Airflow running it day by day. There are no model or maintenance results yet.
+**Status: in progress.** Phase 6 of 9 is done: the simulator, the data pipeline, Airflow, and the model that predicts remaining life. The maintenance optimizer and the dashboards come next.
 
 ## Run the tests
 
@@ -18,6 +18,20 @@ pytest
 ```
 
 The first run downloads the Delta Lake libraries for Spark, so it takes longer.
+
+On a Mac, XGBoost also needs the OpenMP library: `brew install libomp`.
+
+## How good are the predictions?
+
+Tested once, on NASA's 707 official test engines, in flights and without any cap:
+
+| | Model | Straight line on the sensors | No sensors |
+| --- | --- | --- | --- |
+| Typical error, all engines | **28.7** | 37.7 | 52.7 |
+| Typical error, last 25 flights | **6.9** | 26.3 | 51.4 |
+| Inside the predicted range (goal: 80%) | 80% | 81% | 83% |
+
+The model isn't better everywhere. With more than 150 flights left, the straight line has the smaller error (40.6 against 46.4). The [full report](docs/official-test-report.md) comes from `python -m ml.official_test`, and the [model card](docs/model-card.md) explains the limits.
 
 ## Simulate the fleet
 
@@ -49,6 +63,7 @@ To stop Airflow, run the same command with `stop` instead of `up -d --build --wa
 - [Data profile](docs/data-profile.md): what is in NASA's data, and how the engines are split
 - [Fleet load check](docs/fleet-load-check.md): whether the assumed crews and spares are a fair challenge
 - [Data quality report](docs/data-quality-report.md): how many deliberate data problems the checks catch, and how often they are wrong
+- [Model card](docs/model-card.md), [official test](docs/official-test-report.md) and [model selection](docs/model-selection.md)
 - [Design decisions](docs/adr/): why the project is built this way
 
 ## Data credit

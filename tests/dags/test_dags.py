@@ -28,7 +28,14 @@ def dagbag():
 
 def test_every_dag_loads(dagbag):
     assert dagbag.import_errors == {}
-    expected = {"platform_check", "replay", "daily_pipeline", "resend_correction", "backfill"}
+    expected = {
+        "platform_check",
+        "replay",
+        "daily_pipeline",
+        "resend_correction",
+        "backfill",
+        "weekly_train",
+    }
     assert set(dagbag.dags) == expected
 
 
@@ -74,3 +81,8 @@ def test_airflow_has_no_owner_token_and_no_answers():
     """Airflow only gets the limited logins, and the truth folder isn't connected to it."""
     assert "DATABRICKS_TOKEN" not in os.environ
     assert not list(Path("/opt/assetiq").rglob("eval_truth"))
+
+
+def test_predictions_wait_for_training(dagbag):
+    dag = dagbag.dags["weekly_train"]
+    assert dag.get_task("score").upstream_task_ids >= {"train"}

@@ -22,10 +22,25 @@ resources:
       catalog_name: assetiq
       comment: What models may learn from. No backtest engines and no future failures.
       grants:
-        - principal: ${var.pipeline_login}
+        # Not the pipeline login. It makes the daily predictions, and scoring must never see labels.
+        - principal: ${var.trainer_login}
           privileges: [USE_SCHEMA, SELECT]
         - principal: ${var.backtest_login}
           privileges: [USE_SCHEMA, SELECT]
+
+    ml:
+      name: ${var.prefix}ml
+      catalog_name: assetiq
+      comment: Registered models and drift reports. Trained on simulated NASA C-MAPSS data.
+      grants:
+        - principal: ${var.trainer_login}
+          privileges: [USE_SCHEMA, CREATE_MODEL, CREATE_TABLE, EXECUTE, SELECT, MODIFY]
+        - principal: ${var.pipeline_login}
+          privileges: [USE_SCHEMA, EXECUTE, SELECT]
+        - principal: ${var.backtest_login}
+          privileges: [USE_SCHEMA, EXECUTE, SELECT]
+        - principal: ${var.owner_login}
+          privileges: [USE_SCHEMA, EXECUTE, SELECT]
 
     eval_truth:
       name: ${var.prefix}eval_truth
@@ -69,6 +84,8 @@ resources:
         - principal: ${var.pipeline_login}
           privileges: [USE_SCHEMA, SELECT, MODIFY, CREATE_TABLE]
         - principal: ${var.owner_login}
+          privileges: [USE_SCHEMA, SELECT]
+        - principal: ${var.trainer_login}
           privileges: [USE_SCHEMA, SELECT]
         - principal: ${var.backtest_login}
           privileges: [USE_SCHEMA, SELECT]
