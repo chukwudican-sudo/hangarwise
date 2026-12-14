@@ -4,7 +4,7 @@
 
 A predictive-maintenance data platform for a simulated fleet of jet engines. It ingests sensor readings, cleans and models them in a lakehouse, predicts how many cycles each engine has left, and plans maintenance with an optimizer.
 
-**Status: in progress.** Phase 4 of 9 is done: the project foundation, the fleet simulator, and the full data pipeline from landing files to a star schema. There are no model or maintenance results yet.
+**Status: in progress.** Phase 5 of 9 is done: the project foundation, the fleet simulator, the full data pipeline from landing files to a star schema, and Airflow running it day by day. There are no model or maintenance results yet.
 
 ## Run the tests
 
@@ -29,15 +29,19 @@ This downloads NASA's data (12 MB), then simulates 90 days of a synthetic fleet:
 
 Every setting is an assumption and lives in `config/`. The data formats are described in `docs/contracts/`.
 
-## Run Airflow
+## Run the pipeline with Airflow
 
-You need Docker. Copy `.env.example` to `.env` and fill it in, then:
+You need Docker and a Databricks workspace. Copy `.env.example` to `.env`, fill it in, and run `python -m pipelines.platform_check.identities` to create the limited logins. Deploy the jobs from `bundle/` with `databricks bundle deploy`. Then:
 
 ```bash
 docker compose --env-file .env -f airflow/docker-compose.yml up -d --build --wait
 ```
 
-Open http://localhost:8090 and log in as `admin` with `AIRFLOW_ADMIN_PASSWORD` from `.env`. To stop it, run the same command with `stop` instead of `up -d --build --wait`.
+Open http://localhost:8090 and log in as `admin` with `AIRFLOW_ADMIN_PASSWORD` from `.env`. Switch on the DAGs `replay` and `daily_pipeline`. The replay delivers one simulated day at a time, and the pipeline starts by itself when the files have landed.
+
+If the quality gate closes, the run turns red and the replay waits. Start `resend_correction` to ask for a corrected file, and it carries on.
+
+To stop Airflow, run the same command with `stop` instead of `up -d --build --wait`. It continues at the right day next time.
 
 ## Read more
 
