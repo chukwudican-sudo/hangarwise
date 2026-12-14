@@ -60,8 +60,8 @@ def test_pipeline_starts_when_files_land_not_on_a_timer(dagbag):
         if task.task_id == "deliver"
     }
     assert signals == {"assetiq://landing/files"}
-    waits_for = dagbag.dags["daily_pipeline"].timetable.asset_condition
-    assert {asset.uri for _, asset in waits_for.iter_assets()} == signals
+    waits_for = dagbag.dags["daily_pipeline"].timetable.asset_condition.objects
+    assert {asset.uri for asset in waits_for} == signals
 
 
 def test_a_day_is_either_recorded_or_raises_an_alert(dagbag):
