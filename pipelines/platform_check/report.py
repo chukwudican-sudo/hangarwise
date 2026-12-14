@@ -46,6 +46,8 @@ NOTES = """## Limits to know about
   but Databricks upgrades the engine itself. The exact version is in the evidence for check 6.
 - **Auto Loader runs on demand only.** Serverless compute can't keep a stream running, so each run
   loads everything that is waiting and then stops.
+- **Start times vary a lot.** The same small job usually took about 20 seconds, and once took
+  312 seconds (2026-12-14). Time limits must allow for that.
 - **There is a daily usage quota.** Going over it shuts compute down for the rest of the day.
 """
 
