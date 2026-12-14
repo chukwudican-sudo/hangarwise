@@ -1,0 +1,45 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.databrickscfg
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Data: downloaded or generated, never committed
+/data/
+*.parquet
+_delta_log/
+
+# Spark, Delta and streaming state
+spark-warehouse/
+metastore_db/
+derby.log
+checkpoints/
+_checkpoints/
+
+# MLflow
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Airflow and Databricks bundles
+airflow/logs/
+.databricks/
+
+# Editors and macOS
+.vscode/
+.idea/
+.DS_Store
