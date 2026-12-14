@@ -1,0 +1,47 @@
+# The optimizer's weights in every what-if scenario. Chosen by
+# `python -m optimizer.scenarios` on validation fleets. Don't edit by hand.
+c1-s5:
+  risk_weight: 32.0
+  waste_weight: 1.0
+c1-s10:
+  risk_weight: 32.0
+  waste_weight: 1.0
+c1-s20:
+  risk_weight: 32.0
+  waste_weight: 1.0
+c2-s5:
+  risk_weight: 0.5
+  waste_weight: 1.0
+c2-s10:
+  risk_weight: 0.5
+  waste_weight: 0.5
+c2-s20:
+  risk_weight: 32.0
+  waste_weight: 1.0
+c3-s5:
+  risk_weight: 0.5
+  waste_weight: 0.5
+c3-s10:
+  risk_weight: 0.5
+  waste_weight: 1.0
+c3-s20:
+  risk_weight: 32.0
+  waste_weight: 1.0
+c4-s5:
+  risk_weight: 0.5
+  waste_weight: 0.5
+c4-s10:
+  risk_weight: 0.5
+  waste_weight: 1.0
+c4-s20:
+  risk_weight: 32.0
+  waste_weight: 1.0
+c5-s5:
+  risk_weight: 0.5
+  waste_weight: 0.5
+c5-s10:
+  risk_weight: 0.5
+  waste_weight: 1.0
+c5-s20:
+  risk_weight: 32.0
+  waste_weight: 1.0

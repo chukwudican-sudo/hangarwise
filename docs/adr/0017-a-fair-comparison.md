@@ -12,6 +12,7 @@ The claim of this project is that planning with predictions beats swapping engin
 - **Locked.** The results file remembers the settings, costs and model. Running the backtest again after a change needs a reason, and the reason is printed in the report.
 - **Two versions of the model.** Once retrained every week, as in the real pipeline, and once frozen before day 1.
 - **The end of the period counts.** A policy could look cheap by leaving worn engines for the next quarter. So the report shows the cost again after crediting the flights that are left on the last day.
+- **What-if scenarios.** All three policies are tuned again for every number of crews and every repair time. For the optimizer this was added after the first report, in which it clearly lost when crews or spares were scarce. So the report shows both versions, and says in which order it happened.
 - **Wrong assumptions.** Every cost and duration is changed by plus and minus 50%. Both simple rules are tuned again each time, and the optimizer isn't.
 
 Predictions are prepared once per simulated fleet. That works because a prediction depends only on an engine's own past flights, not on the policy. A test compares them with the features the real pipeline would have made.

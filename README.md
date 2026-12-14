@@ -47,7 +47,7 @@ Three ways to decide when to swap an engine, tested on the same 20 simulated fle
 - **Predictions make the big difference.** Against swapping every 140 flights, the optimizer has 89% fewer failures and costs 52% less (95% interval: 29,700 to 31,300 units less).
 - **The optimizer adds a little on top.** It costs 6% less than simply swapping when the cautious estimate drops below 15 flights. In return it accepts about one more failure per fleet.
 - **Retraining the model every week made no clear difference** in these 90 days.
-- **The optimizer doesn't always win.** It beats the fixed interval under every cost and duration that was changed by ±50%. But if a failure cost half as much, the simple threshold rule would be 5% cheaper, and if spare engines came back faster or slower the difference isn't clear. When crews or spares are really scarce, there is little left to optimise beyond "most urgent first".
+- **The optimizer doesn't always win.** It beats the fixed interval under every cost and duration that was changed by ±50%. But if a failure cost half as much, the simple threshold rule would be 5% cheaper, and if spare engines came back faster or slower the difference isn't clear. Over 15 what-if scenarios with 1 to 5 crews and a faster or slower repair shop, the optimizer is clearly cheapest in 7, the threshold rule in 4 (by 1 to 3%), and 4 are too close to call. With one crew per base the threshold rule wins every time: there is little left to optimise beyond "most urgent first".
 
 These are simulated outcomes under stated assumptions, not real savings. The [backtest report](docs/backtest-report.md) has every number with its interval, and comes from `python -m optimizer.backtest`.
 
