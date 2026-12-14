@@ -1,0 +1,26 @@
+# The 21 C-MAPSS sensors, as described in the paper that comes with the data: "Damage Propagation
+# Modeling for Aircraft Engine Run-to-Failure Simulation" (Saxena, Goebel, Simon and Eklund, 2008).
+#
+# decimals: how many NASA records. Synthetic values are rounded the same way.
+
+sensor_01: {symbol: T2, name: Temperature at fan inlet, unit: rankine, decimals: 2}
+sensor_02: {symbol: T24, name: Temperature after low-pressure compressor, unit: rankine, decimals: 2}
+sensor_03: {symbol: T30, name: Temperature after high-pressure compressor, unit: rankine, decimals: 2}
+sensor_04: {symbol: T50, name: Temperature after low-pressure turbine, unit: rankine, decimals: 2}
+sensor_05: {symbol: P2, name: Pressure at fan inlet, unit: psia, decimals: 2}
+sensor_06: {symbol: P15, name: Pressure in bypass duct, unit: psia, decimals: 2}
+sensor_07: {symbol: P30, name: Pressure after high-pressure compressor, unit: psia, decimals: 2}
+sensor_08: {symbol: Nf, name: Fan speed, unit: rpm, decimals: 2}
+sensor_09: {symbol: Nc, name: Core speed, unit: rpm, decimals: 2}
+sensor_10: {symbol: epr, name: Engine pressure ratio, unit: ratio, decimals: 2}
+sensor_11: {symbol: Ps30, name: Static pressure after high-pressure compressor, unit: psia, decimals: 2}
+sensor_12: {symbol: phi, name: Fuel flow divided by Ps30, unit: pps/psi, decimals: 2}
+sensor_13: {symbol: NRf, name: Corrected fan speed, unit: rpm, decimals: 2}
+sensor_14: {symbol: NRc, name: Corrected core speed, unit: rpm, decimals: 2}
+sensor_15: {symbol: BPR, name: Bypass ratio, unit: ratio, decimals: 4}
+sensor_16: {symbol: farB, name: Burner fuel-air ratio, unit: ratio, decimals: 2}
+sensor_17: {symbol: htBleed, name: Bleed enthalpy, unit: none, decimals: 0}
+sensor_18: {symbol: Nf_dmd, name: Demanded fan speed, unit: rpm, decimals: 0}
+sensor_19: {symbol: PCNfR_dmd, name: Demanded corrected fan speed, unit: rpm, decimals: 2}
+sensor_20: {symbol: W31, name: Coolant bleed of high-pressure turbine, unit: lbm/s, decimals: 2}
+sensor_21: {symbol: W32, name: Coolant bleed of low-pressure turbine, unit: lbm/s, decimals: 4}

@@ -10,5 +10,10 @@ numpy==2.1.3
 # Databricks API client: file uploads, jobs, grants
 databricks-sdk==0.175.0
 
+# Reads the config files, which hold every assumption
+PyYAML==6.0.3
+# Downloads NASA's data
+requests==2.34.2
+
 pytest==9.2.0
 ruff==0.17.7
