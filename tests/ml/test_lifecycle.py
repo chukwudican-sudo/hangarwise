@@ -9,7 +9,7 @@ import pytest
 from made_up import engines
 from mlflow.exceptions import MlflowException
 
-from ml.drift import drift_report
+from ml.drift import ALARM, drift_report, index
 from ml.model import SETTINGS, RulModel
 from ml.registry import Registry, judge
 from ml.score import COLUMNS, health_band, score
@@ -103,6 +103,7 @@ def test_first_model_becomes_champion():
         ({"val_pinball_p10": 5.0}, "isn't better"),
         ({"val_pinball_p10": 4.0, "val_pinball_p10_close": 1.5}, "close to failure"),
         ({"val_pinball_p10": 4.0, "val_share_below_p10": 0.30}, "isn't a P10"),
+        ({"val_pinball_p10": 4.0, "val_share_below_p10": 0.01}, "isn't a P10"),
     ],
 )
 def test_a_worse_challenger_is_never_promoted(change, reason):
@@ -209,5 +210,10 @@ def test_a_younger_fleet_is_not_mistaken_for_drift():
     """A fleet that swaps early has fewer worn engines. That's good maintenance, not drift."""
     fleet = engines(150, seed=2)
     young = fleet[fleet["cycle"] <= 60]
-    table = drift_report(engines(150, seed=1), young).set_index("feature")
-    assert table.at["sensor_09_mean_20", "verdict"] != "changed"
+    training = engines(150, seed=1)
+    # Sensor 11 rises with wear, so a plain comparison would raise a false alarm.
+    worn = "sensor_11_mean_20"
+    plain = index(training[worn].to_numpy(), np.ones(len(training)), young[worn].to_numpy())
+    assert plain > ALARM
+    table = drift_report(training, young).set_index("feature")
+    assert table.at[worn, "verdict"] != "changed"
