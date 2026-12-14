@@ -21,6 +21,7 @@ from optimizer.scenario import scenario_table, scenarios  # noqa: E402
 from optimizer.settings import weights_for  # noqa: E402
 from optimizer.situation import PlannerSettings  # noqa: E402
 from optimizer.tonight import (  # noqa: E402
+    CAPACITY_SCHEMA,
     PLAN_SCHEMA,
     STATUS_SCHEMA,
     plan_tonight,
@@ -40,6 +41,7 @@ def create_tables(spark: SparkSession, layout: Layout) -> None:
     for name, schema in (
         ("fact_maintenance_plan", PLAN_SCHEMA),
         ("fact_plan_status", STATUS_SCHEMA),
+        ("fact_plan_capacity", CAPACITY_SCHEMA),
     ):
         spark.sql(
             f"CREATE TABLE IF NOT EXISTS {layout.table('gold', name)} ({schema}) USING DELTA"
@@ -120,14 +122,19 @@ def plan_day(spark: SparkSession, layout: Layout, date: dt.date) -> str:
         mine = yesterday[yesterday["scenario_key"] == scenario.key]
         settings = PlannerSettings(**weights_for(scenario.key))
         made.append(plan_tonight(view, predictions, config, costs, settings, scenario, mine))
-    swaps = pd.concat([table for table, _ in made], ignore_index=True)
-    states = pd.concat([table for _, table in made], ignore_index=True)
+    swaps, states, limits = (
+        pd.concat([tables[n] for tables in made], ignore_index=True) for n in range(3)
+    )
 
     # The status table is written last and marks the day as done. If a run stops in between, the
-    # next one replaces its half-finished plans.
-    spark.createDataFrame(swaps, PLAN_SCHEMA).write.format("delta").mode("overwrite").option(
-        "replaceWhere", f"date_key = {key_of(date)}"
-    ).saveAsTable(plans)
+    # next one replaces its half-finished rows.
+    for table, rows, schema in (
+        (plans, swaps, PLAN_SCHEMA),
+        (layout.table("gold", "fact_plan_capacity"), limits, CAPACITY_SCHEMA),
+    ):
+        spark.createDataFrame(rows, schema).write.format("delta").mode("overwrite").option(
+            "replaceWhere", f"date_key = {key_of(date)}"
+        ).saveAsTable(table)
     states = states.astype({"gap": object}).where(states.notna(), None)
     spark.createDataFrame(states, STATUS_SCHEMA).write.format("delta").mode("append").saveAsTable(
         status

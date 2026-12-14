@@ -47,6 +47,7 @@ Three ways to decide when to swap an engine, tested on the same 20 simulated fle
 - **Predictions make the big difference.** Against swapping every 140 flights, the optimizer has 89% fewer failures and costs 52% less (95% interval: 29,700 to 31,300 units less).
 - **The optimizer adds a little on top.** It costs 6% less than simply swapping when the cautious estimate drops below 15 flights. In return it accepts about one more failure per fleet.
 - **Retraining the model every week made no clear difference** in these 90 days.
+- **The optimizer doesn't always win.** It beats the fixed interval under every cost and duration that was changed by ±50%. But if a failure cost half as much, the simple threshold rule would be 5% cheaper, and if spare engines came back faster or slower the difference isn't clear. When crews or spares are really scarce, there is little left to optimise beyond "most urgent first".
 
 These are simulated outcomes under stated assumptions, not real savings. The [backtest report](docs/backtest-report.md) has every number with its interval, and comes from `python -m optimizer.backtest`.
 
@@ -82,6 +83,7 @@ To stop Airflow, run the same command with `stop` instead of `up -d --build --wa
 - [Data quality report](docs/data-quality-report.md): how many deliberate data problems the checks catch, and how often they are wrong
 - [Model card](docs/model-card.md), [official test](docs/official-test-report.md) and [model selection](docs/model-selection.md)
 - [Backtest](docs/backtest-report.md) and [tuning](docs/tuning-report.md) of the three maintenance policies
+- [What if the assumptions are wrong?](docs/sensitivity-report.md) and [what if there were fewer crews?](docs/scenarios-report.md)
 - [Design decisions](docs/adr/): why the project is built this way
 
 ## Data credit

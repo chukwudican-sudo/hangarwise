@@ -104,6 +104,10 @@ def test_job_plans_every_scenario_once(spark, gold, days, world):
     ).sum()
     assert view["swaps_7_days"].sum() == week > 0
 
+    limits = gold("fact_plan_capacity")
+    assert len(limits) == 30 * len(status)
+    assert (limits["busy"] + limits["planned"] <= limits["room"]).all()
+
     # Running it again must not change a single value, not even the solving time.
     assert "already planned" in plan_day(spark, LAYOUT, days[20])
     pd.testing.assert_frame_equal(plans, gold("fact_maintenance_plan"))

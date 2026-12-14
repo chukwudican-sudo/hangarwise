@@ -7,6 +7,7 @@ there on, the code is the same as in the backtest.
 
 import datetime as dt
 
+import numpy as np
 import pandas as pd
 
 from optimizer.costs import Costs
@@ -26,6 +27,10 @@ PLAN_SCHEMA = (
 STATUS_SCHEMA = (
     "date_key INT, scenario_key STRING, base_key STRING, status STRING, gap DOUBLE,"
     " seconds DOUBLE, swaps INT, shortfall STRING"
+)
+CAPACITY_SCHEMA = (
+    "date_key INT, scenario_key STRING, base_key STRING, day DATE, room INT, busy INT,"
+    " planned INT, spares_left INT"
 )
 
 
@@ -115,8 +120,10 @@ def plan_tonight(
     settings: PlannerSettings,
     scenario: Scenario,
     yesterday: pd.DataFrame | None = None,
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """One scenario's plans for all bases: rows for fact_maintenance_plan and fact_plan_status.
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """One scenario's plans for all bases.
+
+    Returns rows for fact_maintenance_plan, fact_plan_status and fact_plan_capacity.
 
     predictions: p10, p50, p90, flights_per_day and engine_key by aircraft_id, for engines that have
     flown. yesterday: yesterday's rows of fact_maintenance_plan for this scenario.
@@ -128,7 +135,7 @@ def plan_tonight(
         first = pd.Timestamp(view.date)
         days = (pd.to_datetime(yesterday["start_date"]) - first).dt.days
         earlier = dict(zip(yesterday["aircraft_id"], days, strict=True))
-    plans, states = [], []
+    plans, states, limits = [], [], []
     for base in view.bases["base"]:
         problem = base_problem(
             view, base, predictions, predictions["flights_per_day"], durations, costs, settings
@@ -136,6 +143,9 @@ def plan_tonight(
         plan = make_plan(problem, earlier, settings.effort)
         plans += _rows(view, base, problem, plan, predictions)
         states.append((base, plan))
+        limits += _limits(
+            view, base, problem, plan, min(scenario.crews, config.hangar_slots_per_base)
+        )
     key = {"date_key": date_key, "scenario_key": scenario.key}
     status = pd.DataFrame(
         {
@@ -148,7 +158,21 @@ def plan_tonight(
         }
     ).assign(**key)
     table = pd.DataFrame(plans, columns=names(PLAN_SCHEMA)[2:]).assign(**key)
-    return table[names(PLAN_SCHEMA)], status[names(STATUS_SCHEMA)]
+    room = pd.DataFrame(limits, columns=names(CAPACITY_SCHEMA)[2:]).assign(**key)
+    return table[names(PLAN_SCHEMA)], status[names(STATUS_SCHEMA)], room[names(CAPACITY_SCHEMA)]
+
+
+def _limits(view: FleetView, base: str, problem: Problem, plan: Plan, room: int) -> list[tuple]:
+    """What the planner had to work with on each coming day, and what it used."""
+    starts = np.array(list(plan.starts.values()), dtype=int)
+    rows = []
+    for day in range(problem.horizon):
+        planned = int(((starts <= day) & (day < starts + problem.swap_days)).sum())
+        in_shop = int(((starts <= day) & (day < starts + problem.shop_days)).sum())
+        busy = room - int(problem.free_jobs[day])
+        left = int(problem.spares[day]) - in_shop
+        rows.append((base, view.date + dt.timedelta(days=day), room, busy, planned, left))
+    return rows
 
 
 def _rows(

@@ -13,7 +13,14 @@ from optimizer.problem import Status
 from optimizer.replay_check import broken_limits, differences
 from optimizer.scenario import Scenario, scenario_table, scenarios
 from optimizer.situation import Durations, PlannerSettings, capacity
-from optimizer.tonight import PLAN_SCHEMA, STATUS_SCHEMA, names, plan_tonight, tomorrow_morning
+from optimizer.tonight import (
+    CAPACITY_SCHEMA,
+    PLAN_SCHEMA,
+    STATUS_SCHEMA,
+    names,
+    plan_tonight,
+    tomorrow_morning,
+)
 from simulator.fleet import FLYING, FleetSimulator
 from simulator.policies import fixed_interval
 
@@ -88,7 +95,7 @@ def test_every_scenario_gives_a_checked_plan(world, tonight):
     """Check again with a fresh problem, from the rows that would be published."""
     planned = {}
     for scenario in scenarios():
-        view, plans, status = tonight(scenario)
+        view, plans, status, limits = tonight(scenario)
         assert list(plans.columns) == names(PLAN_SCHEMA)
         assert list(status.columns) == names(STATUS_SCHEMA)
         assert set(status["base_key"]) == {base.code for base in world.config.bases}
@@ -109,6 +116,14 @@ def test_every_scenario_gives_a_checked_plan(world, tonight):
                 back = sum(s + scenario.shop_days <= day for s in starts)
                 assert sum(s <= day for s in starts) <= spares[day] + back
         planned[scenario.key] = len(plans)
+
+        # The published limits tell the same story: never more work than room, never a spare short.
+        assert list(limits.columns) == names(CAPACITY_SCHEMA)
+        assert len(limits) == SETTINGS.horizon * len(world.config.bases)
+        assert (limits["room"] == min(scenario.crews, world.config.hangar_slots_per_base)).all()
+        assert (limits["busy"] + limits["planned"] <= limits["room"]).all()
+        assert (limits["spares_left"] >= 0).all()
+        assert limits["planned"].sum() <= len(plans) * world.config.planned_swap_days
     assert planned["c3-s10"] > 5
 
 
@@ -128,7 +143,7 @@ def test_fewer_crews_never_make_the_plan_cheaper(tonight, world):
     """The wow of the dashboard: go from 3 crews to 2 and 1, and see what it costs."""
     expected = []
     for crews in (3, 2, 1):
-        view, plans, _ = tonight(Scenario(crews, 10))
+        _, plans, *_ = tonight(Scenario(crews, 10))
         expected.append(len(plans))
     assert expected[0] >= expected[1] >= expected[2]
 
@@ -149,13 +164,13 @@ def test_a_what_if_with_fewer_crews_leaves_running_work_alone(world, evenings):
 def test_yesterdays_plan_moves_one_day_closer(tonight, monkeypatch):
     """If the solver fails, yesterday's plan is used, with the same dates as yesterday."""
     scenario = Scenario(3, 10)
-    _, before, _ = tonight(scenario)
+    _, before, *_ = tonight(scenario)
     later = before[before["start_date"] > before["start_date"].min()]
     from optimizer import plan as planner
     from optimizer.problem import Plan
 
     monkeypatch.setattr(planner, "solve", lambda *args: Plan(Status.INFEASIBLE))
-    _, kept, status = tonight(scenario, yesterday=later)
+    _, kept, status, _ = tonight(scenario, yesterday=later)
     same = status[status["status"] == "kept_yesterday"]["base_key"]
     assert len(same)
     columns = ["aircraft_id", "start_date"]
@@ -168,7 +183,7 @@ def test_impossible_problems_are_reported_without_a_plan(tonight, monkeypatch):
     from optimizer import situation
 
     monkeypatch.setattr(situation, "may_be_grounded", lambda aircraft, costs: -1)
-    _, plans, status = tonight(Scenario(3, 10))
+    _, plans, status, _ = tonight(Scenario(3, 10))
     assert plans.empty and (status["status"] == "infeasible").all()
     assert status["shortfall"].str.contains("aircraft available").all()
 
@@ -227,7 +242,7 @@ def test_replay_check_notices_a_wrong_aircraft(evenings, column, value, words):
 
 
 def test_replay_check_notices_a_plan_that_breaks_limits(tonight, world):
-    view, plans, _ = tonight(Scenario(3, 10))
+    view, plans, *_ = tonight(Scenario(3, 10))
     rows = plans.assign(start_date=plans["start_date"].astype(str))
     assert broken_limits(view, rows, world.config) == 0
     together = rows.assign(start_date=rows["start_date"].min())

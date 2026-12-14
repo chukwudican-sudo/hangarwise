@@ -4,8 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 from databricks.sdk.service.jobs import RunLifeCycleState, RunResultState
+from databricks.sdk.service.sql import StatementState
 
 from pipelines.job_runs import JobFailed, run_pipeline_job
+from pipelines.workspace import run_sql
 
 
 class FakeJobs:
@@ -85,3 +87,26 @@ def test_a_run_for_another_day_is_not_mistaken_for_this_one():
 def test_unknown_job_is_reported():
     with pytest.raises(JobFailed, match="found 0"):
         run_pipeline_job(SimpleNamespace(jobs=FakeJobs()), "typo", "r", ["2026-01-05"], poll_s=0)
+
+
+# --- SQL results ------------------------------------------------------------------------------
+
+
+def test_large_results_arrive_completely():
+    """Databricks sends them in parts. Reading only the first part would lose rows in silence."""
+    parts = {
+        0: SimpleNamespace(data_array=[["1"], ["2"]], next_chunk_index=1),
+        1: SimpleNamespace(data_array=[["3"]], next_chunk_index=2),
+        2: SimpleNamespace(data_array=[["4"]], next_chunk_index=None),
+    }
+    answer = SimpleNamespace(
+        statement_id="s", status=SimpleNamespace(state=StatementState.SUCCEEDED), result=parts[0]
+    )
+    statements = SimpleNamespace(
+        execute_statement=lambda **options: answer,
+        get_statement_result_chunk=lambda statement, index: parts[index],
+    )
+    client = SimpleNamespace(statement_execution=statements)
+    assert run_sql(client, "warehouse", "SELECT 1") == [["1"], ["2"], ["3"], ["4"]]
+    answer.result = None
+    assert run_sql(client, "warehouse", "CREATE TABLE x") == []

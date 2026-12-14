@@ -37,6 +37,20 @@ One row per base and day, also when there was nothing to plan or no valid plan.
 
 `kept_yesterday` and `most_urgent_first` are fallbacks. **Every plan, also a fallback, has passed an independent check against all limits.** An `infeasible` row never comes with a plan.
 
+## gold.fact_plan_capacity
+
+What the planner had to work with on each of the 30 days, and what its plan uses.
+
+- **Key:** `date_key`, `scenario_key`, `base_key`, `day`. Written together with the plan.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| day | date | The coming day |
+| room | int | Jobs the base can do at once: the smaller of crews and hangar slots |
+| busy | int | Taken by work in progress, and by failed aircraft that wait for a repair |
+| planned | int | Planned swaps on this day. `busy + planned` is never more than `room` |
+| spares_left | int | Spare engines on the shelf after the plan. Never below zero |
+
 ## gold.dim_scenario
 
 | Column | Type | Meaning |
