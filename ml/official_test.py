@@ -127,6 +127,22 @@ def main() -> int:
     return 0
 
 
+def weak_spots(uncapped: pd.DataFrame) -> list[str]:
+    """Every group and measure in which the model lost to a baseline. Written out, not hidden."""
+    found = []
+    for (_, group), rows in uncapped.groupby(["split", "group"], sort=False):
+        by = rows.set_index("predictor")
+        for measure, words in (("rmse", "RMSE"), ("pinball_p10", "P10 loss")):
+            ours = by.at["model", measure]
+            for other in by.index.drop("model"):
+                if by.at[other, measure] < ours:
+                    found.append(
+                        f"- **{group}**, {words}: {ours:.1f} for the model, {by.at[other, measure]:.1f}"
+                        f" for the {other}"
+                    )
+    return found or ["Nowhere, in any of the groups above."]
+
+
 def write_report(uncapped: pd.DataFrame, comparison: dict, print_of: str) -> None:
     lines = [
         "# Official test results",
@@ -159,6 +175,10 @@ def write_report(uncapped: pd.DataFrame, comparison: dict, print_of: str) -> Non
         "P10 should have 10% of the engines below it, and the range should hold 80%. Within a group"
         " of flights left, those shares can't be expected to match: the groups are made by the"
         " answer, which the model doesn't know.",
+        "",
+        "## Where a simple baseline did better",
+        "",
+        *weak_spots(uncapped),
         "",
         "## For comparison with published work",
         "",
