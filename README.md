@@ -19,6 +19,8 @@ pytest
 
 The first run downloads the Delta Lake libraries for Spark, so it takes longer.
 
+On a Mac, XGBoost also needs the OpenMP library: `brew install libomp`.
+
 ## Simulate the fleet
 
 ```bash

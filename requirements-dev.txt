@@ -10,6 +10,14 @@ numpy==2.1.3
 # Databricks API client: file uploads, jobs, grants
 databricks-sdk==0.175.0
 
+# The same versions as Databricks environment version 5
+xgboost==3.1.1
+scikit-learn==1.6.1
+mlflow-skinny==3.8.1
+# One release newer than on Databricks, because 1.15.3 doesn't load on macOS 27. XGBoost and
+# scikit-learn need it, this project doesn't use it directly.
+scipy==1.16.3
+
 # Reads the config files, which hold every assumption
 PyYAML==6.0.3
 # Downloads NASA's data
