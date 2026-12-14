@@ -1,0 +1,10 @@
+# Chosen by `python -m optimizer.tune` on validation fleets. See docs/tuning-report.md.
+# Don't edit by hand: the comparison is only fair if all were tuned in the same way.
+fixed_interval:
+  flights: 140
+optimizer:
+  risk_weight: 0.5
+  waste_weight: 1.0
+threshold:
+  estimate: p10
+  flights: 15
