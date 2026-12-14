@@ -102,11 +102,21 @@ class FleetResult:
 class FleetSimulator:
     """Steps through the days. Call view(), decide, then step(decisions), until finished."""
 
-    def __init__(self, world: World, crews: int | None = None, shop_days: int | None = None):
-        # crews and shop_days can be changed per run, for the what-if scenarios.
+    def __init__(
+        self,
+        world: World,
+        crews: int | None = None,
+        shop_days: int | None = None,
+        swap_days: int | None = None,
+        repair_days: int | None = None,
+    ):
+        # These can be changed per run, for the what-if scenarios and the sensitivity analysis. The
+        # world, and with it everyone's luck, stays the same.
         self.world = world
         config = world.config
         self.shop_days = config.shop_days if shop_days is None else shop_days
+        self.swap_days = config.planned_swap_days if swap_days is None else swap_days
+        self.repair_days = config.failure_repair_days if repair_days is None else repair_days
         self.day = 0
 
         failure = world.truth.pivot(
@@ -286,8 +296,8 @@ class FleetSimulator:
         self._refused.append({"day": self.day, "aircraft_id": aircraft_id, "reason": reason})
 
     def _start_job(self, base: str, aircraft: Aircraft, reason: str) -> None:
-        config, hangar = self.world.config, self.hangars[base]
-        days = config.planned_swap_days if reason == "planned" else config.failure_repair_days
+        hangar = self.hangars[base]
+        days = self.swap_days if reason == "planned" else self.repair_days
         self._record_maintenance(aircraft, "swap_started", reason, self._now())
         self._record_asset(aircraft, "engine_removed", self._now(), engine_installed=False)
         hangar.jobs.append(
