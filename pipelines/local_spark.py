@@ -7,6 +7,7 @@ import os
 import platform
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from delta import configure_spark_with_delta_pip
@@ -42,10 +43,21 @@ def use_this_python() -> None:
     os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
 
 
+def use_utc() -> None:
+    """Run this program in UTC, like Databricks does.
+
+    Why: Spark stores times in UTC, but converts them to the computer's own timezone when they are
+    handed to Python. The same code would then give other times in Toronto than in the cloud.
+    """
+    os.environ["TZ"] = "UTC"
+    time.tzset()
+
+
 def local_spark(work_dir: Path, app_name: str = "assetiq-local") -> SparkSession:
     """Start a local Spark session with Delta Lake, keeping all its files under work_dir."""
     use_java_17()
     use_this_python()
+    use_utc()
     builder = (
         SparkSession.builder.appName(app_name)
         .master("local[2]")
