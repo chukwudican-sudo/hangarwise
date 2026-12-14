@@ -14,6 +14,7 @@ import pandas as pd
 import yaml
 
 from optimizer.costs import Costs, load_costs
+from optimizer.measure import total_cost
 from optimizer.runs import Run, execute_all
 from simulator.source import REPO
 
@@ -59,16 +60,25 @@ def optimizer_candidates() -> list[Candidate]:
     ]
 
 
-def tune(
+def try_out(
     candidates: list[Candidate], costs: Costs, changes: dict | None = None, seeds=SEEDS
 ) -> pd.DataFrame:
-    """Average result of every candidate on the validation fleets, cheapest first per policy."""
-    runs = [
+    """Every candidate on every validation fleet. One row per run."""
+    return execute_all(
         run
         for candidate in candidates
         for run in candidate.runs("validation", seeds, costs=costs, changes=changes or {})
-    ]
-    table = execute_all(runs)
+    )
+
+
+def rank(table: pd.DataFrame, costs: Costs) -> pd.DataFrame:
+    """Average result of every candidate, cheapest first per policy.
+
+    The cost is worked out again here. The two simple policies don't look at costs, so one set of
+    runs can be ranked under many cost assumptions.
+    """
+    parts = (table[name] for name in ("swaps", "failures", "downtime", "wasted_life"))
+    table = table.assign(cost=total_cost(*parts, costs))
     means = table.groupby(["policy", "settings"], sort=False).mean(numeric_only=True)
     return means.reset_index().sort_values(["policy", "cost"], kind="stable", ignore_index=True)
 
@@ -98,7 +108,8 @@ def _on_the_edge(chosen: dict[str, dict]) -> list[str]:
 
 
 def main() -> None:
-    results = tune([*simple_candidates(), *optimizer_candidates()], load_costs())
+    costs = load_costs()
+    results = rank(try_out([*simple_candidates(), *optimizer_candidates()], costs), costs)
     chosen = best(results)
     header = (
         "# Chosen by `python -m optimizer.tune` on validation fleets. See docs/tuning-report.md.\n"

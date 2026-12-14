@@ -46,6 +46,38 @@ One row per base and day, also when there was nothing to plan or no valid plan.
 | shop_days | int | 5, 10 or 20 |
 | is_default | boolean | True for the settings in `config/simulation.yaml` |
 
+## gold.fact_policy_result
+
+What each policy achieved in each scenario, for the comparison page and its slicers. Simulated
+outcomes of 90 days, made by `optimizer/scenarios.py` on this project's computer, because it needs the
+truth. **Freshness:** when the settings or the model change, not daily.
+
+- **Grain:** one row per scenario, policy and simulated fleet. **Key:** `scenario_key`, `policy`, `seed`.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| scenario_key | string | `c3-s10` |
+| policy | string | `Fixed interval`, `Threshold rule` or `Optimizer` |
+| seed | int | The simulated fleet. Equal seeds mean equal engines, flights and failure points |
+| failures, downtime, wasted_life, swaps, availability, cost | double | See below |
+| settings | string | The tuned settings of the policy in this scenario |
+
+## gold.fact_policy_day
+
+The same comparison day by day, for one fleet: the one that the replay shows.
+
+- **Grain:** one row per scenario, policy, day and base. **Key:** `scenario_key`, `policy`,
+  `date_key`, `base_key`.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| date_key | int | Simulated day |
+| base_key | string | Airport code |
+| aircraft, available | int | Aircraft at this base in the morning, and how many can fly |
+| failures, swaps | int | Failures and planned swaps started on this day |
+| jobs, spares | int | Crews at work, and spare engines on the shelf |
+| cost | double | Cost of this day: swaps, failures, aircraft on the ground and wasted flights |
+
 ## docs/backtest-results.json
 
 One entry per seed, policy and model variant, with the metrics below. `docs/backtest-report.md` is made from it.
@@ -59,3 +91,4 @@ One entry per seed, policy and model variant, with the metrics below. `docs/back
 | availability | Share of aircraft-days on which the aircraft could fly |
 | cost | Under the assumptions in `config/costs.yaml` |
 | fallback_days | Base-days on which a fallback plan was used |
+| life_at_end | Flights still left in the fleet's engines after the last day |

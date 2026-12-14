@@ -9,7 +9,7 @@ from functools import lru_cache
 import pandas as pd
 
 from optimizer.costs import Costs, load_costs
-from optimizer.measure import measure
+from optimizer.measure import by_day, measure
 from optimizer.policies import FixedInterval, Optimizer, Threshold
 from optimizer.predictions import (
     KEY,
@@ -46,6 +46,8 @@ class Run:
     costs: Costs = field(default_factory=load_costs)
     # Copied into the result, to find this run back
     label: dict = field(default_factory=dict)
+    # Also return what happened per day and base, for the dashboard
+    days: bool = False
 
 
 @lru_cache(maxsize=1)
@@ -105,6 +107,8 @@ def execute(run: Run) -> dict:
             "mean_seconds": float(log["seconds"].mean()),
             "worst_seconds": float(log["seconds"].max()),
         }
+    if run.days:
+        row["days"] = by_day(world, result, run.costs)
     if run.retrain:
         history = policy.forecaster.log
         row |= {
