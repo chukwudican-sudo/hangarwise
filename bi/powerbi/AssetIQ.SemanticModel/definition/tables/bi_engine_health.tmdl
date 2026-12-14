@@ -1,0 +1,108 @@
+table bi_engine_health
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column base_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: base_key
+
+	column aircraft_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: aircraft_id
+
+	column engine_lifecycle_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: engine_lifecycle_id
+
+	column flights_done
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: flights_done
+
+	column rul_p10
+		dataType: double
+		summarizeBy: none
+		sourceColumn: rul_p10
+
+	column rul_p50
+		dataType: double
+		summarizeBy: none
+		sourceColumn: rul_p50
+
+	column rul_p90
+		dataType: double
+		summarizeBy: none
+		sourceColumn: rul_p90
+
+	column range_width
+		dataType: double
+		summarizeBy: none
+		sourceColumn: range_width
+
+	column days_p10
+		dataType: double
+		summarizeBy: none
+		sourceColumn: days_p10
+
+	column health_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: health_band
+		sortByColumn: band_order
+
+	column band_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: band_order
+
+	column due_7_days
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: due_7_days
+
+	column due_30_days
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: due_30_days
+
+	column reason_1
+		dataType: string
+		summarizeBy: none
+		sourceColumn: reason_1
+
+	column reason_2
+		dataType: string
+		summarizeBy: none
+		sourceColumn: reason_2
+
+	column reason_3
+		dataType: string
+		summarizeBy: none
+		sourceColumn: reason_3
+
+	column model_version
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: model_version
+
+	partition bi_engine_health = m
+		mode: import
+		source =
+				let
+				    Rows = ReadTable("bi_engine_health"),
+				    Chosen = Table.SelectColumns(Rows, {"date_key", "base_key", "aircraft_id", "engine_lifecycle_id", "flights_done", "rul_p10", "rul_p50", "rul_p90", "range_width", "days_p10", "health_band", "band_order", "due_7_days", "due_30_days", "reason_1", "reason_2", "reason_3", "model_version"})
+				in
+				    Chosen

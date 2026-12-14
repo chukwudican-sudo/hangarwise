@@ -1,0 +1,28 @@
+/// Databricks, or the exported files
+expression ReadFrom = "Databricks" meta [IsParameterQuery=true, List={"Databricks", "Files"}, DefaultValue="Databricks", Type="Text", IsParameterQueryRequired=true]
+
+/// Address of the Databricks workspace
+expression Workspace = "your-workspace.cloud.databricks.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+/// HTTP path of the SQL warehouse
+expression Warehouse = "/sql/1.0/warehouses/your-warehouse" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+/// Where the exported files are, for Files
+expression Folder = "C:\AssetIQ\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+/// Reads one gold table, from Databricks or from the exported files
+expression ReadTable =
+		(name as text) as table =>
+		let
+		    FromDatabricks = () =>
+		        let
+		            Catalogs = Databricks.Catalogs(Workspace, Warehouse, [Catalog = null, Database = null]),
+		            Catalog = Catalogs{[Name = "assetiq", Kind = "Database"]}[Data],
+		            Schema = Catalog{[Name = "dev_gold", Kind = "Schema"]}[Data],
+		            Found = Table.SelectRows(Schema, each [Name] = name)
+		        in
+		            Found{0}[Data],
+		    FromFiles = () => Parquet.Document(File.Contents(Folder & "\" & name & ".parquet")),
+		    Rows = if ReadFrom = "Databricks" then FromDatabricks() else FromFiles()
+		in
+		    Rows

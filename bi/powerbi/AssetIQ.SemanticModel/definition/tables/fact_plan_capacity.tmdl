@@ -1,0 +1,59 @@
+table fact_plan_capacity
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column scenario_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: scenario_key
+
+	column base_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: base_key
+
+	column day
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: day
+
+	column room
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: room
+
+	column busy
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: busy
+
+	column planned
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: planned
+
+	column spares_left
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: spares_left
+
+	partition fact_plan_capacity = m
+		mode: import
+		source =
+				let
+				    Rows = ReadTable("fact_plan_capacity"),
+				    Chosen = Table.SelectColumns(Rows, {"date_key", "scenario_key", "base_key", "day", "room", "busy", "planned", "spares_left"})
+				in
+				    Chosen

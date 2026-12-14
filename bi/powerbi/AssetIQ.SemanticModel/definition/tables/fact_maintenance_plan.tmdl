@@ -1,0 +1,66 @@
+table fact_maintenance_plan
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column scenario_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: scenario_key
+
+	column aircraft_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: aircraft_id
+
+	column base_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: base_key
+
+	column start_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: start_date
+
+	column end_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: end_date
+
+	column rul_p10
+		dataType: double
+		summarizeBy: none
+		sourceColumn: rul_p10
+
+	column rul_p50
+		dataType: double
+		summarizeBy: none
+		sourceColumn: rul_p50
+
+	column chance_of_failure
+		dataType: double
+		summarizeBy: none
+		sourceColumn: chance_of_failure
+
+	column cost
+		dataType: double
+		summarizeBy: none
+		sourceColumn: cost
+
+	partition fact_maintenance_plan = m
+		mode: import
+		source =
+				let
+				    Rows = ReadTable("fact_maintenance_plan"),
+				    Chosen = Table.SelectColumns(Rows, {"date_key", "scenario_key", "aircraft_id", "base_key", "start_date", "end_date", "rul_p10", "rul_p50", "chance_of_failure", "cost"})
+				in
+				    Chosen

@@ -1,0 +1,55 @@
+table bi_quality
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column base_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: base_key
+
+	column scope
+		dataType: string
+		summarizeBy: none
+		sourceColumn: scope
+
+	column check_title
+		dataType: string
+		summarizeBy: none
+		sourceColumn: check_title
+
+	column severity
+		dataType: string
+		summarizeBy: none
+		sourceColumn: severity
+
+	column passed
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: passed
+
+	column rows_checked
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: rows_checked
+
+	column rows_affected
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: rows_affected
+
+	partition bi_quality = m
+		mode: import
+		source =
+				let
+				    Rows = ReadTable("bi_quality"),
+				    Chosen = Table.SelectColumns(Rows, {"date_key", "base_key", "scope", "check_title", "severity", "passed", "rows_checked", "rows_affected"})
+				in
+				    Chosen

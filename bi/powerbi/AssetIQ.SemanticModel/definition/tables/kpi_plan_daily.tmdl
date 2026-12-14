@@ -1,0 +1,61 @@
+table kpi_plan_daily
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column scenario_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: scenario_key
+
+	column base_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: base_key
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column is_fallback
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_fallback
+
+	column swaps
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: swaps
+
+	column swaps_7_days
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: swaps_7_days
+
+	column expected_cost
+		dataType: double
+		summarizeBy: none
+		sourceColumn: expected_cost
+
+	column shortfall
+		dataType: string
+		summarizeBy: none
+		sourceColumn: shortfall
+
+	partition kpi_plan_daily = m
+		mode: import
+		source =
+				let
+				    Rows = ReadTable("kpi_plan_daily"),
+				    Chosen = Table.SelectColumns(Rows, {"date_key", "scenario_key", "base_key", "status", "is_fallback", "swaps", "swaps_7_days", "expected_cost", "shortfall"})
+				in
+				    Chosen

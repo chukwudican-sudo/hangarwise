@@ -1,0 +1,35 @@
+table bi_flight_day
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column base_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: base_key
+
+	column flights
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: flights
+
+	column late_readings
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: late_readings
+
+	partition bi_flight_day = m
+		mode: import
+		source =
+				let
+				    Rows = ReadTable("bi_flight_day"),
+				    Chosen = Table.SelectColumns(Rows, {"date_key", "base_key", "flights", "late_readings"})
+				in
+				    Chosen

@@ -1,0 +1,138 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
+  "name": "history",
+  "position": {
+    "x": 24,
+    "y": 500,
+    "z": 11000,
+    "width": 1232,
+    "height": 184,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "bi_service_history"
+                    }
+                  },
+                  "Property": "event_time"
+                }
+              },
+              "queryRef": "bi_service_history.event_time",
+              "nativeQueryRef": "event_time",
+              "displayName": "When"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "bi_service_history"
+                    }
+                  },
+                  "Property": "what_happened"
+                }
+              },
+              "queryRef": "bi_service_history.what_happened",
+              "nativeQueryRef": "what_happened",
+              "displayName": "What happened"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_base"
+                    }
+                  },
+                  "Property": "city"
+                }
+              },
+              "queryRef": "dim_base.city",
+              "nativeQueryRef": "city",
+              "displayName": "Base"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "bi_service_history"
+                    }
+                  },
+                  "Property": "engine_lifecycle_id"
+                }
+              },
+              "queryRef": "bi_service_history.engine_lifecycle_id",
+              "nativeQueryRef": "engine_lifecycle_id",
+              "displayName": "Engine"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "bi_service_history"
+                    }
+                  },
+                  "Property": "flights_done"
+                }
+              },
+              "queryRef": "bi_service_history.flights_done",
+              "nativeQueryRef": "flights_done",
+              "displayName": "Flights"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "bi_service_history"
+                  }
+                },
+                "Property": "event_time"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Service history'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

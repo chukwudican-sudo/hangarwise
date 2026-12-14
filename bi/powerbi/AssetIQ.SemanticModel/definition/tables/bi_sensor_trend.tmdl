@@ -1,0 +1,43 @@
+table bi_sensor_trend
+
+	column engine_lifecycle_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: engine_lifecycle_id
+
+	column aircraft_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: aircraft_id
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column flight
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: flight
+
+	column sensor
+		dataType: string
+		summarizeBy: none
+		sourceColumn: sensor
+
+	column distance
+		dataType: double
+		summarizeBy: none
+		sourceColumn: distance
+
+	partition bi_sensor_trend = m
+		mode: import
+		source =
+				let
+				    Rows = ReadTable("bi_sensor_trend"),
+				    Chosen = Table.SelectColumns(Rows, {"engine_lifecycle_id", "aircraft_id", "date_key", "flight", "sensor", "distance"})
+				in
+				    Chosen

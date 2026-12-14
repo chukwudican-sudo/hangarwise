@@ -1,0 +1,36 @@
+table dim_base
+
+	column base_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: base_key
+
+	column city
+		dataType: string
+		summarizeBy: none
+		sourceColumn: city
+
+	column latitude
+		dataType: double
+		summarizeBy: none
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		summarizeBy: none
+		sourceColumn: longitude
+
+	column engine_model
+		dataType: string
+		summarizeBy: none
+		sourceColumn: engine_model
+
+	partition dim_base = m
+		mode: import
+		source =
+				let
+				    Rows = ReadTable("dim_base"),
+				    Chosen = Table.SelectColumns(Rows, {"base_key", "city", "latitude", "longitude", "engine_model"})
+				in
+				    Chosen

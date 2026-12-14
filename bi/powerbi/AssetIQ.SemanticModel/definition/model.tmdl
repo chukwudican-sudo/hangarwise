@@ -1,0 +1,25 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Measures
+ref table dim_date
+ref table dim_base
+ref table dim_scenario
+ref table bi_aircraft
+ref table fact_aircraft_day
+ref table bi_flight_day
+ref table bi_engine_health
+ref table bi_sensor_trend
+ref table bi_service_history
+ref table fact_maintenance_plan
+ref table fact_plan_capacity
+ref table kpi_plan_daily
+ref table fact_policy_result
+ref table fact_policy_day
+ref table bi_quality
+ref table bi_pipeline_day
+ref table bi_fault_score
