@@ -18,7 +18,7 @@ jobs:
   tests:
     name: Lint, Spark and Delta tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -51,7 +51,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
-      # A tiny fleet, from landing files to frozen decisions, with a bad day in between.
+      # A tiny fleet, from landing files to plans and KPIs, with a bad day in between.
       - run: pytest -m smoke
 
   dags:

@@ -1,0 +1,23 @@
+# What things cost, in made-up units. One planned swap is 100 units.
+#
+# These are ASSUMPTIONS for this project. No airline publishes such figures, so nothing here should be
+# read as a real cost. What matters is how the costs compare with each other, and the sensitivity
+# analysis (docs/sensitivity-report.md) changes each one by plus and minus 50% to see what depends on it.
+
+# Labour, transport and shop visit for an engine that is swapped on schedule. The yardstick.
+planned_swap: 100
+
+# The same job after a failure: no preparation, more damage, a crew called in, a disrupted schedule.
+# Five times a planned swap. If it were close to 1, waiting for failures would be the best policy.
+failure_repair: 500
+
+# An aircraft that can't fly for one day.
+downtime_per_day: 10
+
+# Flights an engine could still have done when it was taken off. An average engine lasts about 226
+# flights, so a planned swap costs about 100 / 226 = 0.44 units per flight of life it buys. Throwing a
+# flight away costs the same.
+wasted_flight: 0.44
+
+# Share of a base's aircraft that must be able to fly on every day of a plan.
+min_available_share: 0.7

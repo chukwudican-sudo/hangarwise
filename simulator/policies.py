@@ -36,11 +36,12 @@ def fixed_interval(cycles: int) -> Policy:
     return decide
 
 
-def simulate(
-    world: World, policy: Policy, crews: int | None = None, shop_days: int | None = None
-) -> FleetResult:
-    """Run the whole simulated period under one policy."""
-    fleet = FleetSimulator(world, crews=crews, shop_days=shop_days)
+def simulate(world: World, policy: Policy, **changes: int) -> FleetResult:
+    """Run the whole simulated period under one policy.
+
+    changes: crews, shop_days, swap_days or repair_days, where they differ from the settings.
+    """
+    fleet = FleetSimulator(world, **changes)
     while not fleet.finished:
         fleet.step(policy(fleet.view()))
     return fleet.result()

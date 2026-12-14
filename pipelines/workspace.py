@@ -67,4 +67,13 @@ def run_sql(client: WorkspaceClient, warehouse_id: str, statement: str) -> list[
     if response.status.state != StatementState.SUCCEEDED:
         message = response.status.error.message if response.status.error else "no message"
         raise SqlError(scrub(message))
-    return (response.result.data_array if response.result else None) or []
+    rows, part = [], response.result
+    while part:
+        rows += part.data_array or []
+        # Large results come in parts, and only the first one is in the answer.
+        if part.next_chunk_index is None:
+            break
+        part = client.statement_execution.get_statement_result_chunk(
+            response.statement_id, part.next_chunk_index
+        )
+    return rows
