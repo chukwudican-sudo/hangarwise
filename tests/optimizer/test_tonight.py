@@ -1,6 +1,7 @@
 """From gold tables alone, the pipeline has to see the same fleet as the simulator's policies."""
 
 import datetime as dt
+from dataclasses import replace
 
 import numpy as np
 import pandas as pd
@@ -9,6 +10,7 @@ from gold_tables import events_until, snapshot_of
 from random_problems import COSTS
 
 from optimizer.problem import Status
+from optimizer.replay_check import broken_limits, differences
 from optimizer.scenario import Scenario, scenario_table, scenarios
 from optimizer.situation import Durations, PlannerSettings, capacity
 from optimizer.tonight import PLAN_SCHEMA, STATUS_SCHEMA, names, plan_tonight, tomorrow_morning
@@ -194,3 +196,39 @@ def test_unknown_or_double_aircraft_stop_the_plan(world, evenings):
     )
     with pytest.raises(ValueError, match="in the hangar"):
         tomorrow_morning(pd.concat([snapshot, extra]), events, world.config, date)
+
+
+# --- The check against the simulator --------------------------------------------------------------
+
+
+def test_replay_check_notices_lost_events(world, evenings):
+    """Exactly what once went wrong: swaps that had started were missing from gold."""
+    views, result = evenings
+    date = world.config.start_date + dt.timedelta(days=20)
+    snapshot, events = snapshot_of(world, result, 20), events_until(world, result, 20)
+    good = tomorrow_morning(snapshot, events, world.config, date)
+    assert differences(good, views[21]) == []
+    lost = events[events["event_type"] != "swap_started"]
+    assert (
+        "missing" in differences(tomorrow_morning(snapshot, lost, world.config, date), views[21])[0]
+    )
+
+
+@pytest.mark.parametrize(
+    ("column", "value", "words"),
+    [("status", "in_hangar", "status"), ("base", "XXX", "base"), ("cycles", 9999, "flights")],
+)
+def test_replay_check_notices_a_wrong_aircraft(evenings, column, value, words):
+    real = evenings[0][21]
+    wrong = real.aircraft.copy()
+    flying = wrong.index[wrong["status"] == FLYING][0]
+    wrong.loc[flying, column] = value
+    assert words in differences(replace(real, aircraft=wrong), real)[0]
+
+
+def test_replay_check_notices_a_plan_that_breaks_limits(tonight, world):
+    view, plans, _ = tonight(Scenario(3, 10))
+    rows = plans.assign(start_date=plans["start_date"].astype(str))
+    assert broken_limits(view, rows, world.config) == 0
+    together = rows.assign(start_date=rows["start_date"].min())
+    assert broken_limits(view, together, world.config) > 0

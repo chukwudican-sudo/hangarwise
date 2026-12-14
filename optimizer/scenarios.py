@@ -3,22 +3,28 @@
   python -m optimizer.scenarios              runs them, writes data/scenarios/ and a report
   python -m optimizer.scenarios --publish    also sends the tables to Databricks
 
-Every scenario is the full comparison again: both simple policies tuned for it on validation fleets,
-then all three on the backtest fleets. So a slicer in the dashboard shows real results, not a guess
-made by scaling numbers. One fleet, the one that the replay shows, is also kept day by day.
+Every scenario is the full comparison again: all three policies tuned for it on validation fleets,
+then run on the backtest fleets. So a slicer in the dashboard shows real results, not a guess made
+by scaling numbers. One fleet, the one that the replay shows, is also kept day by day.
+
+The optimizer's weights for each scenario go into config/scenario_weights.yaml, which the daily
+planning job uses.
 """
 
 import argparse
+import itertools
 import json
 
 import pandas as pd
+import yaml
 
 from optimizer.compare import clean_commit, difference
 from optimizer.costs import load_costs
 from optimizer.runs import Run, execute_all
 from optimizer.scenario import scenarios
-from optimizer.sensitivity import Case, compare_cases
-from optimizer.settings import TITLES
+from optimizer.sensitivity import USUAL, Case, compare_cases
+from optimizer.settings import SCENARIO_FILE, TITLES
+from optimizer.tune import Candidate
 from pipelines.workspace import owner_client, read_env
 from simulator.publish import Target, send_table
 from simulator.source import REPO
@@ -27,6 +33,11 @@ from simulator.source import REPO
 SHOWN_SEED = 1
 FOLDER = REPO / "data" / "scenarios"
 REPORT = REPO / "docs" / "scenarios-report.md"
+# Wide steps, because only a scarce situation needs very different weights from the usual ones.
+WEIGHTS = [
+    Candidate("optimizer", {"risk_weight": risk, "waste_weight": waste})
+    for risk, waste in itertools.product((0.5, 2.0, 8.0, 32.0), (0.25, 0.5, 1.0))
+]
 RESULT_COLUMNS = ["failures", "downtime", "wasted_life", "swaps", "availability", "cost"]
 
 
@@ -58,7 +69,18 @@ def run_shown_fleet(results: pd.DataFrame) -> pd.DataFrame:
     return days[[*front, *[c for c in days.columns if c not in front]]]
 
 
+def save_weights(results: pd.DataFrame) -> None:
+    rows = results[results["policy"] == TITLES["optimizer"]].drop_duplicates("scenario_key")
+    weights = {row.scenario_key: json.loads(row.settings) for row in rows.itertuples()}
+    header = (
+        "# The optimizer's weights in every what-if scenario. Chosen by\n"
+        "# `python -m optimizer.scenarios` on validation fleets. Don't edit by hand.\n"
+    )
+    SCENARIO_FILE.write_text(header + yaml.safe_dump(weights, sort_keys=False))
+
+
 def write_report(results: pd.DataFrame, commit: str) -> None:
+    order = [TITLES["fixed_interval"], TITLES["threshold"], TITLES["optimizer"], USUAL]
     lines = [
         "# What if there were fewer crews, or a slower shop?",
         "",
@@ -66,15 +88,19 @@ def write_report(results: pd.DataFrame, commit: str) -> None:
         " `python -m optimizer.scenarios`. Don't edit it by hand.",
         "",
         f"Average over {results['seed'].nunique()} simulated fleets per scenario, 90 days each."
-        " Both simple rules were tuned again for every scenario. The last column is the"
-        " difference in cost between the optimizer and the cheaper of the two simple rules, with a"
-        " 95% interval.",
+        " All three policies were tuned again for every scenario, on validation fleets. The last"
+        " column is the difference in cost between the optimizer and the cheaper of the two simple"
+        " rules, with a 95% interval.",
         "",
-        "| Crews | Shop days | Failures: interval, threshold, optimizer |"
-        " Cost: interval, threshold, optimizer | Optimizer vs the best simple rule |",
+        "**Usual weights** is the optimizer as tuned for 3 crews and 10 shop days. In the first"
+        " version of this report that was the only one, and it lost clearly wherever crews or"
+        " spares were scarce: it waited too long. Tuning it per scenario, as the simple rules"
+        " already were, was added after seeing that.",
+        "",
+        "| Crews | Shop days | Failures: interval, threshold, optimizer, usual weights |"
+        " Cost: interval, threshold, optimizer, usual weights | Optimizer vs best simple rule |",
         "| --- | --- | --- | --- | --- |",
     ]
-    order = [TITLES["fixed_interval"], TITLES["threshold"], TITLES["optimizer"]]
     for scenario in scenarios():
         rows = results[results["scenario_key"] == scenario.key].rename(
             columns={"policy": "variant"}
@@ -83,10 +109,10 @@ def write_report(results: pd.DataFrame, commit: str) -> None:
         rival = min(order[:2], key=lambda name: mean.at[name, "cost"])
         gap = difference(rows, "cost", order[2], rival)
         sure = "" if gap.is_clear else ", not clear"
+        failures = ", ".join(f"{mean.at[name, 'failures']:.1f}" for name in order)
+        costs = ", ".join(f"{mean.at[name, 'cost']:,.0f}" for name in order)
         lines.append(
-            f"| {scenario.crews} | {scenario.shop_days} |"
-            f" {', '.join(f'{mean.at[name, "failures"]:.1f}' for name in order)} |"
-            f" {', '.join(f'{mean.at[name, "cost"]:,.0f}' for name in order)} |"
+            f"| {scenario.crews} | {scenario.shop_days} | {failures} | {costs} |"
             f" {gap.mean:,.0f} ({gap.low:,.0f} to {gap.high:,.0f}){sure} |"
         )
     lines += ["", f"Commit `{commit}`.", ""]
@@ -109,14 +135,16 @@ def main() -> None:
     args = parser.parse_args()
     if not args.only_publish:
         commit, costs = clean_commit(), load_costs()
-        table = compare_cases([Case(s.key, costs, s.changes) for s in scenarios()])
+        table = compare_cases([Case(s.key, costs, s.changes) for s in scenarios()], WEIGHTS)
         results = table.rename(
             columns={"case": "scenario_key", "policy": "policy_name", "variant": "policy"}
         )
         FOLDER.mkdir(parents=True, exist_ok=True)
         columns = ["scenario_key", "policy", "seed", *RESULT_COLUMNS, "settings"]
-        results[columns].to_parquet(FOLDER / "fact_policy_result.parquet", index=False)
-        run_shown_fleet(results).to_parquet(FOLDER / "fact_policy_day.parquet", index=False)
+        tuned = results[results["policy"] != USUAL]
+        tuned[columns].to_parquet(FOLDER / "fact_policy_result.parquet", index=False)
+        run_shown_fleet(tuned).to_parquet(FOLDER / "fact_policy_day.parquet", index=False)
+        save_weights(results)
         write_report(results, commit)
         print(REPORT.read_text())
     if args.publish or args.only_publish:

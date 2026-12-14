@@ -20,7 +20,7 @@ from optimizer.compare import clean_commit, difference
 from optimizer.costs import Costs, load_costs
 from optimizer.runs import Run, execute_all
 from optimizer.settings import TITLES, load_settings
-from optimizer.tune import best, rank, simple_candidates, try_out
+from optimizer.tune import Candidate, best, rank, simple_candidates, try_out
 from simulator.config import load_config
 from simulator.source import REPO
 
@@ -37,6 +37,9 @@ DURATIONS = {
     "repair_days": "Days for a repair after a failure",
     "shop_days": "Days in the shop",
 }
+
+
+USUAL = "Optimizer, usual weights"
 
 
 @dataclass(frozen=True)
@@ -63,8 +66,8 @@ def cases() -> list[Case]:
     return [found[0], *sorted(found[1:], key=lambda case: case.title)]
 
 
-def tuned_for(all_cases: list[Case]) -> list[dict[str, dict]]:
-    """The best settings of the simple policies for every case."""
+def tuned_for(all_cases: list[Case], candidates: list[Candidate]) -> list[dict[str, dict]]:
+    """The best settings for every case, per policy among the candidates."""
     # The simple policies don't look at costs, so only other durations need new simulations.
     tried: dict[str, pd.DataFrame] = {}
     chosen = []
@@ -72,22 +75,24 @@ def tuned_for(all_cases: list[Case]) -> list[dict[str, dict]]:
         key = json.dumps(case.changes, sort_keys=True)
         if key not in tried:
             print(f"tuning for {case.changes or 'the usual durations'}", flush=True)
-            tried[key] = try_out(simple_candidates(), case.costs, case.changes)
+            tried[key] = try_out(candidates, case.costs, case.changes)
         chosen.append(best(rank(tried[key], case.costs)))
     return chosen
 
 
-def compare_cases(all_cases: list[Case], seeds=SEEDS, **label) -> pd.DataFrame:
-    """Three policies in every case, on the backtest fleets, with the model frozen."""
-    optimizer = load_settings()["optimizer"]
-    runs = []
-    for case, simple in zip(all_cases, tuned_for(all_cases), strict=True):
-        for policy, settings in (*simple.items(), ("optimizer", optimizer)):
-            facts = {
-                "case": case.title,
-                "variant": TITLES[policy],
-                "settings": json.dumps(settings),
-            }
+def compare_cases(all_cases: list[Case], weights: list[Candidate] | None = None) -> pd.DataFrame:
+    """Three policies in every case, on the backtest fleets, with the model frozen.
+
+    weights: also tune the optimizer for every case, among these. Then it gets an extra row with
+    its usual weights, to show what the tuning does.
+    """
+    usual, runs = load_settings()["optimizer"], []
+    chosen = tuned_for(all_cases, [*simple_candidates(), *(weights or [])])
+    for case, tuned in zip(all_cases, chosen, strict=True):
+        versions = [(policy, TITLES[policy], settings) for policy, settings in tuned.items()]
+        versions.append(("optimizer", USUAL if weights else TITLES["optimizer"], usual))
+        for policy, variant, settings in versions:
+            facts = {"case": case.title, "variant": variant, "settings": json.dumps(settings)}
             runs += [
                 Run(
                     "backtest",
@@ -96,9 +101,9 @@ def compare_cases(all_cases: list[Case], seeds=SEEDS, **label) -> pd.DataFrame:
                     settings,
                     changes=case.changes,
                     costs=case.costs,
-                    label=facts | label,
+                    label=facts,
                 )
-                for seed in seeds
+                for seed in SEEDS
             ]
     return execute_all(runs)
 

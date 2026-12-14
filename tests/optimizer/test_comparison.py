@@ -13,7 +13,7 @@ from optimizer.backtest import VARIANTS, check_unchanged, words
 from optimizer.compare import Difference, difference
 from optimizer.measure import METRICS, by_day, measure
 from optimizer.runs import Run, execute
-from optimizer.settings import TITLES, load_settings
+from optimizer.settings import TITLES, load_settings, weights_for
 from optimizer.situation import Durations
 from optimizer.tune import best, optimizer_candidates, rank, simple_candidates
 from simulator.policies import fixed_interval, simulate
@@ -214,3 +214,12 @@ def test_backtest_runs_both_model_variants():
         False,
     }
     assert len(backtest.SEEDS) >= 10
+
+
+def test_every_scenario_has_its_own_weights():
+    """The usual scenario must get the usual weights, or the dashboard shows another planner."""
+    from optimizer.scenario import scenarios
+
+    for scenario in scenarios():
+        assert set(weights_for(scenario.key)) == {"risk_weight", "waste_weight"}
+    assert weights_for("c3-s10") == load_settings()["optimizer"]

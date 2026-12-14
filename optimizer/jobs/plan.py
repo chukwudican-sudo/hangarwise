@@ -18,7 +18,7 @@ from pyspark.sql import functions as F  # noqa: E402
 
 from optimizer.costs import load_costs  # noqa: E402
 from optimizer.scenario import scenario_table, scenarios  # noqa: E402
-from optimizer.settings import load_settings  # noqa: E402
+from optimizer.settings import weights_for  # noqa: E402
 from optimizer.situation import PlannerSettings  # noqa: E402
 from optimizer.tonight import (  # noqa: E402
     PLAN_SCHEMA,
@@ -26,6 +26,7 @@ from optimizer.tonight import (  # noqa: E402
     plan_tonight,
     tomorrow_morning,
 )
+from pipelines.gold import SQL  # noqa: E402
 from pipelines.layout import Layout, databricks_layout  # noqa: E402
 from pipelines.tables import to_pandas  # noqa: E402
 from simulator.config import load_config  # noqa: E402
@@ -49,7 +50,7 @@ def create_tables(spark: SparkSession, layout: Layout) -> None:
         {name: F.col(name).cast("int") for name in ("crews_per_base", "shop_days")}
     )
     wanted.write.format("delta").mode("overwrite").saveAsTable(layout.table("gold", "dim_scenario"))
-    view = Path(__file__).resolve().parents[2] / "sql" / "plan" / "kpi_plan_daily.sql"
+    view = SQL / "plan" / "kpi_plan_daily.sql"
     spark.sql(view.read_text().replace("{gold}", layout.schema("gold")))
 
 
@@ -101,7 +102,6 @@ def plan_day(spark: SparkSession, layout: Layout, date: dt.date) -> str:
     if spark.table(status).where(F.col("date_key") == key_of(date)).limit(1).count():
         return f"{date}: already planned"
     config, costs = load_config(), load_costs()
-    settings = PlannerSettings(**load_settings()["optimizer"])
     snapshot = to_pandas(
         spark.table(layout.table("gold", "decision_snapshot"))
         .where(F.col("snapshot_date") == F.lit(str(date)).cast("date"))
@@ -118,6 +118,7 @@ def plan_day(spark: SparkSession, layout: Layout, date: dt.date) -> str:
     for scenario in scenarios():
         view = tomorrow_morning(snapshot, events, config, date, scenario)
         mine = yesterday[yesterday["scenario_key"] == scenario.key]
+        settings = PlannerSettings(**weights_for(scenario.key))
         made.append(plan_tonight(view, predictions, config, costs, settings, scenario, mine))
     swaps = pd.concat([table for table, _ in made], ignore_index=True)
     states = pd.concat([table for _, table in made], ignore_index=True)

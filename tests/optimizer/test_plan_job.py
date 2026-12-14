@@ -1,6 +1,7 @@
 """The Databricks planning job, on small local tables."""
 
 import datetime as dt
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -33,7 +34,7 @@ def days(config):
 def gold(spark, world, result, days, monkeypatch):
     """Gold tables as they are after the evening of day 21, with made-up predictions."""
     monkeypatch.setattr(job, "load_config", lambda: world.config)
-    monkeypatch.setattr(job, "load_settings", lambda: {"optimizer": {"effort": 0.3}})
+    monkeypatch.setattr(job, "weights_for", lambda scenario_key: {"effort": 0.3})
     spark.sql(f"DROP DATABASE IF EXISTS {LAYOUT.schema('gold')} CASCADE")
     spark.sql(f"CREATE DATABASE {LAYOUT.schema('gold')}")
     rng, snapshots, predictions = np.random.default_rng(3), [], []
@@ -158,3 +159,11 @@ def test_query_statistics_never_reach_the_planner():
     table = pd.DataFrame({"a": [1]})
     table.attrs["metrics"] = ["something big"]
     assert to_pandas(SimpleNamespace(toPandas=lambda: table)).attrs == {}
+
+
+def test_job_files_do_not_ask_where_they_are():
+    """Databricks runs a job file without __file__. Here it always exists, so check the text."""
+    files = [path for path in Path(".").glob("*/jobs/*.py") if path.name != "__init__.py"]
+    assert len(files) >= 4
+    for path in files:
+        assert "__file__" not in path.read_text(), path
