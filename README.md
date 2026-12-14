@@ -19,6 +19,16 @@ pytest
 
 The first run downloads the Delta Lake libraries for Spark, so it takes longer.
 
+## Run Airflow
+
+You need Docker. Copy `.env.example` to `.env` and fill it in, then:
+
+```bash
+docker compose --env-file .env -f airflow/docker-compose.yml up -d --build --wait
+```
+
+Open http://localhost:8090 and log in as `admin` with `AIRFLOW_ADMIN_PASSWORD` from `.env`. To stop it, run the same command with `stop` instead of `up -d --build --wait`.
+
 ## Data credit
 
 NASA C-MAPSS turbofan engine degradation dataset: https://data.nasa.gov/dataset/c-mapss-aircraft-engine-simulator-data
