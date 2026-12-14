@@ -75,6 +75,10 @@ If the quality gate closes, the run turns red and the replay waits. Start `resen
 
 To stop Airflow, run the same command with `stop` instead of `up -d --build --wait`. It continues at the right day next time.
 
+## Look at the dashboards
+
+Five Power BI pages, and two of them again in Tableau for anyone with a browser. Both are written by a script and tested before anyone opens them. How to open and change them: [bi/README.md](bi/README.md).
+
 ## Read more
 
 - [Platform check](docs/platform-check.md): what Databricks Free Edition was proved to do, and what wasn't
