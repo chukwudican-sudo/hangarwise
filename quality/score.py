@@ -162,17 +162,22 @@ def score(simulation: Simulation, tables: dict[str, pd.DataFrame]) -> dict:
         kind: {(r.base, str(r.event_date)) for r in log[log["fault_type"] == kind].itertuples()}
         for kind in ("unit_drift", "volume_anomaly")
     }
+    sensor_key = [*KEY, "sensor"]
+    damaged = log[log["fault_type"].isin(["sensor_dropout", "stuck_sensor"])]
+    extra_flags = {(a, b, c) for a, b, c, _ in flags} - keys(damaged, sensor_key)
+    stuck_flags = {(a, b, c) for a, b, c, reason in flags if reason == "stuck"} - extra_flags
     wrong = {
         "readings_quarantined": sum(
             (life, cycle)
             not in logged.get("duplicate_file", set()) | logged.get("conflicting_duplicate", set())
             for life, cycle, _ in unused
         ),
-        "values_flagged": len(
-            {(a, b, c) for a, b, c, _ in flags}
-            - keys(
-                log[log["fault_type"].isin(["sensor_dropout", "stuck_sensor"])], [*KEY, "sensor"]
-            )
+        "values_flagged": len(extra_flags),
+        # A healthy value right before or after a stuck stretch can be the same by chance. Nobody
+        # could tell those apart, so count how many of the extra flags are of that kind.
+        "values_flagged_beside_stuck": sum(
+            (life, cycle - 1, sensor) in stuck_flags or (life, cycle + 1, sensor) in stuck_flags
+            for life, cycle, sensor in extra_flags
         ),
         "base_days_stopped": sum(
             (scope, day)
@@ -279,6 +284,14 @@ def write_report(saved: dict) -> None:
             count = sum(r["checked"][unit] for r in group)
             cells.append(f"{wrong:,} of {count:,}")
         lines.append(f"| {text} | {cells[0]} | {cells[1]} |")
+    extra = sum(r["wrong"]["values_flagged"] for r in faulty)
+    beside = sum(r["wrong"]["values_flagged_beside_stuck"] for r in faulty)
+    if extra:
+        lines += [
+            "",
+            f"{beside} of the {extra} wrongly flagged values sit right next to a real stuck stretch"
+            " and hold the same value by chance. From the data alone, those can't be told apart.",
+        ]
     lines += [
         "",
         "## Awkward but correct data: how much was handled right",
