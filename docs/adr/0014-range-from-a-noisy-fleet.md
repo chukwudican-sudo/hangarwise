@@ -8,14 +8,9 @@ The planner uses P10, the cautious estimate: one in ten engines should last shor
 ## Decision
 Keep learning from NASA's records. Correct the range on two simulated fleets made from **validation** engines, with the same noise as the real fleet. Correct P10 and P90 separately, and separately for each group of similar predictions.
 
-This was chosen by a test on validation engines, cut in two halves so that no engine calibrated its own range:
+This was chosen by a test on validation engines, cut in two halves so that no engine calibrated its own range. The share of engines that lasted shorter than P10, over seven groups of predictions, went from between 5% and 16% to between 8% and 13%. The goal is 10% everywhere. The full comparison is in `docs/calibration-study.md`, made by `python -m ml.calibration_study`.
 
-| | Share of engines that lasted shorter than P10, over seven groups of predictions (goal: 10%) |
-| --- | --- |
-| Calibrated on NASA's records | 4% to 16% |
-| Calibrated on simulated fleets | 8% to 13% |
-
-Adding noisy copies to the **training** data was tried as well. It made the typical error slightly larger and didn't improve P10, so it was left out.
+Adding noisy copies to the **training** data was tried as well. It made the typical error slightly larger and hardly changed P10, so it was left out.
 
 ## Consequences
 - P10 can be taken at its word, also close to failure. On NASA's official test engines, 11% lasted shorter.

@@ -135,10 +135,11 @@ def weak_spots(uncapped: pd.DataFrame) -> list[str]:
         for measure, words in (("rmse", "RMSE"), ("pinball_p10", "P10 loss")):
             ours = by.at["model", measure]
             for other in by.index.drop("model"):
-                if by.at[other, measure] < ours:
+                theirs = by.at[other, measure]
+                if theirs < ours:
                     found.append(
-                        f"- **{group}**, {words}: {ours:.1f} for the model, {by.at[other, measure]:.1f}"
-                        f" for the {other}"
+                        f"- **{group}**, {words}: {ours:.1f} for the model, {theirs:.1f} for the"
+                        f" {other}"
                     )
     return found or ["Nowhere, in any of the groups above."]
 

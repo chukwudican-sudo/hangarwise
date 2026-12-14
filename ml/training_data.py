@@ -51,28 +51,33 @@ def add_features(spark: SparkSession, readings: pd.DataFrame, levels: list[tuple
     )
 
 
+def fleet_features(
+    spark: SparkSession, inputs: Inputs, levels: list[tuple], partition: str, seed: int
+) -> pd.DataFrame:
+    """One partition's engines, flown as a simulated fleet until they fail, with their true RUL."""
+    fleet = run_simulation(inputs, load_config(), seed, partition, no_maintenance, {})
+    flights = pd.concat([fleet.history, fleet.clean], ignore_index=True)
+    aircraft = fleet.world.aircraft.set_index("aircraft_id")
+    flights["engine_model"] = flights["aircraft_id"].map(aircraft["engine_model"])
+    table = spark.createDataFrame(flights.drop(columns=["event_time"]))
+    made = make_features(table, None, levels, []).toPandas()
+    truth = fleet.world.truth.set_index("engine_lifecycle_id")
+    life = made["engine_lifecycle_id"]
+    made["rul"] = life.map(truth["failure_cycle"]) - made["cycle"]
+    number = truth["unit"].astype(str).str.zfill(3)
+    made["source_engine"] = life.map("HIST-" + truth["subset"] + "-" + number)
+    made["engine_lifecycle_id"] = f"CAL{seed}-" + life
+    return made.assign(partition=partition)
+
+
 def calibration_fleet(spark: SparkSession, inputs: Inputs, levels: list[tuple]) -> pd.DataFrame:
     """Validation engines, flown as simulated fleets until they fail.
 
     The fleet's sensors are noisier than NASA's records. A range that is right on the clean records
     is a little too narrow on the fleet, so it is calibrated on engines that look like the fleet.
     """
-    parts = []
-    for seed in CALIBRATION_SEEDS:
-        fleet = run_simulation(inputs, load_config(), seed, "validation", no_maintenance, {})
-        flights = pd.concat([fleet.history, fleet.clean], ignore_index=True)
-        aircraft = fleet.world.aircraft.set_index("aircraft_id")
-        flights["engine_model"] = flights["aircraft_id"].map(aircraft["engine_model"])
-        table = spark.createDataFrame(flights.drop(columns=["event_time"]))
-        made = make_features(table, None, levels, []).toPandas()
-        truth = fleet.world.truth.set_index("engine_lifecycle_id")
-        life = made["engine_lifecycle_id"]
-        made["rul"] = life.map(truth["failure_cycle"]) - made["cycle"]
-        number = truth["unit"].astype(str).str.zfill(3)
-        made["source_engine"] = life.map("HIST-" + truth["subset"] + "-" + number)
-        made["engine_lifecycle_id"] = f"CAL{seed}-" + life
-        parts.append(made.assign(partition="calibration"))
-    return pd.concat(parts, ignore_index=True)
+    fleets = [fleet_features(spark, inputs, levels, "validation", s) for s in CALIBRATION_SEEDS]
+    return pd.concat(fleets, ignore_index=True).assign(partition="calibration")
 
 
 def main() -> None:

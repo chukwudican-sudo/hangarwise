@@ -38,7 +38,7 @@ On the 707 official test engines, against the true remaining life without a cap:
 
 - **Far from failure.** With more than 150 flights left, the straight line has a smaller error: 40.6 against 46.4 flights. Early in life there is hardly any wear to see, and the model tends to predict too little life for engines that turn out to live very long.
 - **SIM-400 engines**, which fly in six conditions and can fail in two ways, have the largest errors, and only 74% of them fall inside the range.
-- **On the simulated fleet the errors are larger than on NASA's clean records,** because the fleet's sensors are noisier. On fleets of validation engines, the error in the last 25 flights was 7.8 flights instead of 6.6.
+- **On the simulated fleet the errors are larger than on NASA's clean records,** because the fleet's sensors are noisier. On fleets of validation engines, the error in the last 25 flights was 7.8 flights instead of 6.5. See `calibration-study.md`.
 - A stuck sensor is only noticed after 15 equal values. Until then its values count.
 - A new engine without any flights is predicted from its model and age alone, with a very wide range.
 
