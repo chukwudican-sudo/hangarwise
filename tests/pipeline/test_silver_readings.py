@@ -103,7 +103,7 @@ def test_unusable_line_is_quarantined_not_lost(spark, layout, landing, line):
 
 @pytest.fixture(scope="module")
 def simulated(spark, make_layout, tmp_path_factory, inputs, simulation, config):
-    """Fourteen simulated days with every kind of problem, loaded day by day."""
+    """Eleven simulated days with every kind of problem, loaded day by day."""
     folder = tmp_path_factory.mktemp("sim") / "run"
     write_simulation(folder, inputs, simulation, {})
     layout = make_layout()

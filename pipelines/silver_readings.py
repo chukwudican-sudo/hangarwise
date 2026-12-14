@@ -27,7 +27,8 @@ SCHEMA = (
 def create_tables(spark: SparkSession, layout: Layout) -> None:
     spark.sql(
         f"CREATE TABLE IF NOT EXISTS {layout.table('silver', 'sensor_readings')} ({SCHEMA},"
-        " arrival_time TIMESTAMP, first_arrival_time TIMESTAMP, source_file STRING,"
+        " arrival_time TIMESTAMP, first_arrival_time TIMESTAMP, first_arrival_date DATE,"
+        " source_file STRING,"
         " corrected BOOLEAN) USING DELTA"
     )
     spark.sql(
@@ -70,8 +71,10 @@ def choose(versions: DataFrame) -> DataFrame:
         "raw",
     )
     whole = Window.partitionBy(*KEY)
-    ranked = versions.withColumn("rank", F.row_number().over(order)).withColumn(
-        "first_arrival_time", F.min("arrival_time").over(whole)
+    ranked = (
+        versions.withColumn("rank", F.row_number().over(order))
+        .withColumn("first_arrival_time", F.min("arrival_time").over(whole))
+        .withColumn("first_arrival_date", F.min("arrival_date").over(whole))
     )
     kept = F.when(F.col("rank") == 1, F.struct(*READING_COLUMNS))
     ranked = (
@@ -91,12 +94,12 @@ def choose(versions: DataFrame) -> DataFrame:
     )
 
 
-def update_readings(spark: SparkSession, layout: Layout, arrival_date: str) -> None:
-    """Bring silver up to date with everything that landed on one date."""
+def update_readings(spark: SparkSession, layout: Layout, *arrival_dates: str) -> None:
+    """Bring silver up to date with everything that landed on these dates."""
     create_tables(spark, layout)
     bronze = spark.table(layout.table("bronze", "bronze_sensor_readings"))
     rows = parse_readings(bronze)
-    today = rows.where(F.col("arrival_date") == F.lit(arrival_date).cast("date"))
+    today = rows.where(F.col("arrival_date").cast("string").isin(*arrival_dates))
     touched = today.where("readable").select(*KEY).distinct()
     versions = choose(rows.where("readable").join(touched, KEY, "left_semi"))
     _merge_readings(spark, layout, versions.where("reason IS NULL"))
@@ -104,7 +107,14 @@ def update_readings(spark: SparkSession, layout: Layout, arrival_date: str) -> N
 
 
 def _merge_readings(spark: SparkSession, layout: Layout, kept: DataFrame) -> None:
-    columns = [*READING_COLUMNS, "arrival_time", "first_arrival_time", "source_file", "corrected"]
+    columns = [
+        *READING_COLUMNS,
+        "arrival_time",
+        "first_arrival_time",
+        "first_arrival_date",
+        "source_file",
+        "corrected",
+    ]
     kept.select(*columns).createOrReplaceTempView("kept_readings")
     changed = " OR ".join(f"NOT (t.{name} <=> s.{name})" for name in columns)
     # Rows that are already right are left alone, so a rerun doesn't rewrite any files.

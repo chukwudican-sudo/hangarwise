@@ -19,6 +19,7 @@ Owner: pipeline. Schema: `assetiq.silver` (dev: `assetiq.dev_silver`). **Freshne
 | setting_1 to setting_3, sensor_01 to sensor_21 | double | As delivered. A missing value stays empty and is never filled in |
 | arrival_time | timestamp | When the row that was kept arrived |
 | first_arrival_time | timestamp | When this reading was first seen, in any version |
+| first_arrival_date | date | The day whose run checks this reading: the earliest `arrival_date` of any version |
 | source_file | string | Where the row that was kept came from |
 | corrected | boolean | True if a corrected file replaced the first version |
 

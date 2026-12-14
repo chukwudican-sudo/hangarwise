@@ -1,0 +1,40 @@
+# The daily pipeline. It runs as the limited pipeline login, which is refused on the truth data.
+
+resources:
+  jobs:
+    daily:
+      name: ${var.prefix}daily
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      run_as:
+        service_principal_name: ${var.pipeline_login}
+      parameters:
+        - name: run
+          default: backtest_seed1
+        - name: start
+          default: "2026-01-01"
+        - name: date
+          default: "2026-01-01"
+      environments:
+        - environment_key: standard
+          spec:
+            environment_version: "5"
+            dependencies:
+              - PyYAML==6.0.3
+      tasks:
+        - task_key: silver
+          environment_key: standard
+          # A closed gate is an answer, not a hiccup. Trying again would only use up quota.
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../../pipelines/jobs/daily.py
+            parameters:
+              - --target
+              - ${bundle.target}
+              - --run
+              - "{{job.parameters.run}}"
+              - --start
+              - "{{job.parameters.start}}"
+              - --date
+              - "{{job.parameters.date}}"

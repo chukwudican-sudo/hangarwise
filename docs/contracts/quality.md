@@ -14,7 +14,7 @@ Owner: pipeline. Schema: `assetiq.silver` (dev: `assetiq.dev_silver`). Written b
 | arrival_date | date | The day that was checked |
 | check_name | string | See below |
 | scope | string | What was checked: `all`, or a base such as `YVR` |
-| severity | string | `warn`, `quarantine` or `stop`. What happens if the check fails |
+| severity | string | `info`, `warn`, `quarantine` or `stop`. What happens if the check fails |
 | passed | boolean | False if something was found |
 | rows_checked | long | How many rows were looked at |
 | rows_affected | long | How many rows had the problem |
@@ -30,10 +30,11 @@ Owner: pipeline. Schema: `assetiq.silver` (dev: `assetiq.dev_silver`). Written b
 | unexpected_columns | warn | Columns nobody announced |
 | sensor_dropout | warn | Empty sensor values |
 | sensor_stuck | warn | A sensor that repeats one value for longer than a healthy one ever does |
+| unknown_aircraft | stop | Readings from an aircraft or engine that isn't in `assets`, which the checks per base would miss |
 | unit_drift | stop | Temperatures at one base that fit another unit |
 | volume | stop | Far fewer readings from one base than its available aircraft should produce |
 
-Late, out-of-order, relocated and swapped data is correct data. It is counted in `details`, and never fails a check.
+Late, out-of-order, relocated and swapped data is correct data and never fails a check. Two more rows per day only count things, with severity `info`, and always pass: `late_readings` and `replaced_rows` (rows replaced by a corrected file).
 
 ## The gate
 

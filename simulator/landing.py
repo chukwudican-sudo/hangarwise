@@ -65,6 +65,19 @@ def write_corrections(folder: Path, corrections: dict[str, pd.DataFrame]) -> Non
         _write(folder / f"{fault_id}.json", to_json_lines(rows))
 
 
+def deliver_correction(folder: Path, landing: Path, fault_id: str, arrival: pd.Timestamp) -> Path:
+    """Let the corrected file for one problem land, the way a supplier re-sends a bad file.
+
+    folder: the simulated run. landing: the landing folder it should arrive in.
+    """
+    content = (folder / "corrections" / f"{fault_id}.json").read_bytes()
+    name = f"corrections/date={arrival:%Y-%m-%d}/corrections_{arrival:%Y%m%dT%H%M}Z.json"
+    if (landing / name).exists():
+        raise FileExistsError(f"Another correction already landed at {arrival}")
+    _write(landing / name, content)
+    return landing / name
+
+
 def to_parquet(table: pd.DataFrame) -> bytes:
     """Parquet that Spark can read: times in UTC with microseconds. Spark refuses nanoseconds."""
     table = table.copy()

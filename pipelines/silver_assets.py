@@ -67,13 +67,13 @@ def _events(spark: SparkSession, layout: Layout, table: str, schema: str) -> Dat
     )
 
 
-def update_assets(spark: SparkSession, layout: Layout, arrival_date: str) -> None:
-    """Rebuild the periods of every aircraft that had an event on this date."""
+def update_assets(spark: SparkSession, layout: Layout, *arrival_dates: str) -> None:
+    """Rebuild the periods of every aircraft that had an event on these dates."""
     create_tables(spark, layout)
     events = _events(spark, layout, "bronze_asset_events", EVENT_SCHEMA).dropDuplicates(
         ["event_id"]
     )
-    today = events.where(F.col("arrival_date") == F.lit(arrival_date).cast("date"))
+    today = events.where(F.col("arrival_date").cast("string").isin(*arrival_dates))
     touched = today.select("aircraft_id").distinct()
     periods(events.join(touched, "aircraft_id", "left_semi")).createOrReplaceTempView("new_periods")
     changed = " OR ".join(f"NOT (t.{name} <=> s.{name})" for name in COLUMNS)
@@ -88,11 +88,11 @@ def update_assets(spark: SparkSession, layout: Layout, arrival_date: str) -> Non
     )
 
 
-def update_maintenance(spark: SparkSession, layout: Layout, arrival_date: str) -> None:
-    """Add this date's maintenance events, once each."""
+def update_maintenance(spark: SparkSession, layout: Layout, *arrival_dates: str) -> None:
+    """Add these dates' maintenance events, once each."""
     create_tables(spark, layout)
     events = _events(spark, layout, "bronze_maintenance_events", MAINTENANCE_SCHEMA)
-    events.where(F.col("arrival_date") == F.lit(arrival_date).cast("date")).drop(
+    events.where(F.col("arrival_date").cast("string").isin(*arrival_dates)).drop(
         "arrival_date"
     ).dropDuplicates(["event_id"]).createOrReplaceTempView("new_events")
     spark.sql(

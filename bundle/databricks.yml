@@ -14,6 +14,8 @@ include:
 sync:
   paths:
     - ../pipelines
+    - ../quality
+    - ../config
 
 variables:
   release:
