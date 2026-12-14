@@ -1,0 +1,132 @@
+{
+  "tag": "20261214_043440",
+  "checks": {
+    "6": {
+      "status": "passed",
+      "evidence": {
+        "targets_validated": [
+          "dev",
+          "prod"
+        ],
+        "update_kept_the_same_job": true,
+        "hello_job": {
+          "python": "3.12.3",
+          "spark_engine": "4.2.0",
+          "pyspark_library": "4.1.0",
+          "databricks_connect": "18.3.9",
+          "rows": 1000,
+          "run_id": 150429843720500
+        }
+      },
+      "ran_at": "2026-12-14 04:34 UTC",
+      "seconds": 23,
+      "code": "48aaed3"
+    },
+    "2": {
+      "status": "passed",
+      "evidence": {
+        "files": 3,
+        "largest_bytes": 10000000,
+        "checksums_match": true
+      },
+      "ran_at": "2026-12-14 04:35 UTC",
+      "seconds": 4,
+      "code": "48aaed3"
+    },
+    "3": {
+      "status": "passed",
+      "evidence": {
+        "rows_after_2_files": 20,
+        "rows_after_rerun": 20,
+        "rows_when_cancelled": 110,
+        "rows_after_resume": 320,
+        "rows_with_rescued_column": 10
+      },
+      "ran_at": "2026-12-14 04:35 UTC",
+      "seconds": 149,
+      "code": "48aaed3"
+    },
+    "4": {
+      "status": "passed",
+      "evidence": {
+        "versions": [
+          1,
+          2
+        ],
+        "champion_predicts_before": 20.0,
+        "champion_predicts_after": 30.0,
+        "mlflow": "3.8.1",
+        "run_id": 926962956138615
+      },
+      "ran_at": "2026-12-14 04:37 UTC",
+      "seconds": 41,
+      "code": "48aaed3"
+    },
+    "5": {
+      "status": "passed",
+      "evidence": {
+        "pipeline_reads_open_table": "read 5 rows",
+        "pipeline_reads_truth": "refused: [INSUFFICIENT_PERMISSIONS] Insufficient privileges:",
+        "backtest_reads_truth": "read 5 rows",
+        "pipeline_job_reads_open_table": {
+          "allowed": true,
+          "run_id": 340297943461635
+        },
+        "pipeline_job_reads_truth": {
+          "allowed": false,
+          "run_id": 262550666729898
+        },
+        "backtest_job_reads_truth": {
+          "allowed": true,
+          "run_id": 330621826678614
+        },
+        "pipeline_grants_itself_access": "refused: Principal 'assetiq-pipeline' does not have MANAGE on Schema 'assetiq.platform_check_truth'."
+      },
+      "ran_at": "2026-12-14 04:38 UTC",
+      "seconds": 59,
+      "code": "48aaed3"
+    },
+    "1": {
+      "status": "passed",
+      "evidence": {
+        "working_job": {
+          "dag_run": "manual__2026-12-14T04:39:18.730783+00:00",
+          "state": "success",
+          "tries": 1
+        },
+        "broken_job": {
+          "dag_run": "manual__2026-12-14T04:44:40.916420+00:00",
+          "state": "failed",
+          "tries": 2
+        }
+      },
+      "ran_at": "2026-12-14 04:39 UTC",
+      "seconds": 428,
+      "code": "48aaed3"
+    },
+    "7": {
+      "status": "partial",
+      "evidence": {
+        "warehouse_rows": 100,
+        "parquet_matches_warehouse": true,
+        "power_bi_desktop": "not tested yet (phase 8)"
+      },
+      "ran_at": "2026-12-14 04:46 UTC",
+      "seconds": 21,
+      "code": "48aaed3"
+    },
+    "packages": {
+      "status": "passed",
+      "evidence": {
+        "ortools": "9.15.6755",
+        "xgboost": "3.1.1",
+        "optimizer_solved": true,
+        "share_below_p10": 0.098,
+        "run_id": 122233333296791
+      },
+      "ran_at": "2026-12-14 04:46 UTC",
+      "seconds": 37,
+      "code": "48aaed3"
+    }
+  }
+}

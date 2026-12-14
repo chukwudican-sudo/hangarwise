@@ -1,0 +1,133 @@
+# Airflow for local use. It starts Databricks jobs; Spark itself never runs in here.
+# Based on the official Airflow 3.4.1 compose file, without Redis, the Celery worker and Flower.
+#
+# Run from the repo root:
+#   start:  docker compose --env-file .env -f airflow/docker-compose.yml up -d --build --wait
+#   stop:   docker compose --env-file .env -f airflow/docker-compose.yml stop
+#   page:   http://localhost:8090 (user "admin", password AIRFLOW_ADMIN_PASSWORD in .env)
+
+name: assetiq
+
+x-airflow-common: &airflow-common
+  build: .
+  image: assetiq-airflow:3.4.1
+  environment: &airflow-env
+    # LocalExecutor runs tasks inside the scheduler. Tasks here only wait for Databricks,
+    # so a separate worker would use memory for nothing.
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    # Databricks Free Edition runs at most 5 job tasks at once.
+    AIRFLOW__CORE__PARALLELISM: "5"
+    AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-apiserver:8080/execution/
+    AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:?set it in .env}
+    AIRFLOW__API__SECRET_KEY: ${AIRFLOW_API_SECRET_KEY:?set it in .env}
+    AIRFLOW__API__WORKERS: "1"
+    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET:?set it in .env}
+    AIRFLOW__API_AUTH__JWT_ISSUER: assetiq
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg://airflow:${AIRFLOW_DB_PASSWORD:?set it in .env}@postgres/airflow
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    # The Databricks login comes from .env on every start, so it is never stored in Airflow's database.
+    AIRFLOW_CONN_DATABRICKS_DEFAULT: >-
+      {"conn_type": "databricks", "host": "${DATABRICKS_HOST:?set it in .env}",
+      "password": "${DATABRICKS_TOKEN:?set it in .env}"}
+  volumes:
+    - ./dags:/opt/airflow/dags:ro
+    - ../tests/dags:/opt/airflow/tests:ro
+    - airflow-logs:/opt/airflow/logs
+  depends_on: &airflow-depends-on
+    postgres:
+      condition: service_healthy
+    airflow-init:
+      condition: service_completed_successfully
+
+services:
+  # Airflow's own small database: run history, users, settings. No project data goes in here.
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD:?set it in .env}
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 10s
+      retries: 10
+      start_period: 5s
+    mem_limit: 256m
+
+  # Runs once per start: creates or updates the database, the admin user and the task pool.
+  airflow-init:
+    <<: *airflow-common
+    command:
+      - bash
+      - -c
+      - airflow pools set databricks 5 "Databricks Free Edition runs at most 5 tasks at once"
+    environment:
+      <<: *airflow-env
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: admin
+      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?set it in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 1g
+
+  airflow-apiserver:
+    <<: *airflow-common
+    command: api-server
+    ports:
+      # 127.0.0.1 means only this computer can open the page, not others on the same Wi-Fi.
+      - "127.0.0.1:8090:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    depends_on: *airflow-depends-on
+    mem_limit: 1g
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8974/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    depends_on: *airflow-depends-on
+    mem_limit: 1536m
+
+  airflow-dag-processor:
+    <<: *airflow-common
+    command: dag-processor
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type DagProcessorJob --hostname "$${HOSTNAME}"']
+      interval: 60s
+      timeout: 30s
+      retries: 5
+      start_period: 60s
+    depends_on: *airflow-depends-on
+    mem_limit: 768m
+
+  airflow-triggerer:
+    <<: *airflow-common
+    command: triggerer
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type TriggererJob --hostname "$${HOSTNAME}"']
+      interval: 60s
+      timeout: 30s
+      retries: 5
+      start_period: 60s
+    depends_on: *airflow-depends-on
+    mem_limit: 768m
+
+volumes:
+  airflow-db:
+  airflow-logs:

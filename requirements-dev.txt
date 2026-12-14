@@ -1,0 +1,14 @@
+# Local development and tests, Python 3.12.
+# Spark, Delta, pandas, pyarrow and numpy match Databricks serverless environment version 5.
+# Keep pyspark at 4.1.1: Delta 4.1.0 breaks on 4.1.4, which removed a class Delta needs.
+pyspark==4.1.1
+delta-spark==4.1.0
+pandas==2.2.3
+pyarrow==21.0.0
+numpy==2.1.3
+
+# Databricks API client: file uploads, jobs, grants
+databricks-sdk==0.175.0
+
+pytest==9.2.0
+ruff==0.17.7

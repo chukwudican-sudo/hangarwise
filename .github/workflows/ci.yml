@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# The tests only read the code, so they get no permission to change anything on GitHub.
+permissions:
+  contents: read
+
+# A newer push makes the older run pointless, so stop it and save minutes.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Lint, Spark and Delta tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest
+
+  dags:
+    name: Airflow DAG tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      # The same image that runs the DAGs, so the tests see the same Airflow version.
+      - run: docker build --tag assetiq-airflow airflow
+      - name: Every DAG loads, has retries, and uses the limited pool
+        run: |
+          docker run --rm \
+            --volume "$PWD/airflow/dags:/opt/airflow/dags:ro" \
+            --volume "$PWD/tests/dags:/opt/airflow/tests:ro" \
+            --entrypoint python assetiq-airflow \
+            -m pytest -p no:cacheprovider /opt/airflow/tests
+
+  bundle:
+    name: Databricks job definitions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # A limited login that can check job definitions but can't read any project data.
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+      DATABRICKS_AITOOLS_AUTO_INSTALL: "false"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: databricks/setup-cli@v1.31.0
+      - run: databricks bundle validate --strict --target dev
+        working-directory: bundle
+      - run: databricks bundle validate --strict --target prod
+        working-directory: bundle

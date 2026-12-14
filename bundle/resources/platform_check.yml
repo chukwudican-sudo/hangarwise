@@ -1,0 +1,90 @@
+# Jobs for the platform check. See docs/platform-check.md for what each one proves.
+
+# Version 5 fixes Python at 3.12 and the PySpark library at 4.1, the same as the local tests.
+# Databricks chooses the Spark engine behind it and upgrades it on its own.
+x-environment: &standard-environment
+  - environment_key: standard
+    spec:
+      environment_version: "5"
+
+resources:
+  jobs:
+    platform_check_hello:
+      name: platform_check_hello
+      tags:
+        release: ${var.release}
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      environments: *standard-environment
+      tasks:
+        - task_key: hello
+          environment_key: standard
+          spark_python_task:
+            python_file: ../../pipelines/platform_check/jobs/hello.py
+
+    platform_check_broken:
+      name: platform_check_broken
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      environments: *standard-environment
+      tasks:
+        - task_key: broken
+          environment_key: standard
+          # No retries: this job is meant to fail, so trying again only wastes quota.
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../../pipelines/platform_check/jobs/broken.py
+
+    platform_check_autoload:
+      name: platform_check_autoload
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      environments: *standard-environment
+      tasks:
+        - task_key: autoload
+          environment_key: standard
+          # No automatic retry: the check cancels this job on purpose.
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../../pipelines/platform_check/jobs/autoload.py
+
+    platform_check_models:
+      name: platform_check_models
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      environments: *standard-environment
+      tasks:
+        - task_key: models
+          environment_key: standard
+          spark_python_task:
+            python_file: ../../pipelines/platform_check/jobs/models.py
+
+    platform_check_export:
+      name: platform_check_export
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      environments: *standard-environment
+      tasks:
+        - task_key: export
+          environment_key: standard
+          spark_python_task:
+            python_file: ../../pipelines/platform_check/jobs/export_parquet.py
+
+    platform_check_packages:
+      name: platform_check_packages
+      max_concurrent_runs: 1
+      timeout_seconds: 900
+      environments:
+        - environment_key: ml
+          spec:
+            environment_version: "5"
+            dependencies:
+              - ortools==9.15.6755
+              - xgboost==3.1.1
+      tasks:
+        - task_key: packages
+          environment_key: ml
+          spark_python_task:
+            python_file: ../../pipelines/platform_check/jobs/packages.py
