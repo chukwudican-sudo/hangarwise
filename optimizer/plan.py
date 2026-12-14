@@ -34,6 +34,7 @@ def solve(problem: Problem, seconds: float = 5.0, seed: int = 1) -> Plan:
     for a in aircraft:
         model.add_at_most_one(start[a, d] for d in days if (a, d) in start)
 
+    total = cp_model.LinearExpr.sum
     for day in range(len(problem.free_jobs)):
         running = [
             variable
@@ -41,28 +42,29 @@ def solve(problem: Problem, seconds: float = 5.0, seed: int = 1) -> Plan:
             if first <= day < first + problem.swap_days
         ]
         limit = min(int(problem.free_jobs[day]), int(problem.may_ground[day]))
-        model.add(sum(running) <= limit)
+        model.add(total(running) <= limit)
 
     for day in days:
-        used = sum(variable for (_, first), variable in start.items() if first <= day)
-        returned = sum(
+        used = [variable for (_, first), variable in start.items() if first <= day]
+        returned = [
             variable for (_, first), variable in start.items() if first + problem.shop_days <= day
-        )
-        model.add(used - returned <= int(problem.spares[day]))
+        ]
+        model.add(total(used) - total(returned) <= int(problem.spares[day]))
 
     # Cost of a plan = everything skipped, plus the difference for each swap that is planned.
-    model.minimize(
-        sum(
-            math.floor(SCALE * (problem.start_cost[a, d] - problem.skip_cost[a]) + 0.5) * variable
-            for (a, d), variable in start.items()
-        )
-    )
+    saved = [
+        math.floor(SCALE * (problem.start_cost[a, d] - problem.skip_cost[a]) + 0.5)
+        for a, d in start
+    ]
+    model.minimize(cp_model.LinearExpr.weighted_sum(list(start.values()), saved))
     solver = cp_model.CpSolver()
     solver.parameters.max_deterministic_time = seconds
     solver.parameters.max_time_in_seconds = 10 * seconds
     # One thread and a fixed seed make every run repeatable.
     solver.parameters.num_workers = 1
     solver.parameters.random_seed = seed
+    # These problems are small. Simplifying them first takes longer than solving them as they are.
+    solver.parameters.cp_model_presolve = False
     status = solver.solve(model)
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         return Plan(Status.INFEASIBLE, seconds=solver.wall_time, shortfall=impossible(problem))

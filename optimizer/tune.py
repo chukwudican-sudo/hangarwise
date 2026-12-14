@@ -25,7 +25,7 @@ REPORT = REPO / "docs" / "tuning-report.md"
 INTERVALS = range(80, 211, 10)
 THRESHOLDS = (2, 5, 8, 10, 12, 15, 18, 22, 26, 30, 40, 50, 60)
 ESTIMATES = ("p10", "p50", "point")
-RISK_WEIGHTS = (0.5, 1.0, 2.0, 4.0)
+RISK_WEIGHTS = (0.125, 0.25, 0.5, 1.0, 2.0, 4.0)
 WASTE_WEIGHTS = (0.0, 0.5, 1.0, 2.0)
 
 
