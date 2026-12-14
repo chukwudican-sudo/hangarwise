@@ -9,7 +9,10 @@ Why calibrate: the planner takes P10 at its word. "One in ten engines lasts shor
 to be true for engines the model has never seen, also close to failure.
 """
 
+import json
+import re
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Self
 
 import numpy as np
@@ -137,3 +140,62 @@ class RulModel:
             },
             index=table.index,
         )
+
+    # --- Saving and loading -------------------------------------------------------------------
+
+    def save(self, folder: Path) -> None:
+        """Plain files, no pickles: XGBoost's own format, and JSON for the rest."""
+        folder.mkdir(parents=True, exist_ok=True)
+        self.point.save_model(folder / "point.json")
+        self.quantile.save_model(folder / "quantile.json")
+        shift = self.calibration.shift
+        details = {
+            "inputs": INPUTS,
+            "settings": self.settings,
+            "cap": self.cap,
+            "seed": self.seed,
+            "edges": self.calibration.edges.tolist(),
+            "shift": None if shift is None else shift.tolist(),
+        }
+        (folder / "details.json").write_text(json.dumps(details, indent=2))
+
+    @classmethod
+    def load(cls, folder: Path) -> Self:
+        details = json.loads((folder / "details.json").read_text())
+        if details["inputs"] != INPUTS:
+            raise ValueError("This model was trained on other features than the code makes now")
+        model = cls(settings=details["settings"], cap=details["cap"], seed=details["seed"])
+        model.point, model.quantile = xgb.XGBRegressor(), xgb.XGBRegressor()
+        model.point.load_model(folder / "point.json")
+        model.quantile.load_model(folder / "quantile.json")
+        shift = details["shift"]
+        model.calibration = Calibration(
+            np.array(details["edges"]), None if shift is None else np.array(shift)
+        )
+        return model
+
+    # --- Explaining ---------------------------------------------------------------------------
+
+    def reasons(self, table: pd.DataFrame, count: int = 3) -> pd.DataFrame:
+        """The sensors that moved each prediction most, in words.
+
+        XGBoost splits every prediction into one contribution per input, which add up exactly to the
+        prediction. The five features of one sensor are added together, because "sensor 11" is
+        something a mechanic can check, and "sensor_11_slope_20" isn't.
+        """
+        x = inputs(table)
+        parts = self.point.get_booster().predict(xgb.DMatrix(x), pred_contribs=True)[:, :-1]
+        owners = [re.match(r"sensor_\d\d|cycle|is_", name)[0] for name in INPUTS]
+        names = sorted(set(owners) - {"is_"})
+        sums = np.column_stack([parts[:, [o == n for o in owners]].sum(axis=1) for n in names])
+        order = np.argsort(-np.abs(sums), axis=1)[:, :count]
+        rows = [
+            [
+                f"{'flights done' if names[i] == 'cycle' else names[i].replace('_', ' ')}"
+                f" ({sums[row, i]:+.0f} flights)"
+                for i in best
+            ]
+            for row, best in enumerate(order)
+        ]
+        columns = [f"reason_{n}" for n in range(1, count + 1)]
+        return pd.DataFrame(rows, columns=columns, index=table.index)
