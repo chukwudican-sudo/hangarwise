@@ -29,6 +29,11 @@ docker compose --env-file .env -f airflow/docker-compose.yml up -d --build --wai
 
 Open http://localhost:8090 and log in as `admin` with `AIRFLOW_ADMIN_PASSWORD` from `.env`. To stop it, run the same command with `stop` instead of `up -d --build --wait`.
 
+## Read more
+
+- [Platform check](docs/platform-check.md): what Databricks Free Edition was proved to do, and what wasn't
+- [Design decisions](docs/adr/): why the project is built this way
+
 ## Data credit
 
 NASA C-MAPSS turbofan engine degradation dataset: https://data.nasa.gov/dataset/c-mapss-aircraft-engine-simulator-data
