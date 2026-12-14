@@ -19,7 +19,8 @@ from optimizer.backtest import SEEDS, assumptions, words
 from optimizer.compare import clean_commit, difference
 from optimizer.costs import Costs, load_costs
 from optimizer.runs import Run, execute_all
-from optimizer.tune import TITLES, best, load_settings, rank, simple_candidates, try_out
+from optimizer.settings import TITLES, load_settings
+from optimizer.tune import best, rank, simple_candidates, try_out
 from simulator.config import load_config
 from simulator.source import REPO
 

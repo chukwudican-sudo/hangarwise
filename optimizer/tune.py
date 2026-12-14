@@ -16,21 +16,17 @@ import yaml
 from optimizer.costs import Costs, load_costs
 from optimizer.measure import total_cost
 from optimizer.runs import Run, execute_all
+from optimizer.settings import FILE as SETTINGS
+from optimizer.settings import TITLES
 from simulator.source import REPO
 
 SEEDS = range(401, 411)
-SETTINGS = REPO / "config" / "policies.yaml"
 REPORT = REPO / "docs" / "tuning-report.md"
 INTERVALS = range(80, 211, 10)
 THRESHOLDS = (2, 5, 8, 10, 12, 15, 18, 22, 26, 30, 40, 50, 60)
 ESTIMATES = ("p10", "p50", "point")
 RISK_WEIGHTS = (0.5, 1.0, 2.0, 4.0)
 WASTE_WEIGHTS = (0.0, 0.5, 1.0, 2.0)
-TITLES = {
-    "fixed_interval": "Fixed interval",
-    "threshold": "Threshold rule",
-    "optimizer": "Optimizer",
-}
 
 
 @dataclass(frozen=True)
@@ -86,10 +82,6 @@ def rank(table: pd.DataFrame, costs: Costs) -> pd.DataFrame:
 def best(results: pd.DataFrame) -> dict[str, dict]:
     winners = results.groupby("policy", sort=False).first()["settings"]
     return {policy: yaml.safe_load(text) for policy, text in winners.items()}
-
-
-def load_settings() -> dict[str, dict]:
-    return yaml.safe_load(SETTINGS.read_text())
 
 
 def _on_the_edge(chosen: dict[str, dict]) -> list[str]:

@@ -96,7 +96,10 @@ def capacity(
         grounded[: start + durations.repair_days] += 1
         spares[start:] -= 1
         spares[start + durations.shop_days :] += 1
-    return total - jobs, spares[:horizon], may_be_grounded(len(here), costs) - grounded
+    # In a what-if scenario with fewer crews, work in progress may take more than there would be. It
+    # goes on, and until it is done nothing else starts. In the normal setting this never happens.
+    free, spares = np.maximum(total - jobs, 0), np.maximum(spares[:horizon], 0)
+    return free, spares, may_be_grounded(len(here), costs) - grounded
 
 
 def base_problem(

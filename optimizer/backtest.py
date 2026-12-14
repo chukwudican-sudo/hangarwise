@@ -27,7 +27,7 @@ from optimizer.costs import load_costs
 from optimizer.predictions import first_model
 from optimizer.risk import EARLY_FAILURES
 from optimizer.runs import Run, execute_all
-from optimizer.tune import load_settings
+from optimizer.settings import load_settings
 from simulator.config import load_config
 from simulator.source import REPO
 

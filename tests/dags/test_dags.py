@@ -35,6 +35,7 @@ def test_every_dag_loads(dagbag):
         "resend_correction",
         "backfill",
         "weekly_train",
+        "daily_plan",
     }
     assert set(dagbag.dags) == expected
 

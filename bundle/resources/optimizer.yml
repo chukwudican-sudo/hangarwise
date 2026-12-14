@@ -1,0 +1,31 @@
+# Tonight's maintenance plan. Runs under the pipeline login, which can't read the labels or the truth.
+
+resources:
+  jobs:
+    plan:
+      name: ${var.prefix}plan
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      run_as:
+        service_principal_name: ${var.pipeline_login}
+      permissions:
+        - service_principal_name: ${var.pipeline_login}
+          level: CAN_MANAGE_RUN
+      parameters:
+        - name: date
+          default: "2026-01-01"
+      environments:
+        - environment_key: optimizer
+          spec:
+            environment_version: "5"
+            dependencies:
+              - ortools==9.15.6755
+              - PyYAML==6.0.3
+      tasks:
+        - task_key: plan
+          environment_key: optimizer
+          max_retries: 0
+          disable_auto_optimization: true
+          spark_python_task:
+            python_file: ../../optimizer/jobs/plan.py
+            parameters: ["--target", "${bundle.target}", "--date", "{{job.parameters.date}}"]

@@ -9,61 +9,25 @@ made by scaling numbers. One fleet, the one that the replay shows, is also kept 
 """
 
 import argparse
-import itertools
 import json
-from dataclasses import dataclass
 
 import pandas as pd
 
 from optimizer.compare import clean_commit, difference
 from optimizer.costs import load_costs
 from optimizer.runs import Run, execute_all
+from optimizer.scenario import scenarios
 from optimizer.sensitivity import Case, compare_cases
-from optimizer.tune import TITLES
+from optimizer.settings import TITLES
 from pipelines.workspace import owner_client, read_env
-from simulator.config import load_config
 from simulator.publish import Target, send_table
 from simulator.source import REPO
 
-CREWS = (1, 2, 3, 4, 5)
-SHOP_DAYS = (5, 10, 20)
 # The fleet of the replay, see simulator/deliver.py
 SHOWN_SEED = 1
 FOLDER = REPO / "data" / "scenarios"
 REPORT = REPO / "docs" / "scenarios-report.md"
 RESULT_COLUMNS = ["failures", "downtime", "wasted_life", "swaps", "availability", "cost"]
-
-
-@dataclass(frozen=True)
-class Scenario:
-    crews: int
-    shop_days: int
-
-    @property
-    def key(self) -> str:
-        return f"c{self.crews}-s{self.shop_days}"
-
-    @property
-    def changes(self) -> dict:
-        return {"crews": self.crews, "shop_days": self.shop_days}
-
-
-def scenarios() -> list[Scenario]:
-    return [Scenario(*pair) for pair in itertools.product(CREWS, SHOP_DAYS)]
-
-
-def scenario_table() -> pd.DataFrame:
-    """gold.dim_scenario"""
-    config = load_config()
-    usual = Scenario(config.crews_per_base, config.shop_days)
-    return pd.DataFrame(
-        {
-            "scenario_key": [s.key for s in scenarios()],
-            "crews_per_base": [s.crews for s in scenarios()],
-            "shop_days": [s.shop_days for s in scenarios()],
-            "is_default": [s == usual for s in scenarios()],
-        }
-    )
 
 
 def run_shown_fleet(results: pd.DataFrame) -> pd.DataFrame:
@@ -132,7 +96,8 @@ def write_report(results: pd.DataFrame, commit: str) -> None:
 def publish() -> None:
     client = owner_client(read_env())
     target = Target(client, next(iter(client.warehouses.list())).id, "dev_")
-    for name in ("dim_scenario", "fact_policy_result", "fact_policy_day"):
+    # dim_scenario belongs to the daily planning job
+    for name in ("fact_policy_result", "fact_policy_day"):
         send_table(target, "gold", name, pd.read_parquet(FOLDER / f"{name}.parquet"))
         print(f"sent to {target.schema('gold')}.{name}")
 
@@ -152,7 +117,6 @@ def main() -> None:
         columns = ["scenario_key", "policy", "seed", *RESULT_COLUMNS, "settings"]
         results[columns].to_parquet(FOLDER / "fact_policy_result.parquet", index=False)
         run_shown_fleet(results).to_parquet(FOLDER / "fact_policy_day.parquet", index=False)
-        scenario_table().to_parquet(FOLDER / "dim_scenario.parquet", index=False)
         write_report(results, commit)
         print(REPORT.read_text())
     if args.publish or args.only_publish:

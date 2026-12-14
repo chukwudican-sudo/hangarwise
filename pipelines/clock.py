@@ -19,9 +19,10 @@ class Event(StrEnum):
     GATE_CLOSED = "gate_closed"
     CORRECTED = "corrected"
     FAILED = "failed"
-    # About the model. They never change which day the replay delivers next.
+    # About the model and the plans. They never change which day the replay delivers next.
     TRAINED = "trained"
     SCORED = "scored"
+    PLANNED = "planned"
 
 
 class Step(StrEnum):
@@ -99,6 +100,27 @@ def next_model_step(logbook: list[Entry], start: dt.date, days: int) -> ModelSte
             batch.append(day)
         return ModelStep(first if due else None, batch)
     return None
+
+
+# Days per planning job. Starting compute takes longer than making the plans.
+PLANS_AT_ONCE = 7
+
+
+def next_plan_days(logbook: list[Entry], start: dt.date, days: int) -> list[dt.date]:
+    """Which evenings to plan next: predicted, not planned yet, and strictly in order.
+
+    In order, because a plan may fall back on the one from the evening before.
+    """
+    done = {event: {e.date for e in logbook if e.event is event} for event in Event}
+    todo: list[dt.date] = []
+    for number in range(days):
+        day = start + dt.timedelta(days=number)
+        if day in done[Event.PLANNED]:
+            continue
+        if day not in done[Event.SCORED] or len(todo) == PLANS_AT_ONCE:
+            break
+        todo.append(day)
+    return todo
 
 
 def _quoted(text: str | None) -> str:

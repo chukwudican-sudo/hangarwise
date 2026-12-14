@@ -13,6 +13,7 @@ from pipelines.clock import (
     Step,
     _quoted,
     next_model_step,
+    next_plan_days,
     next_step,
 )
 
@@ -150,4 +151,32 @@ def test_catching_up_predicts_every_day_once_and_trains_every_week():
 def test_model_events_never_move_the_replay():
     plain = done(3, (4, Event.GATE_CLOSED))
     busy = plain + entries((0, Event.TRAINED), (0, Event.SCORED), (3, Event.SCORED))
+    busy += entries((0, Event.PLANNED), (3, Event.PLANNED))
     assert next_step(busy, START, DAYS) == next_step(plain, START, DAYS)
+
+
+# --- The plans' own schedule ------------------------------------------------------------------
+
+
+def test_plans_follow_the_predictions_in_order_and_a_few_at_a_time():
+    scored = [(n, Event.SCORED) for n in range(10)]
+    assert next_plan_days([], START, 30) == []
+    assert next_plan_days(done(9), START, 30) == []
+    assert next_plan_days(done(9, *scored), START, 30) == [day(n) for n in range(7)]
+    planned = [(n, Event.PLANNED) for n in range(7)]
+    assert next_plan_days(done(9, *scored, *planned), START, 30) == [day(7), day(8), day(9)]
+
+
+def test_plans_never_skip_an_evening():
+    """Day 1 has no predictions yet. Day 2 must wait, because its plan may need the one before."""
+    scored = [(0, Event.SCORED), (2, Event.SCORED)]
+    assert next_plan_days(done(2, *scored), START, 30) == [day(0)]
+    assert next_plan_days(done(2, *scored, (0, Event.PLANNED)), START, 30) == []
+
+
+def test_catching_up_plans_every_evening_once():
+    logbook, planned = done(29, *[(n, Event.SCORED) for n in range(30)]), []
+    while todo := next_plan_days(logbook, START, 30):
+        planned += todo
+        logbook += [Entry(date, Event.PLANNED) for date in todo]
+    assert planned == [day(n) for n in range(30)]
