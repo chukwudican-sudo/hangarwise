@@ -1,0 +1,976 @@
+{
+  "code": "461408c",
+  "ran_at": "2026-12-14",
+  "runs": {
+    "s101_faulty": {
+      "clean": false,
+      "score": {
+        "caught": {
+          "conflicting_duplicate": [
+            13,
+            13
+          ],
+          "duplicate_file": [
+            2,
+            2
+          ],
+          "schema_drift": [
+            1,
+            1
+          ],
+          "sensor_dropout": [
+            4,
+            4
+          ],
+          "stuck_sensor": [
+            4,
+            4
+          ],
+          "unit_drift": [
+            3,
+            3
+          ],
+          "volume_anomaly": [
+            3,
+            3
+          ]
+        },
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 1,
+          "values_flagged_beside_stuck": 1,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13480,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            83,
+            83
+          ],
+          "out_of_order": [
+            40,
+            40
+          ],
+          "engine_swap": [
+            2961,
+            2961
+          ],
+          "relocation": [
+            385,
+            385
+          ]
+        }
+      }
+    },
+    "s101_clean": {
+      "clean": true,
+      "score": {
+        "caught": {},
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 0,
+          "values_flagged_beside_stuck": 0,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13480,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            0,
+            0
+          ],
+          "out_of_order": [
+            0,
+            0
+          ],
+          "engine_swap": [
+            3005,
+            3005
+          ],
+          "relocation": [
+            385,
+            385
+          ]
+        }
+      }
+    },
+    "s102_faulty": {
+      "clean": false,
+      "score": {
+        "caught": {
+          "conflicting_duplicate": [
+            13,
+            13
+          ],
+          "duplicate_file": [
+            2,
+            2
+          ],
+          "schema_drift": [
+            1,
+            1
+          ],
+          "sensor_dropout": [
+            4,
+            4
+          ],
+          "stuck_sensor": [
+            4,
+            4
+          ],
+          "unit_drift": [
+            3,
+            3
+          ],
+          "volume_anomaly": [
+            3,
+            3
+          ]
+        },
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 0,
+          "values_flagged_beside_stuck": 0,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13557,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            83,
+            83
+          ],
+          "out_of_order": [
+            40,
+            40
+          ],
+          "engine_swap": [
+            2992,
+            2992
+          ],
+          "relocation": [
+            794,
+            794
+          ]
+        }
+      }
+    },
+    "s102_clean": {
+      "clean": true,
+      "score": {
+        "caught": {},
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 0,
+          "values_flagged_beside_stuck": 0,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13557,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            0,
+            0
+          ],
+          "out_of_order": [
+            0,
+            0
+          ],
+          "engine_swap": [
+            3038,
+            3038
+          ],
+          "relocation": [
+            806,
+            806
+          ]
+        }
+      }
+    },
+    "s103_faulty": {
+      "clean": false,
+      "score": {
+        "caught": {
+          "conflicting_duplicate": [
+            13,
+            13
+          ],
+          "duplicate_file": [
+            2,
+            2
+          ],
+          "schema_drift": [
+            1,
+            1
+          ],
+          "sensor_dropout": [
+            4,
+            4
+          ],
+          "stuck_sensor": [
+            4,
+            4
+          ],
+          "unit_drift": [
+            3,
+            3
+          ],
+          "volume_anomaly": [
+            3,
+            3
+          ]
+        },
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 0,
+          "values_flagged_beside_stuck": 0,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13464,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            83,
+            83
+          ],
+          "out_of_order": [
+            40,
+            40
+          ],
+          "engine_swap": [
+            2884,
+            2884
+          ],
+          "relocation": [
+            508,
+            508
+          ]
+        }
+      }
+    },
+    "s103_clean": {
+      "clean": true,
+      "score": {
+        "caught": {},
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 0,
+          "values_flagged_beside_stuck": 0,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13464,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            0,
+            0
+          ],
+          "out_of_order": [
+            0,
+            0
+          ],
+          "engine_swap": [
+            2908,
+            2908
+          ],
+          "relocation": [
+            517,
+            517
+          ]
+        }
+      }
+    },
+    "s104_faulty": {
+      "clean": false,
+      "score": {
+        "caught": {
+          "conflicting_duplicate": [
+            13,
+            13
+          ],
+          "duplicate_file": [
+            2,
+            2
+          ],
+          "schema_drift": [
+            1,
+            1
+          ],
+          "sensor_dropout": [
+            4,
+            4
+          ],
+          "stuck_sensor": [
+            4,
+            4
+          ],
+          "unit_drift": [
+            3,
+            3
+          ],
+          "volume_anomaly": [
+            3,
+            3
+          ]
+        },
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 0,
+          "values_flagged_beside_stuck": 0,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13430,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            83,
+            83
+          ],
+          "out_of_order": [
+            40,
+            40
+          ],
+          "engine_swap": [
+            3014,
+            3014
+          ],
+          "relocation": [
+            836,
+            836
+          ]
+        }
+      }
+    },
+    "s104_clean": {
+      "clean": true,
+      "score": {
+        "caught": {},
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 0,
+          "values_flagged_beside_stuck": 0,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13430,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            0,
+            0
+          ],
+          "out_of_order": [
+            0,
+            0
+          ],
+          "engine_swap": [
+            3038,
+            3038
+          ],
+          "relocation": [
+            840,
+            840
+          ]
+        }
+      }
+    },
+    "s105_faulty": {
+      "clean": false,
+      "score": {
+        "caught": {
+          "conflicting_duplicate": [
+            13,
+            13
+          ],
+          "duplicate_file": [
+            2,
+            2
+          ],
+          "schema_drift": [
+            1,
+            1
+          ],
+          "sensor_dropout": [
+            4,
+            4
+          ],
+          "stuck_sensor": [
+            4,
+            4
+          ],
+          "unit_drift": [
+            3,
+            3
+          ],
+          "volume_anomaly": [
+            3,
+            3
+          ]
+        },
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 0,
+          "values_flagged_beside_stuck": 0,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13560,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            83,
+            83
+          ],
+          "out_of_order": [
+            40,
+            40
+          ],
+          "engine_swap": [
+            2577,
+            2577
+          ],
+          "relocation": [
+            677,
+            677
+          ]
+        }
+      }
+    },
+    "s105_clean": {
+      "clean": true,
+      "score": {
+        "caught": {},
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 0,
+          "values_flagged_beside_stuck": 0,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13560,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            0,
+            0
+          ],
+          "out_of_order": [
+            0,
+            0
+          ],
+          "engine_swap": [
+            2614,
+            2614
+          ],
+          "relocation": [
+            684,
+            684
+          ]
+        }
+      }
+    },
+    "s106_faulty": {
+      "clean": false,
+      "score": {
+        "caught": {
+          "conflicting_duplicate": [
+            13,
+            13
+          ],
+          "duplicate_file": [
+            2,
+            2
+          ],
+          "schema_drift": [
+            1,
+            1
+          ],
+          "sensor_dropout": [
+            4,
+            4
+          ],
+          "stuck_sensor": [
+            4,
+            4
+          ],
+          "unit_drift": [
+            3,
+            3
+          ],
+          "volume_anomaly": [
+            3,
+            3
+          ]
+        },
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 0,
+          "values_flagged_beside_stuck": 0,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13708,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            83,
+            83
+          ],
+          "out_of_order": [
+            40,
+            40
+          ],
+          "engine_swap": [
+            2994,
+            2994
+          ],
+          "relocation": [
+            502,
+            502
+          ]
+        }
+      }
+    },
+    "s106_clean": {
+      "clean": true,
+      "score": {
+        "caught": {},
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 0,
+          "values_flagged_beside_stuck": 0,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13708,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            0,
+            0
+          ],
+          "out_of_order": [
+            0,
+            0
+          ],
+          "engine_swap": [
+            3039,
+            3039
+          ],
+          "relocation": [
+            512,
+            512
+          ]
+        }
+      }
+    },
+    "s107_faulty": {
+      "clean": false,
+      "score": {
+        "caught": {
+          "conflicting_duplicate": [
+            13,
+            13
+          ],
+          "duplicate_file": [
+            2,
+            2
+          ],
+          "schema_drift": [
+            1,
+            1
+          ],
+          "sensor_dropout": [
+            4,
+            4
+          ],
+          "stuck_sensor": [
+            4,
+            4
+          ],
+          "unit_drift": [
+            3,
+            3
+          ],
+          "volume_anomaly": [
+            3,
+            3
+          ]
+        },
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 1,
+          "values_flagged_beside_stuck": 1,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13649,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            83,
+            83
+          ],
+          "out_of_order": [
+            40,
+            40
+          ],
+          "engine_swap": [
+            2688,
+            2688
+          ],
+          "relocation": [
+            681,
+            681
+          ]
+        }
+      }
+    },
+    "s107_clean": {
+      "clean": true,
+      "score": {
+        "caught": {},
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 0,
+          "values_flagged_beside_stuck": 0,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13649,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            0,
+            0
+          ],
+          "out_of_order": [
+            0,
+            0
+          ],
+          "engine_swap": [
+            2723,
+            2723
+          ],
+          "relocation": [
+            689,
+            689
+          ]
+        }
+      }
+    },
+    "s108_faulty": {
+      "clean": false,
+      "score": {
+        "caught": {
+          "conflicting_duplicate": [
+            13,
+            13
+          ],
+          "duplicate_file": [
+            2,
+            2
+          ],
+          "schema_drift": [
+            1,
+            1
+          ],
+          "sensor_dropout": [
+            4,
+            4
+          ],
+          "stuck_sensor": [
+            4,
+            4
+          ],
+          "unit_drift": [
+            3,
+            3
+          ],
+          "volume_anomaly": [
+            3,
+            3
+          ]
+        },
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 0,
+          "values_flagged_beside_stuck": 0,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13446,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            83,
+            83
+          ],
+          "out_of_order": [
+            40,
+            40
+          ],
+          "engine_swap": [
+            2722,
+            2722
+          ],
+          "relocation": [
+            559,
+            559
+          ]
+        }
+      }
+    },
+    "s108_clean": {
+      "clean": true,
+      "score": {
+        "caught": {},
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 0,
+          "values_flagged_beside_stuck": 0,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13446,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            0,
+            0
+          ],
+          "out_of_order": [
+            0,
+            0
+          ],
+          "engine_swap": [
+            2747,
+            2747
+          ],
+          "relocation": [
+            559,
+            559
+          ]
+        }
+      }
+    },
+    "s109_faulty": {
+      "clean": false,
+      "score": {
+        "caught": {
+          "conflicting_duplicate": [
+            13,
+            13
+          ],
+          "duplicate_file": [
+            2,
+            2
+          ],
+          "schema_drift": [
+            1,
+            1
+          ],
+          "sensor_dropout": [
+            4,
+            4
+          ],
+          "stuck_sensor": [
+            4,
+            4
+          ],
+          "unit_drift": [
+            3,
+            3
+          ],
+          "volume_anomaly": [
+            3,
+            3
+          ]
+        },
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 0,
+          "values_flagged_beside_stuck": 0,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13694,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            83,
+            83
+          ],
+          "out_of_order": [
+            40,
+            40
+          ],
+          "engine_swap": [
+            2476,
+            2476
+          ],
+          "relocation": [
+            543,
+            543
+          ]
+        }
+      }
+    },
+    "s109_clean": {
+      "clean": true,
+      "score": {
+        "caught": {},
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 0,
+          "values_flagged_beside_stuck": 0,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13694,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            0,
+            0
+          ],
+          "out_of_order": [
+            0,
+            0
+          ],
+          "engine_swap": [
+            2506,
+            2506
+          ],
+          "relocation": [
+            545,
+            545
+          ]
+        }
+      }
+    },
+    "s110_faulty": {
+      "clean": false,
+      "score": {
+        "caught": {
+          "conflicting_duplicate": [
+            13,
+            13
+          ],
+          "duplicate_file": [
+            2,
+            2
+          ],
+          "schema_drift": [
+            1,
+            1
+          ],
+          "sensor_dropout": [
+            4,
+            4
+          ],
+          "stuck_sensor": [
+            4,
+            4
+          ],
+          "unit_drift": [
+            3,
+            3
+          ],
+          "volume_anomaly": [
+            3,
+            3
+          ]
+        },
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 1,
+          "values_flagged_beside_stuck": 1,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13508,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            83,
+            83
+          ],
+          "out_of_order": [
+            40,
+            40
+          ],
+          "engine_swap": [
+            2992,
+            2992
+          ],
+          "relocation": [
+            704,
+            704
+          ]
+        }
+      }
+    },
+    "s110_clean": {
+      "clean": true,
+      "score": {
+        "caught": {},
+        "wrong": {
+          "readings_quarantined": 0,
+          "values_flagged": 0,
+          "values_flagged_beside_stuck": 0,
+          "base_days_stopped": 0
+        },
+        "checked": {
+          "readings": 13508,
+          "base_days": 480
+        },
+        "handled": {
+          "late_arrival": [
+            0,
+            0
+          ],
+          "out_of_order": [
+            0,
+            0
+          ],
+          "engine_swap": [
+            3043,
+            3043
+          ],
+          "relocation": [
+            717,
+            717
+          ]
+        }
+      }
+    }
+  }
+}

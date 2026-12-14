@@ -350,12 +350,13 @@ def main() -> None:
     parser.add_argument("--fresh", action="store_true", help="forget earlier results")
     args = parser.parse_args()
 
-    # Start empty. A run that was stopped halfway leaves files that would block the next one.
-    shutil.rmtree(WORK, ignore_errors=True)
-    WORK.mkdir(parents=True)
+    # Every run gets its own folder, so leftovers of a stopped run can't get in the way.
+    WORK.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="run_", dir=WORK))
     inputs, limits = load_inputs(), load_limits()
     config = replace(load_config(), days=DAYS)
-    spark = local_spark(WORK / "spark", "assetiq-quality-score", cores=4)
+    # Twenty fleets in one process need more than the default memory.
+    spark = local_spark(work / "spark", "assetiq-quality-score", cores=4, memory="4g")
     spark.sparkContext.setLogLevel("ERROR")
     if args.tune:
         tune(spark, inputs, limits, config)
