@@ -360,17 +360,22 @@ def check_volume(spark: SparkSession, layout: Layout, date: str, limits: Limits)
 # --- Running them all -------------------------------------------------------------------------
 
 
-def run_checks(spark: SparkSession, layout: Layout, date: str, limits: Limits) -> list[Result]:
-    """Run every check for one arrival date and replace that date's rows in dq_results."""
-    create_tables(spark, layout)
-    update_flags(spark, layout, limits, date)
-    results = [
+def evaluate(spark: SparkSession, layout: Layout, date: str, limits: Limits) -> list[Result]:
+    """Run every check for one arrival date. Only looks, changes nothing."""
+    return [
         *check_rows(spark, layout, date),
         *check_sensors(spark, layout, date, limits),
         *check_aircraft(spark, layout, date),
         *check_units(spark, layout, date, limits),
         *check_volume(spark, layout, date, limits),
     ]
+
+
+def run_checks(spark: SparkSession, layout: Layout, date: str, limits: Limits) -> list[Result]:
+    """Run every check for one arrival date and replace that date's rows in dq_results."""
+    create_tables(spark, layout)
+    update_flags(spark, layout, limits, date)
+    results = evaluate(spark, layout, date, limits)
     rows = [tuple(vars(result).values()) for result in results]
     names = ", ".join(part for part in RESULT_SCHEMA.split(", ")[1:])
     table = spark.createDataFrame(rows, names).select(

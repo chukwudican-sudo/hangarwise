@@ -10,7 +10,6 @@ from test_bronze import START, put, reading
 
 from pipelines.bronze import READING_COLUMNS, load_bronze, load_feed
 from pipelines.silver_readings import update_readings
-from simulator.run import write_simulation
 
 KEY = ["engine_lifecycle_id", "cycle"]
 
@@ -102,16 +101,8 @@ def test_unusable_line_is_quarantined_not_lost(spark, layout, landing, line):
 
 
 @pytest.fixture(scope="module")
-def simulated(spark, make_layout, tmp_path_factory, inputs, simulation, config):
-    """Eleven simulated days with every kind of problem, loaded day by day."""
-    folder = tmp_path_factory.mktemp("sim") / "run"
-    write_simulation(folder, inputs, simulation, {})
-    layout = make_layout()
-    shutil.copytree(folder / "landing", layout.landing, dirs_exist_ok=True)
-    load_bronze(spark, layout, str(config.start_date))
-    for day in days(config):
-        update_readings(spark, layout, day)
-    return layout
+def simulated(lake):
+    return lake
 
 
 def test_silver_has_every_delivered_reading_once(spark, simulated, simulation):
@@ -176,12 +167,13 @@ def test_rerunning_any_date_changes_nothing(spark, simulated, config):
     assert before == after
 
 
-def test_order_of_the_dates_does_not_matter(spark, simulated, make_layout, config):
-    """Backwards, the result must be the same as day by day."""
+def test_order_and_batches_do_not_matter(spark, simulated, make_layout, config):
+    """Backwards and several days at once must give the same result as day by day."""
     other = make_layout()
     shutil.copytree(Path(simulated.landing), other.landing, dirs_exist_ok=True)
     load_bronze(spark, other, str(config.start_date))
-    for day in reversed(days(config)):
-        update_readings(spark, other, day)
+    everything = days(config)
+    for batch in (everything[7:], everything[3:7], everything[:3]):
+        update_readings(spark, other, *batch)
     for name in ("sensor_readings", "quarantine"):
         assert table_hash(silver(spark, other, name)) == table_hash(silver(spark, simulated, name))

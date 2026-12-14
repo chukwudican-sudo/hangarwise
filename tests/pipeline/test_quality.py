@@ -10,9 +10,8 @@ from test_silver_readings import days, silver, table_hash
 
 from pipelines.bronze import load_bronze
 from pipelines.daily import run_day, update_silver
-from quality.checks import run_checks
+from quality.checks import create_tables, evaluate, run_checks, update_flags
 from quality.gate import GateClosed, open_problems
-from quality.limits import load_limits
 from simulator.faults import base_at_flight
 from simulator.landing import deliver_correction
 from simulator.policies import fixed_interval
@@ -22,41 +21,8 @@ KEY = ["engine_lifecycle_id", "cycle"]
 
 
 @pytest.fixture(scope="module")
-def limits(inputs):
-    """The real limits, but with healthy values learned from the made-up train engines."""
-    real = load_limits()
-    models = {"FD001": "SIM-100", "FD002": "SIM-200", "FD003": "SIM-300", "FD004": "SIM-400"}
-    hot = {sensor for _, _, sensor, _ in real.healthy_temperatures}
-    stats = inputs.stats[inputs.stats["sensor"].isin(hot)]
-    runs = inputs.runs[inputs.runs["longest_run"] < real.stuck_after_flights]
-    return type(real)(
-        **vars(real)
-        | {
-            "lively_sensors": tuple((models[r.subset], r.sensor) for r in runs.itertuples()),
-            "healthy_temperatures": tuple(
-                (models[r.subset], int(r.regime), r.sensor, float(r.mean))
-                for r in stats.itertuples()
-            ),
-        }
-    )
-
-
-def fill(spark, layout, folder, config, limits):
-    """Load a whole simulated run and check every day, without stopping at the gate."""
-    shutil.copytree(folder / "landing", layout.landing, dirs_exist_ok=True)
-    load_bronze(spark, layout, str(config.start_date))
-    for day in days(config):
-        update_silver(spark, layout, day)
-        run_checks(spark, layout, day, limits)
-
-
-@pytest.fixture(scope="module")
-def checked(spark, make_layout, tmp_path_factory, inputs, simulation, config, limits):
-    folder = tmp_path_factory.mktemp("dq") / "run"
-    write_simulation(folder, inputs, simulation, {})
-    layout = make_layout()
-    fill(spark, layout, folder, config, limits)
-    return layout
+def checked(lake):
+    return lake
 
 
 @pytest.fixture(scope="module")
@@ -141,10 +107,14 @@ def test_a_clean_fleet_fails_no_check(spark, make_layout, tmp_path, inputs, conf
     clean = run_simulation(inputs, config, 5, "backtest", fixed_interval(35), {})
     write_simulation(tmp_path / "run", inputs, clean, {})
     layout = make_layout()
-    fill(spark, layout, tmp_path / "run", config, limits)
-    table = silver(spark, layout, "dq_results")
-    assert len(table) > 100
-    assert table[~table["passed"]].empty
+    shutil.copytree(tmp_path / "run" / "landing", layout.landing, dirs_exist_ok=True)
+    load_bronze(spark, layout, str(config.start_date))
+    update_silver(spark, layout, *days(config))
+    create_tables(spark, layout)
+    update_flags(spark, layout, limits, *days(config))
+    found = [r for day in days(config) for r in evaluate(spark, layout, day, limits)]
+    assert len(found) > 100
+    assert [r for r in found if not r.passed] == []
     assert silver(spark, layout, "sensor_flags").empty
 
 

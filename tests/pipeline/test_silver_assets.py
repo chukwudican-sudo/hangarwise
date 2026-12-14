@@ -5,7 +5,7 @@ import json
 import pandas as pd
 import pytest
 from test_bronze import START, put
-from test_silver_readings import days, silver, simulated, table_hash  # noqa: F401
+from test_silver_readings import days, silver, table_hash
 
 from pipelines.bronze import ASSET_COLUMNS, load_feed
 from pipelines.silver_assets import update_assets, update_maintenance, with_assets
@@ -73,11 +73,8 @@ def test_two_changes_at_one_moment_leave_one_row(spark, layout, landing):
 
 
 @pytest.fixture(scope="module")
-def assets(spark, simulated, config):  # noqa: F811
-    for day in days(config):
-        update_assets(spark, simulated, day)
-        update_maintenance(spark, simulated, day)
-    return simulated
+def assets(lake):
+    return lake
 
 
 def test_periods_have_no_overlap_and_no_gap(spark, assets, world):
@@ -110,7 +107,7 @@ def test_base_follows_relocations(spark, assets, simulation, world):
         assert row.base in set(mine["base"]) and mine["base"].nunique() > 1
 
 
-def test_rerun_changes_nothing(spark, assets, config):  # noqa: F811
+def test_rerun_changes_nothing(spark, assets, config):
     names = ("assets", "maintenance_events")
     before = [table_hash(silver(spark, assets, name).astype(str)) for name in names]
     for day in (days(config)[0], days(config)[5]):

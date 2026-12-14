@@ -15,6 +15,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -27,7 +28,7 @@ from pipelines.daily import update_silver
 from pipelines.layout import Layout
 from pipelines.local_spark import local_spark
 from pipelines.silver_assets import with_assets
-from quality.checks import run_checks
+from quality.checks import create_tables, evaluate, update_flags
 from quality.limits import Limits, load_limits
 from simulator.config import SimulationConfig, load_config
 from simulator.faults import base_at_flight, load_faults
@@ -83,11 +84,17 @@ def run_fleet(
     dates = [str(config.start_date + timedelta(days=n)) for n in range(config.days)]
     load_bronze(spark, layout, str(config.start_date))
     update_silver(spark, layout, *dates)
-    for date in dates:
-        run_checks(spark, layout, date, limits)
+    create_tables(spark, layout)
+    update_flags(spark, layout, limits, *dates)
+    # Checking a day changes nothing, so several days can be checked at the same time.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        days = list(pool.map(lambda date: evaluate(spark, layout, date, limits), dates))
 
-    names = ("sensor_readings", "quarantine", "sensor_flags", "dq_results")
+    names = ("sensor_readings", "quarantine", "sensor_flags")
     tables = {n: spark.table(layout.table("silver", n)).toPandas() for n in names}
+    tables["dq_results"] = pd.DataFrame(
+        [{"arrival_date": d} | vars(r) for d, found in zip(dates, days, strict=True) for r in found]
+    )
     tables["joined"] = with_assets(
         spark.table(layout.table("silver", "sensor_readings")).select(
             *KEY, "aircraft_id", "event_time"
@@ -330,10 +337,12 @@ def main() -> None:
     parser.add_argument("--fresh", action="store_true", help="forget earlier results")
     args = parser.parse_args()
 
-    WORK.mkdir(parents=True, exist_ok=True)
+    # Start empty. A run that was stopped halfway leaves files that would block the next one.
+    shutil.rmtree(WORK, ignore_errors=True)
+    WORK.mkdir(parents=True)
     inputs, limits = load_inputs(), load_limits()
     config = replace(load_config(), days=DAYS)
-    spark = local_spark(WORK / "spark", "assetiq-quality-score")
+    spark = local_spark(WORK / "spark", "assetiq-quality-score", cores=4)
     spark.sparkContext.setLogLevel("ERROR")
     if args.tune:
         tune(spark, inputs, limits, config)

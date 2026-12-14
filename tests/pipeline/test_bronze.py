@@ -3,7 +3,13 @@
 import datetime as dt
 import json
 
-from pipelines.bronze import ASSET_COLUMNS, MAINTENANCE_COLUMNS, READING_COLUMNS, load_bronze
+from pipelines.bronze import (
+    ASSET_COLUMNS,
+    MAINTENANCE_COLUMNS,
+    READING_COLUMNS,
+    load_bronze,
+    load_feed,
+)
 from simulator import fleet, readings
 
 START = "2026-01-01"
@@ -21,6 +27,12 @@ def put(folder, name, *lines):
     path.write_text("\n".join(lines) + "\n")
 
 
+def load(spark, layout, *feeds):
+    """Load only the feeds a test needs. Every extra stream costs a few seconds."""
+    for feed in feeds or ("readings",):
+        load_feed(spark, layout, feed, "bronze_sensor_readings", READING_COLUMNS, START)
+
+
 def bronze(spark, layout, name="bronze_sensor_readings"):
     return spark.table(layout.table("bronze", name)).collect()
 
@@ -34,11 +46,11 @@ def test_column_lists_match_the_simulator():
 
 def test_each_file_is_loaded_once(spark, layout, landing):
     put(landing, "readings/date=2026-01-01/readings_20260101T0900Z.json", reading(cycle=1))
-    load_bronze(spark, layout, START)
-    load_bronze(spark, layout, START)
+    load(spark, layout)
+    load(spark, layout)
     assert len(bronze(spark, layout)) == 1
     put(landing, "readings/date=2026-01-01/readings_20260101T1000Z.json", reading(cycle=2))
-    load_bronze(spark, layout, START)
+    load(spark, layout)
     assert len(bronze(spark, layout)) == 2
 
 
@@ -46,7 +58,7 @@ def test_lines_are_kept_unchanged_even_when_delivered_twice(spark, layout, landi
     line = reading()
     put(landing, "readings/date=2026-01-01/readings_20260101T0900Z.json", line)
     put(landing, "readings/date=2026-01-01/readings_20260101T1200Z_b.json", line)
-    load_bronze(spark, layout, START)
+    load(spark, layout)
     assert [row.raw for row in bronze(spark, layout)] == [line, line]
 
 
@@ -54,7 +66,7 @@ def test_arrival_time_comes_from_the_file_name(spark, layout, landing):
     put(landing, "readings/date=2026-01-05/readings_20260105T1300Z_b.json", reading())
     put(landing, "corrections/date=2026-01-06/corrections_20260106T0600Z.json", reading())
     put(landing, "history/history_YYZ.json", reading(time="2025-12-01T08:00:00Z"))
-    load_bronze(spark, layout, START)
+    load(spark, layout, "readings", "history", "corrections")
     found = {row.feed: (row.arrival_time, str(row.arrival_date)) for row in bronze(spark, layout)}
     assert found == {
         "readings": (dt.datetime(2026, 1, 5, 13), "2026-01-05"),
@@ -66,21 +78,21 @@ def test_arrival_time_comes_from_the_file_name(spark, layout, landing):
 def test_midnight_file_belongs_to_the_day_that_just_ended(spark, layout, landing):
     late = reading(time="2026-01-05T23:20:00Z")
     put(landing, "readings/date=2026-01-06/readings_20260106T0000Z.json", late)
-    load_bronze(spark, layout, START)
+    load(spark, layout)
     assert str(bronze(spark, layout)[0].arrival_date) == "2026-01-05"
 
 
 def test_source_file_is_the_same_on_every_computer(spark, layout, landing):
     name = "readings/date=2026-01-01/readings_20260101T0900Z.json"
     put(landing, name, reading())
-    load_bronze(spark, layout, START)
+    load(spark, layout)
     assert bronze(spark, layout)[0].source_file == name
 
 
 def test_unexpected_columns_are_rescued(spark, layout, landing):
     name = "readings/date=2026-01-01/readings_20260101T0900Z.json"
     put(landing, name, reading(cycle=1), reading(cycle=2, vibration_aux=1.25))
-    load_bronze(spark, layout, START)
+    load(spark, layout)
     rescued = [row._rescued_data for row in bronze(spark, layout)]
     assert rescued.count(None) == 1
     assert json.loads(next(r for r in rescued if r)) == {"vibration_aux": "1.25"}
@@ -89,7 +101,7 @@ def test_unexpected_columns_are_rescued(spark, layout, landing):
 def test_unreadable_line_is_kept_whole(spark, layout, landing):
     broken = '{"aircraft_id": "AC-1", "cycle": '
     put(landing, "readings/date=2026-01-01/readings_20260101T0900Z.json", broken, reading())
-    load_bronze(spark, layout, START)
+    load(spark, layout)
     rows = bronze(spark, layout)
     assert len(rows) == 2
     bad = next(row for row in rows if row.raw == broken)
@@ -112,7 +124,7 @@ def test_all_feeds_land_in_one_delta_table(spark, layout, landing):
     put(landing, "readings/date=2026-01-01/readings_20260101T0900Z.json", reading(cycle=1))
     put(landing, "history/history_YYZ.json", reading(cycle=2), reading(cycle=3))
     put(landing, "corrections/date=2026-01-02/corrections_20260102T0600Z.json", reading(cycle=4))
-    load_bronze(spark, layout, START)
+    load(spark, layout, "readings", "history", "corrections")
     table = layout.table("bronze", "bronze_sensor_readings")
     assert spark.sql(f"DESCRIBE DETAIL {table}").first().format == "delta"
     counts = {

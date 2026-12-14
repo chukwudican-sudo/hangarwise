@@ -53,14 +53,14 @@ def use_utc() -> None:
     time.tzset()
 
 
-def local_spark(work_dir: Path, app_name: str = "assetiq-local") -> SparkSession:
+def local_spark(work_dir: Path, app_name: str = "assetiq-local", cores: int = 2) -> SparkSession:
     """Start a local Spark session with Delta Lake, keeping all its files under work_dir."""
     use_java_17()
     use_this_python()
     use_utc()
     builder = (
         SparkSession.builder.appName(app_name)
-        .master("local[2]")
+        .master(f"local[{cores}]")
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config(
             "spark.sql.catalog.spark_catalog",

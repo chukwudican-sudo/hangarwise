@@ -1,15 +1,22 @@
 """A small simulated fleet, and an empty set of tables for it to flow through."""
 
+import datetime as dt
 import itertools
+import shutil
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 from fleet_fixtures import *  # noqa: F403
 
+from pipelines.bronze import load_bronze
+from pipelines.daily import update_silver
 from pipelines.layout import Layout
+from quality.checks import run_checks
+from quality.limits import load_limits
 from simulator.config import load_config
 from simulator.faults import load_faults
+from simulator.run import write_simulation
 
 FEEDS = ("readings", "history", "corrections", "asset_events", "maintenance_events")
 _number = itertools.count(1)
@@ -66,3 +73,42 @@ def layout(make_layout):
 @pytest.fixture
 def landing(layout):
     return Path(layout.landing)
+
+
+@pytest.fixture(scope="session")
+def limits(inputs):
+    """The real limits, but with healthy values learned from the made-up train engines."""
+    real = load_limits()
+    models = {"FD001": "SIM-100", "FD002": "SIM-200", "FD003": "SIM-300", "FD004": "SIM-400"}
+    hot = {sensor for _, _, sensor, _ in real.healthy_temperatures}
+    stats = inputs.stats[inputs.stats["sensor"].isin(hot)]
+    runs = inputs.runs[inputs.runs["longest_run"] < real.stuck_after_flights]
+    return type(real)(
+        **vars(real)
+        | {
+            "lively_sensors": tuple((models[r.subset], r.sensor) for r in runs.itertuples()),
+            "healthy_temperatures": tuple(
+                (models[r.subset], int(r.regime), r.sensor, float(r.mean))
+                for r in stats.itertuples()
+            ),
+        }
+    )
+
+
+@pytest.fixture(scope="session")
+def lake(spark, make_layout, tmp_path_factory, inputs, simulation, config, limits):
+    """A simulated fleet with every kind of problem, processed day by day like in production.
+
+    Loading it takes a while, so all tests share this one. They may rerun days, because that must
+    not change anything, but they must not add data.
+    """
+    folder = tmp_path_factory.mktemp("sim") / "run"
+    write_simulation(folder, inputs, simulation, {})
+    layout = make_layout()
+    shutil.copytree(folder / "landing", layout.landing, dirs_exist_ok=True)
+    load_bronze(spark, layout, str(config.start_date))
+    for number in range(config.days):
+        day = str(config.start_date + dt.timedelta(days=number))
+        update_silver(spark, layout, day)
+        run_checks(spark, layout, day, limits)
+    return layout
