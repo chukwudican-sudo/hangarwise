@@ -19,6 +19,9 @@ class Event(StrEnum):
     GATE_CLOSED = "gate_closed"
     CORRECTED = "corrected"
     FAILED = "failed"
+    # About the model. They never change which day the replay delivers next.
+    TRAINED = "trained"
+    SCORED = "scored"
 
 
 class Step(StrEnum):
@@ -61,6 +64,41 @@ def next_step(logbook: list[Entry], start: dt.date, days: int) -> Next:
             case _:
                 return Next(Step.PROCESS, date)
     return Next(Step.FINISHED, None)
+
+
+@dataclass(frozen=True)
+class ModelStep:
+    # Retrain as of this day first, or None if it isn't time yet
+    train: dt.date | None
+    # Then predict these days, all with the same champion
+    score: list[dt.date]
+
+
+TRAIN_EVERY = 7
+
+
+def next_model_step(logbook: list[Entry], start: dt.date, days: int) -> ModelStep | None:
+    """Which days need predictions next, and whether the model has to be retrained before them.
+
+    Days are predicted strictly in order, and never across a training day. Otherwise an early day
+    would get predictions from a model that only existed a week later.
+    """
+    done = {event: {e.date for e in logbook if e.event is event} for event in Event}
+    for number in range(days):
+        first = start + dt.timedelta(days=number)
+        if first in done[Event.SCORED]:
+            continue
+        if first not in done[Event.PROCESSED]:
+            return None
+        due = number % TRAIN_EVERY == 0 and first not in done[Event.TRAINED]
+        batch = [first]
+        for later in range(number + 1, days):
+            day = start + dt.timedelta(days=later)
+            if later % TRAIN_EVERY == 0 or day not in done[Event.PROCESSED]:
+                break
+            batch.append(day)
+        return ModelStep(first if due else None, batch)
+    return None
 
 
 def _quoted(text: str | None) -> str:
