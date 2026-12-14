@@ -1,5 +1,7 @@
 # Added to the official Airflow image. The airflow line only stops pip from changing its version.
 apache-airflow==3.4.1
 apache-airflow-providers-databricks==7.26.0
+# Logs in as one of the project's limited logins
+databricks-sdk==0.175.0
 # Lets the DAG tests run inside the same image that runs the DAGs.
 pytest==9.2.0

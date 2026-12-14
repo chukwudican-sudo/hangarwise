@@ -10,6 +10,8 @@ resources:
       catalog_name: assetiq
       comment: Files as they arrive from the simulator. Simulated NASA C-MAPSS data.
       grants:
+        - principal: ${var.simulator_login}
+          privileges: [USE_SCHEMA, READ_VOLUME, WRITE_VOLUME]
         - principal: ${var.pipeline_login}
           privileges: [USE_SCHEMA, READ_VOLUME]
         - principal: ${var.backtest_login}
