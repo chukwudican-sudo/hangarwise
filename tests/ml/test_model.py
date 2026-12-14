@@ -137,3 +137,17 @@ def test_model_beats_both_baselines_when_sensors_show_wear(model, train, validat
     overall = table[table["split"] == "all"].set_index("predictor")["rmse"]
     assert overall["model"] < overall["average life"]
     assert set(headline(table)) >= {"val_rmse", "val_pinball_p10", "val_coverage"}
+
+
+def test_the_official_test_can_only_be_used_by_one_model(model, train, tmp_path):
+    from ml.official_test import check_not_used, fingerprint
+
+    results = tmp_path / "results.json"
+    first = fingerprint([model], train)
+    check_not_used(results, first)
+    results.write_text(f'{{"fingerprint": "{first}"}}')
+    check_not_used(results, first)
+    other = fingerprint([RulModel(settings=FAST | {"max_depth": 2}).fit(train)], train)
+    assert other != first
+    with pytest.raises(PermissionError, match="already used"):
+        check_not_used(results, other)
