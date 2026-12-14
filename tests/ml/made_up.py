@@ -23,6 +23,7 @@ def engines(count: int = 60, seed: int = 4, prefix: str = "HIST") -> pd.DataFram
                 table[name] = -wear * (0.1 if "slope" in name else 1) + rng.normal(0, 0.3, life)
         table["cycle"], table["rul"] = cycle, life - cycle
         table["engine_lifecycle_id"] = f"{prefix}-{number:03d}"
+        table["source_engine"] = table["engine_lifecycle_id"]
         table["engine_model"] = ENGINE_MODELS[number % 4]
         parts.append(table)
     return pd.concat(parts, ignore_index=True)

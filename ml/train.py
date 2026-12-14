@@ -21,7 +21,8 @@ from pipelines.features import FEATURES
 @dataclass(frozen=True)
 class TrainingSet:
     train: pd.DataFrame
-    validation: pd.DataFrame
+    # Simulated fleets of validation engines, flown until they failed
+    calibration: pd.DataFrame
     # How many engines came from the simulated fleet
     fleet_engines: int
 
@@ -42,11 +43,13 @@ def with_fleet_failures(
     mine["rul"] = mine["engine_lifecycle_id"].map(life) - mine["cycle"]
     if (mine["rul"] < 0).any():
         raise ValueError("A fleet engine flew after its recorded failure")
-    columns = ["engine_lifecycle_id", "engine_model", "rul", *[c for c in INPUTS if c in fleet]]
+    mine["source_engine"] = mine["engine_lifecycle_id"]
+    facts = ["engine_lifecycle_id", "source_engine", "engine_model", "rul"]
+    columns = [*facts, *[c for c in INPUTS if c in fleet]]
     train = table[table["partition"] == "train"]
     return TrainingSet(
         train=pd.concat([train[columns], mine[columns]], ignore_index=True),
-        validation=table[table["partition"] == "validation"].reset_index(drop=True),
+        calibration=table[table["partition"] == "calibration"].reset_index(drop=True),
         fleet_engines=mine["engine_lifecycle_id"].nunique(),
     )
 
@@ -67,8 +70,8 @@ def train_and_log(data: TrainingSet, versions: dict[str, str], registered_name: 
     versions: what it was trained on, for example the Delta versions of the tables.
     """
     with mlflow.start_run() as run, tempfile.TemporaryDirectory() as folder:
-        model = RulModel().fit(data.train).calibrate(data.validation)
-        comparison = compare(model, data.train, data.validation)
+        model = RulModel().fit(data.train).calibrate(data.calibration)
+        comparison = compare(model, data.train, data.calibration)
         mlflow.log_params(
             model.settings
             | versions
@@ -76,18 +79,18 @@ def train_and_log(data: TrainingSet, versions: dict[str, str], registered_name: 
                 "seed": model.seed,
                 "train_engines": data.train["engine_lifecycle_id"].nunique(),
                 "fleet_engines": data.fleet_engines,
-                "validation_engines": data.validation["engine_lifecycle_id"].nunique(),
+                "calibration_engines": data.calibration["source_engine"].nunique(),
             }
         )
         mlflow.log_metrics(headline(comparison))
-        table = model.predict(data.validation)
+        table = model.predict(data.calibration)
         mlflow.log_metric("val_quantiles_fixed", float(table["fixed"].mean()))
         mlflow.log_dict({"features": INPUTS}, "features.json")
         mlflow.log_text(comparison.to_csv(index=False), "validation_report.csv")
 
         files = Path(folder) / "files"
         model.save(files)
-        sample = data.validation.head(5)
+        sample = data.calibration.head(5)
         # What a caller has to provide. The model makes its own extra columns from engine_model.
         example = sample[["engine_model", "cycle", *FEATURES]].astype({"cycle": "int64"})
         info = mlflow.pyfunc.log_model(

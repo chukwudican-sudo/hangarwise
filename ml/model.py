@@ -3,7 +3,7 @@
 Three parts, fitted in this order:
   1. a point model, on train engines
   2. one quantile model for P10, P50 and P90, on train engines
-  3. small corrections per group of predictions, on validation engines (calibration)
+  3. small corrections per group of predictions, on simulated fleets of validation engines
 
 Why calibrate: the planner takes P10 at its word. "One in ten engines lasts shorter than this" has
 to be true for engines the model has never seen, also close to failure.
@@ -115,11 +115,11 @@ class RulModel:
         self.quantile.fit(x, y, sample_weight=weight)
         return self
 
-    def calibrate(self, validation: pd.DataFrame) -> Self:
+    def calibrate(self, table: pd.DataFrame) -> Self:
         self.calibration = Calibration().fit(
-            self.quantile.predict(inputs(validation)).astype(float),
-            validation["rul"].to_numpy(dtype=float),
-            engine_weights(validation),
+            self.quantile.predict(inputs(table)).astype(float),
+            table["rul"].to_numpy(dtype=float),
+            engine_weights(table),
         )
         return self
 

@@ -1,7 +1,7 @@
 """Champion and challenger in the Unity Catalog model registry.
 
 Every training run registers a new version as the challenger. It becomes champion only if it is
-better on the validation engines. Both models are judged on the same engines, at the same moment, by
+better on the calibration fleets. Both models are judged on the same engines, at the same moment, by
 the same code, so an old number from an old run never decides anything.
 """
 
@@ -69,15 +69,15 @@ class Registry:
             return RulModel.load(Path(path) / "files")
 
     def decide(
-        self, version: int, challenger: RulModel, train: pd.DataFrame, validation: pd.DataFrame
+        self, version: int, challenger: RulModel, train: pd.DataFrame, calibration: pd.DataFrame
     ) -> Verdict:
         """Make a new version the challenger, compare it with the champion, and maybe promote it."""
         self.client.set_registered_model_alias(self.name, "challenger", version)
         current = self.version_of("champion")
         champion = None
         if current is not None:
-            champion = headline(compare(self.load(current), train, validation))
-        verdict = judge(headline(compare(challenger, train, validation)), champion)
+            champion = headline(compare(self.load(current), train, calibration))
+        verdict = judge(headline(compare(challenger, train, calibration)), champion)
         self.client.set_model_version_tag(self.name, str(version), "verdict", verdict.reason)
         if verdict.promote:
             self.client.set_registered_model_alias(self.name, "champion", version)

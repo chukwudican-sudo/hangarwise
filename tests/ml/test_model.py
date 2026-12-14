@@ -62,10 +62,14 @@ def test_calibration_repairs_a_wrong_p10_for_new_engines(model, validation):
 
 
 def test_calibration_is_judged_on_other_engines(validation):
-    half = halves(validation)
-    per_engine = half.groupby(validation["engine_lifecycle_id"]).nunique()
-    assert (per_engine == 1).all()
-    assert half.groupby(validation["engine_model"]).nunique().eq(2).all()
+    """Two simulated engines can be copies of one NASA engine. Both must be in the same half."""
+    copies = validation.assign(engine_lifecycle_id="COPY-" + validation["engine_lifecycle_id"])
+    table = pd.concat([validation, copies], ignore_index=True)
+    half = halves(table)
+    assert (half.groupby(table["source_engine"]).nunique() == 1).all()
+    assert half.groupby(table["engine_model"]).nunique().eq(2).all()
+    shuffled = table.sample(frac=1, random_state=3)
+    pd.testing.assert_series_equal(halves(shuffled).sort_index(), half)
 
 
 def test_one_engine_is_never_in_two_folds(train):

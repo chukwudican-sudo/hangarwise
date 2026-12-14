@@ -13,7 +13,8 @@ Owner: pipeline. Written by `ml/training_data.py`. Refresh: only when the featur
 | Column | Type | Meaning |
 | --- | --- | --- |
 | engine_lifecycle_id, engine_model | string | `HIST-FD001-001` and its model |
-| partition | string | `train` or `validation`. Never `backtest` |
+| source_engine | string | The NASA engine it comes from. Two simulated engines can share one |
+| partition | string | `train`, `validation`, or `calibration`: validation engines flown as noisy simulated fleets. Never `backtest` |
 | cycle | int | Flights since installation |
 | all feature columns | | See `engine_features` in `gold.md` |
 | rul | int | Flights left until failure. 0 on the last flight. Not capped |

@@ -92,7 +92,7 @@ def main() -> None:
         "events_version": version(events),
     }
     model, number, run_id = train_and_log(data, sources, name)
-    verdict = Registry(name).decide(number, model, data.train, data.validation)
+    verdict = Registry(name).decide(number, model, data.train, data.calibration)
     print(
         f"{args.date}: version {number}, {data.fleet_engines} failed fleet engines added. "
         f"{'PROMOTED' if verdict.promote else 'Not promoted'}: {verdict.reason}"

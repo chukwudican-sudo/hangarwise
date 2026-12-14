@@ -1,8 +1,8 @@
-"""Fair numbers for a model that was calibrated on the validation engines.
+"""Fair numbers for a model that is calibrated on simulated fleets of validation engines.
 
 Calibrating and testing on the same engines would always look good. So the validation engines are
-cut in two halves: calibrate on one, test on the other, then swap. Every engine is tested exactly
-once, by a calibration that has never seen it.
+cut in two halves: calibrate on one, test on the other, then swap. The halves are made by NASA
+engine, because two simulated engines can be copies of the same one.
 """
 
 import copy
@@ -16,30 +16,32 @@ from ml.model import RulModel
 
 
 def halves(table: pd.DataFrame, seed: int = 1) -> pd.Series:
-    """Give every engine to one of two halves, spread evenly over the engine models."""
-    engines = table[["engine_model", "engine_lifecycle_id"]].drop_duplicates()
+    """Give every NASA engine, with all its copies, to one of two halves. Even per engine model."""
+    engines = table[["engine_model", "source_engine"]].drop_duplicates()
+    # A fixed starting order, so the halves don't depend on how the table happens to be sorted.
+    engines = engines.sort_values(["engine_model", "source_engine"])
     shuffled = engines.sample(frac=1, random_state=seed).sort_values("engine_model", kind="stable")
-    half = pd.Series(np.arange(len(shuffled)) % 2, index=shuffled["engine_lifecycle_id"])
-    return table["engine_lifecycle_id"].map(half)
+    half = pd.Series(np.arange(len(shuffled)) % 2, index=shuffled["source_engine"])
+    return table["source_engine"].map(half)
 
 
-def cross_calibrated(model: RulModel, validation: pd.DataFrame) -> pd.DataFrame:
-    """Predictions for every validation flight, each calibrated on the other half of the engines."""
-    half, parts = halves(validation), []
+def cross_calibrated(model: RulModel, calibration: pd.DataFrame) -> pd.DataFrame:
+    """Predictions for every flight, each calibrated on the other half of the engines."""
+    half, parts = halves(calibration), []
     for number in (0, 1):
         copied = copy.copy(model)
-        copied.calibrate(validation[half != number])
-        parts.append(copied.predict(validation[half == number]))
-    return pd.concat(parts).loc[validation.index]
+        copied.calibrate(calibration[half != number])
+        parts.append(copied.predict(calibration[half == number]))
+    return pd.concat(parts).loc[calibration.index]
 
 
-def compare(model: RulModel, train: pd.DataFrame, validation: pd.DataFrame) -> pd.DataFrame:
-    """The model next to both baselines, on the same validation engines."""
-    facts = validation[["engine_model", "rul"]]
-    tables = {"model": cross_calibrated(model, validation)}
+def compare(model: RulModel, train: pd.DataFrame, calibration: pd.DataFrame) -> pd.DataFrame:
+    """The model next to both baselines, on the same simulated fleets."""
+    facts = calibration[["engine_model", "rul"]]
+    tables = {"model": cross_calibrated(model, calibration)}
     for baseline in (AverageLife(), HealthIndexLine()):
-        tables[baseline.name] = baseline.fit(train).predict(validation.reset_index(drop=True))
-        tables[baseline.name].index = validation.index
+        tables[baseline.name] = baseline.fit(train).predict(calibration.reset_index(drop=True))
+        tables[baseline.name].index = calibration.index
     reports = [
         report_by(pd.concat([facts, table], axis=1)).assign(predictor=name)
         for name, table in tables.items()

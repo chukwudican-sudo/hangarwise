@@ -21,14 +21,14 @@ FAST = SETTINGS | {"n_estimators": 40}
 @pytest.fixture(scope="module")
 def labelled():
     train = engines(40, seed=4).assign(partition="train")
-    validation = engines(20, seed=5, prefix="VAL").assign(partition="validation")
+    validation = engines(20, seed=5, prefix="VAL").assign(partition="calibration")
     return pd.concat([train, validation], ignore_index=True)
 
 
 @pytest.fixture(scope="module")
 def model(labelled):
     train = labelled[labelled["partition"] == "train"]
-    validation = labelled[labelled["partition"] == "validation"]
+    validation = labelled[labelled["partition"] == "calibration"]
     return RulModel(settings=FAST).fit(train).calibrate(validation)
 
 
@@ -84,7 +84,7 @@ def test_validation_engines_never_reach_training(labelled, fleet):
     data = with_fleet_failures(
         labelled, fleet, observed(fleet, (0, "2026-01-10", True)), "2026-02-01"
     )
-    assert not set(data.train["engine_lifecycle_id"]) & set(data.validation["engine_lifecycle_id"])
+    assert not set(data.train["engine_lifecycle_id"]) & set(data.calibration["engine_lifecycle_id"])
 
 
 # --- Champion and challenger ------------------------------------------------------------------
@@ -142,7 +142,7 @@ def test_champion_only_changes_when_the_challenger_wins(labelled, model, monkeyp
     registry = Registry("assetiq.dev_ml.rul_model", client)
     monkeypatch.setattr(registry, "version_of", lambda alias: client.aliases.get(alias))
     train = labelled[labelled["partition"] == "train"]
-    validation = labelled[labelled["partition"] == "validation"].reset_index(drop=True)
+    validation = labelled[labelled["partition"] == "calibration"].reset_index(drop=True)
     client.aliases["champion"] = 1
     monkeypatch.setattr(registry, "load", lambda version: model)
     # The same model again is not better than itself.
@@ -244,7 +244,7 @@ def test_training_is_logged_completely_and_can_be_loaded_again(
     assert {"val_rmse", "val_pinball_p10", "val_share_below_p10"} <= set(run.metrics)
     folder = mlflow.artifacts.download_artifacts(run_id=run_id, artifact_path=ARTIFACT)
     loaded = mlflow.pyfunc.load_model(folder)
-    sample = data.validation.head(20)
+    sample = data.calibration.head(20)
     expected = made.predict(sample)[["point", "p10", "p50", "p90"]]
     np.testing.assert_allclose(loaded.predict(sample), expected)
 
