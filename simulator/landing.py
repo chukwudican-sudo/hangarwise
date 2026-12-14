@@ -1,6 +1,7 @@
 """Write the simulated data as files, exactly as the contracts in docs/contracts/ describe."""
 
 import hashlib
+import io
 import json
 from pathlib import Path
 
@@ -62,6 +63,18 @@ def write_corrections(folder: Path, corrections: dict[str, pd.DataFrame]) -> Non
     """Right values for the problems that stop the pipeline. Only delivered when asked for."""
     for fault_id, rows in corrections.items():
         _write(folder / f"{fault_id}.json", to_json_lines(rows))
+
+
+def to_parquet(table: pd.DataFrame) -> bytes:
+    """Parquet that Spark can read: times in UTC with microseconds. Spark refuses nanoseconds."""
+    table = table.copy()
+    for name in table.columns:
+        if pd.api.types.is_datetime64_any_dtype(table[name]):
+            utc = pd.to_datetime(table[name], utc=True)
+            table[name] = utc.astype("datetime64[us, UTC]")
+    buffer = io.BytesIO()
+    table.to_parquet(buffer, index=False)
+    return buffer.getvalue()
 
 
 def fingerprint(folder: Path) -> str:

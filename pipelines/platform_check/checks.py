@@ -26,16 +26,13 @@ from pipelines.platform_check.helpers import (
     VOLUME,
     CheckFailed,
     Context,
-    SqlError,
     databricks_cli,
     find_job,
-    identity_client,
     job_result,
     run_job,
-    run_sql,
-    scrub,
     wait_for_run,
 )
+from pipelines.workspace import SqlError, identity_client, run_sql, scrub
 
 JOBS_FOLDER = Path(__file__).parent / "jobs"
 ROWS_PER_FILE = 10

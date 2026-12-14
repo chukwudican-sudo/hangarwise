@@ -124,7 +124,7 @@ def write_simulation(
         truth / "fault_log": delivery.log,
     }
     for path, table in tables.items():
-        table.to_parquet(path.with_suffix(".parquet"), index=False)
+        path.with_suffix(".parquet").write_bytes(landing.to_parquet(table))
 
     events = fleet.maintenance_events
     started = events["event_type"] == "swap_started"

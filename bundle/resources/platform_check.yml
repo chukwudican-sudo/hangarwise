@@ -10,7 +10,7 @@ x-environment: &standard-environment
 resources:
   jobs:
     platform_check_hello:
-      name: platform_check_hello
+      name: ${var.prefix}platform_check_hello
       tags:
         release: ${var.release}
       max_concurrent_runs: 1
@@ -23,7 +23,7 @@ resources:
             python_file: ../../pipelines/platform_check/jobs/hello.py
 
     platform_check_broken:
-      name: platform_check_broken
+      name: ${var.prefix}platform_check_broken
       max_concurrent_runs: 1
       timeout_seconds: 900
       environments: *standard-environment
@@ -37,7 +37,7 @@ resources:
             python_file: ../../pipelines/platform_check/jobs/broken.py
 
     platform_check_autoload:
-      name: platform_check_autoload
+      name: ${var.prefix}platform_check_autoload
       max_concurrent_runs: 1
       timeout_seconds: 900
       environments: *standard-environment
@@ -51,7 +51,7 @@ resources:
             python_file: ../../pipelines/platform_check/jobs/autoload.py
 
     platform_check_models:
-      name: platform_check_models
+      name: ${var.prefix}platform_check_models
       max_concurrent_runs: 1
       timeout_seconds: 900
       environments: *standard-environment
@@ -62,7 +62,7 @@ resources:
             python_file: ../../pipelines/platform_check/jobs/models.py
 
     platform_check_export:
-      name: platform_check_export
+      name: ${var.prefix}platform_check_export
       max_concurrent_runs: 1
       timeout_seconds: 900
       environments: *standard-environment
@@ -73,7 +73,7 @@ resources:
             python_file: ../../pipelines/platform_check/jobs/export_parquet.py
 
     platform_check_packages:
-      name: platform_check_packages
+      name: ${var.prefix}platform_check_packages
       max_concurrent_runs: 1
       timeout_seconds: 900
       environments:

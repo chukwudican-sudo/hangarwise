@@ -1,7 +1,7 @@
 """Tests for the parts of the platform check that don't need Databricks."""
 
-from pipelines.platform_check.helpers import scrub
 from pipelines.platform_check.report import write_report
+from pipelines.workspace import scrub
 
 
 def test_scrub_removes_everything_that_identifies_the_account():

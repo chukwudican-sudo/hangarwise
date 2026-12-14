@@ -4,7 +4,7 @@
 
 A predictive-maintenance data platform for a simulated fleet of jet engines. It ingests sensor readings, cleans and models them in a lakehouse, predicts how many cycles each engine has left, and plans maintenance with an optimizer.
 
-**Status: in progress.** Phase 1 of 9: project foundation and platform checks. There are no results to report yet.
+**Status: in progress.** Phase 2 of 9 is done: the project foundation and the fleet simulator. There are no results to report yet.
 
 ## Run the tests
 
@@ -19,6 +19,16 @@ pytest
 
 The first run downloads the Delta Lake libraries for Spark, so it takes longer.
 
+## Simulate the fleet
+
+```bash
+python -m simulator.run
+```
+
+This downloads NASA's data (12 MB), then simulates 90 days of a synthetic fleet: 240 aircraft at 8 bases, with engines that wear out, get swapped, and sometimes fail. It takes a few seconds. The output goes to `data/sim/`, and the same seed always gives exactly the same files.
+
+Every setting is an assumption and lives in `config/`. The data formats are described in `docs/contracts/`.
+
 ## Run Airflow
 
 You need Docker. Copy `.env.example` to `.env` and fill it in, then:
@@ -32,8 +42,12 @@ Open http://localhost:8090 and log in as `admin` with `AIRFLOW_ADMIN_PASSWORD` f
 ## Read more
 
 - [Platform check](docs/platform-check.md): what Databricks Free Edition was proved to do, and what wasn't
+- [Data profile](docs/data-profile.md): what is in NASA's data, and how the engines are split
+- [Fleet load check](docs/fleet-load-check.md): whether the assumed crews and spares are a fair challenge
 - [Design decisions](docs/adr/): why the project is built this way
 
 ## Data credit
 
 NASA C-MAPSS turbofan engine degradation dataset: https://data.nasa.gov/dataset/c-mapss-aircraft-engine-simulator-data
+
+A. Saxena, K. Goebel, D. Simon and N. Eklund, "Damage Propagation Modeling for Aircraft Engine Run-to-Failure Simulation", PHM08, Denver, 2008.
