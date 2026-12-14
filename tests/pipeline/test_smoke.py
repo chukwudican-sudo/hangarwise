@@ -10,6 +10,7 @@ import datetime as dt
 import shutil
 from pathlib import Path
 
+import pandas as pd
 import pytest
 from made_up import engines as made_up_engines
 
@@ -138,8 +139,12 @@ def test_headline_numbers_are_what_the_simulator_did(spark, story):
     assert shown["failures"] == (events["event_type"] == "failure").sum() > 0
     assert shown["planned_swaps"] == planned_swaps.sum() > 0
     assert shown["flights"] == len(simulation.clean)
-    daily = simulation.fleet.daily
-    # The pipeline looks at noon and the simulator in the morning, so a few failures fall between.
-    real = 100 * daily["available"].sum() / daily["aircraft"].sum()
-    assert shown["availability_pct"] == pytest.approx(real, abs=2)
+    # The pipeline looks at noon and the simulator in the morning. Engines that failed in between
+    # are the only difference.
+    morning = pd.to_datetime(events["event_time"]).dt.hour < 12
+    daily, failed = simulation.fleet.daily, events["event_type"] == "failure"
+    flying = daily["available"].sum() - (failed & morning).sum()
+    real = 100 * flying / daily["aircraft"].sum()
+    # Spark sends a decimal, which can't be compared with a float.
+    assert float(shown["availability_pct"]) == pytest.approx(real, abs=0.005)
     assert 0 < shown["late_pct"] < 20
