@@ -3,10 +3,7 @@
 import datetime as dt
 import json
 
-import pytest
-
 from pipelines.bronze import ASSET_COLUMNS, MAINTENANCE_COLUMNS, READING_COLUMNS, load_bronze
-from pipelines.layout import Layout
 from simulator import fleet, readings
 
 START = "2026-01-01"
@@ -22,23 +19,6 @@ def put(folder, name, *lines):
     path = folder / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n")
-
-
-@pytest.fixture
-def layout(spark, tmp_path, request):
-    """An empty landing folder and an empty bronze schema, new for every test."""
-    prefix = f"t{abs(hash(request.node.name)) % 10**8}_"
-    result = Layout(None, prefix, str(tmp_path / "landing"), str(tmp_path / "checkpoints"))
-    for feed in ("readings", "history", "corrections", "asset_events", "maintenance_events"):
-        (tmp_path / "landing" / feed).mkdir(parents=True)
-    spark.sql(f"CREATE SCHEMA {result.schema('bronze')}")
-    yield result
-    spark.sql(f"DROP SCHEMA {result.schema('bronze')} CASCADE")
-
-
-@pytest.fixture
-def landing(tmp_path):
-    return tmp_path / "landing"
 
 
 def bronze(spark, layout, name="bronze_sensor_readings"):

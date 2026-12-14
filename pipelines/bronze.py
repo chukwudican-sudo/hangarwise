@@ -104,7 +104,8 @@ def parse(lines: DataFrame, feed: str, known: list[str], start: str) -> DataFram
             if feed in ("readings", "corrections")
             else arrival
         ).alias("arrival_date"),
-        F.to_timestamp(F.get_json_object("raw", "$.event_time")).alias("event_time"),
+        # The "try" matters. The normal function stops the whole load at one bad time.
+        F.try_to_timestamp(F.get_json_object("raw", "$.event_time")).alias("event_time"),
         _rescued(F.col("raw"), known).alias("_rescued_data"),
     )
     return table if feed in READING_FEEDS else table.drop("feed")

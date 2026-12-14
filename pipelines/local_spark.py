@@ -71,6 +71,9 @@ def local_spark(work_dir: Path, app_name: str = "assetiq-local") -> SparkSession
         .config("spark.sql.session.timeZone", "UTC")
         # The default of 200 is for clusters and makes tiny local tests very slow.
         .config("spark.sql.shuffle.partitions", "2")
+        .config("spark.default.parallelism", "2")
+        # Delta's own bookkeeping is split into 50 tasks by default, for the same reason.
+        .config("spark.databricks.delta.snapshotPartitions", "1")
         # Local only: no web page, and no listening on the network.
         .config("spark.ui.enabled", "false")
         .config("spark.driver.bindAddress", "127.0.0.1")
