@@ -6,6 +6,7 @@ Safe to run again: it only creates what is missing.
   backtest   the only login that may read the truth tables.
   ci         lets GitHub check the job definitions. No access to any data.
   simulator  plays the outside supplier. May drop landing files, and nothing else.
+trainer    trains the model. The only one that reads the labels, next to the backtest.
 """
 
 from databricks.sdk import WorkspaceClient
@@ -20,7 +21,7 @@ from databricks.sdk.service.iam import (
 
 from pipelines.workspace import CATALOG, ENV_FILE, owner_client, read_env
 
-NAMES = ("pipeline", "backtest", "ci", "simulator")
+NAMES = ("pipeline", "backtest", "ci", "simulator", "trainer")
 # 180 days, in the format the API expects.
 SECRET_LIFETIME = f"{180 * 24 * 60 * 60}s"
 RUN_AS_ROLE = "roles/servicePrincipal.user"
@@ -91,14 +92,14 @@ def let_read_job_code(client: WorkspaceClient, application_id: str) -> None:
 def main() -> None:
     client = owner_client(read_env())
     ids = {name: ensure_identity(client, name) for name in NAMES}
-    for name in ("pipeline", "backtest", "simulator"):
+    for name in ("pipeline", "backtest", "simulator", "trainer"):
         # Opens the door to the catalog. The bundle decides per schema what they can do inside.
         client.grants.update(
             "catalog",
             CATALOG,
             changes=[PermissionsChange(add=[Privilege.USE_CATALOG], principal=ids[name])],
         )
-    for name in ("pipeline", "backtest"):
+    for name in ("pipeline", "backtest", "trainer"):
         let_owner_run_jobs_as(client, ids[name])
         let_read_job_code(client, ids[name])
 

@@ -28,10 +28,10 @@ SEED = 20261214
 
 # Chosen by cross-validation on train engines. See docs/model-selection.md.
 SETTINGS = {
-    "n_estimators": 300,
-    "max_depth": 4,
+    "n_estimators": 150,
+    "max_depth": 6,
     "learning_rate": 0.05,
-    "min_child_weight": 1.0,
+    "min_child_weight": 20.0,
     "subsample": 0.8,
     "colsample_bytree": 0.5,
     "reg_lambda": 5.0,

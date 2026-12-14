@@ -1,11 +1,13 @@
 """Make the training table: features of NASA's train and validation engines, with their true RUL.
 
-  python -m ml.training_data      writes data/ml/training_features.parquet
+  python -m ml.training_data                writes data/ml/training_features.parquet
+  python -m ml.training_data --publish      also sends it to Databricks
 
 Uses the same feature code as the fleet, so the model sees the same kind of numbers in training and
 in production. The backtest engines are not in here, and neither are NASA's official test engines.
 """
 
+import argparse
 import tempfile
 from pathlib import Path
 
@@ -16,8 +18,10 @@ from pyspark.sql import functions as F
 from pipelines.features import FEATURES, make_features
 from pipelines.gold import load_reference
 from pipelines.local_spark import local_spark
+from pipelines.workspace import owner_client, read_env
 from simulator.config import load_config
 from simulator.labels import training_readings
+from simulator.publish import Target, send_table
 from simulator.run import load_inputs
 from simulator.source import REPO
 
@@ -36,6 +40,9 @@ def add_features(spark: SparkSession, readings: pd.DataFrame, levels: list[tuple
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Make the training table")
+    parser.add_argument("--publish", action="store_true", help="also send it to Databricks (dev)")
+    args = parser.parse_args()
     inputs, config = load_inputs(), load_config()
     readings = training_readings(config, inputs.engines, inputs.partitions)
     with tempfile.TemporaryDirectory() as work:
@@ -48,6 +55,11 @@ def main() -> None:
     table.to_parquet(OUTPUT, index=False)
     engines = table.groupby("partition")["engine_lifecycle_id"].nunique().to_dict()
     print(f"wrote {OUTPUT.relative_to(REPO)}: {len(table):,} flights of {engines} engines")
+    if args.publish:
+        client = owner_client(read_env())
+        target = Target(client, next(iter(client.warehouses.list())).id, "dev_")
+        send_table(target, "labels", "training_features", table)
+        print(f"sent to {target.schema('labels')}.training_features")
 
 
 if __name__ == "__main__":

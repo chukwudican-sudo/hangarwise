@@ -217,3 +217,61 @@ def test_a_younger_fleet_is_not_mistaken_for_drift():
     assert plain > ALARM
     table = drift_report(training, young).set_index("feature")
     assert table.at[worn, "verdict"] != "changed"
+
+
+# --- The whole training step ------------------------------------------------------------------
+
+
+def test_training_is_logged_completely_and_can_be_loaded_again(
+    labelled, fleet, tmp_path, monkeypatch
+):
+    """The run must hold everything needed to make the model again."""
+    import mlflow
+
+    from ml import train as training
+    from ml.registry import ARTIFACT
+
+    monkeypatch.setattr(training, "RulModel", lambda: RulModel(settings=FAST))
+    mlflow.set_tracking_uri(tmp_path.as_uri())
+    mlflow.set_experiment("test")
+    data = with_fleet_failures(
+        labelled, fleet, observed(fleet, (0, "2026-01-10", True)), "2026-02-01"
+    )
+    made, version, run_id = training.train_and_log(data, {"labels_version": "7"}, None)
+    assert version is None
+    run = mlflow.get_run(run_id).data
+    assert {"labels_version", "seed", "max_depth", "fleet_engines"} <= set(run.params)
+    assert {"val_rmse", "val_pinball_p10", "val_share_below_p10"} <= set(run.metrics)
+    folder = mlflow.artifacts.download_artifacts(run_id=run_id, artifact_path=ARTIFACT)
+    loaded = mlflow.pyfunc.load_model(folder)
+    sample = data.validation.head(20)
+    expected = made.predict(sample)[["point", "p10", "p50", "p90"]]
+    np.testing.assert_allclose(loaded.predict(sample), expected)
+
+
+def test_both_lists_of_ended_engines_agree(simulated_events):
+    """The training job reads gold, the simulator its own events. Same rules, same answer."""
+    from ml.jobs.train import observed_failures
+    from simulator.labels import observed_failures as from_simulator
+
+    world, events = simulated_events
+    columns = ["engine_lifecycle_id", "known_date", "cycles", "failed", "right_censored"]
+    ours = observed_failures(events)[columns].sort_values(columns[:1], ignore_index=True)
+    theirs = from_simulator(world, events)[columns].sort_values(columns[:1], ignore_index=True)
+    assert len(ours) > 20 and ours["failed"].any() and ours["right_censored"].any()
+    pd.testing.assert_frame_equal(ours, theirs, check_dtype=False)
+
+
+@pytest.fixture(scope="module")
+def simulated_events():
+    from dataclasses import replace
+
+    from fake_engines import lives_of, make_engines
+
+    from simulator.config import load_config
+    from simulator.policies import fixed_interval, simulate
+    from simulator.world import build_world
+
+    config = replace(load_config(), days=40, aircraft_per_base=6)
+    world = build_world(config, 5, "backtest", lives_of(make_engines()))
+    return world, simulate(world, fixed_interval(35)).maintenance_events
