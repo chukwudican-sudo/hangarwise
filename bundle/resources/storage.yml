@@ -33,7 +33,38 @@ resources:
         - principal: ${var.backtest_login}
           privileges: [USE_SCHEMA, SELECT]
 
+    bronze:
+      name: ${var.prefix}bronze
+      catalog_name: assetiq
+      comment: Every landed line, unchanged. Simulated NASA C-MAPSS data.
+      grants:
+        - principal: ${var.pipeline_login}
+          privileges: [USE_SCHEMA, SELECT, MODIFY, CREATE_TABLE, READ_VOLUME, WRITE_VOLUME]
+        # The pipeline login owns the tables it makes, so the owner needs to be named here.
+        - principal: ${var.owner_login}
+          privileges: [USE_SCHEMA, SELECT]
+        - principal: ${var.backtest_login}
+          privileges: [USE_SCHEMA, SELECT]
+
+    silver:
+      name: ${var.prefix}silver
+      catalog_name: assetiq
+      comment: Clean, typed tables and quality results. Simulated NASA C-MAPSS data.
+      grants:
+        - principal: ${var.pipeline_login}
+          privileges: [USE_SCHEMA, SELECT, MODIFY, CREATE_TABLE]
+        # The pipeline login owns the tables it makes, so the owner needs to be named here.
+        - principal: ${var.owner_login}
+          privileges: [USE_SCHEMA, SELECT]
+        - principal: ${var.backtest_login}
+          privileges: [USE_SCHEMA, SELECT]
+
   volumes:
+    checkpoints:
+      name: checkpoints
+      catalog_name: assetiq
+      schema_name: ${resources.schemas.bronze.name}
+      comment: Where Auto Loader remembers which files it has loaded
     landing_files:
       name: files
       catalog_name: assetiq

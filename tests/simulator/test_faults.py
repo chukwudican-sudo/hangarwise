@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from simulator.config import load_sensors
-from simulator.faults import LEGITIMATE, ORDER, RANKINE_TO_KELVIN
+from simulator.faults import LEGITIMATE, ORDER, RANKINE_TO_KELVIN, base_at_flight
 from simulator.policies import fixed_interval
 from simulator.readings import READING_COLUMNS
 from simulator.run import run_simulation
@@ -216,3 +216,25 @@ def test_problems_do_not_change_what_the_fleet_did(inputs, config, simulation):
         clean.fleet.maintenance_events, simulation.fleet.maintenance_events
     )
     pd.testing.assert_frame_equal(clean.clean, simulation.clean)
+
+
+@pytest.mark.parametrize("flip", [False, True])
+def test_last_of_two_changes_at_one_moment_decides_the_base(flip):
+    """An engine swap that ends on the morning of a move. This went wrong once, and it made the
+    answer key wrong, not the pipeline."""
+    morning = pd.Timestamp("2026-01-15 05:00")
+    events = pd.DataFrame(
+        {
+            "event_id": ["AST-1", "AST-2", "AST-3"],
+            "event_time": [pd.Timestamp("2026-01-01"), morning, morning],
+            "aircraft_id": "AC-1",
+            "base": ["YYZ", "YYZ", "YOW"],
+        }
+    )
+    flights = pd.DataFrame(
+        {
+            "aircraft_id": "AC-1",
+            "event_time": pd.to_datetime(["2026-01-14 09:00", "2026-01-15 09:00"]),
+        }
+    )
+    assert list(base_at_flight(flights, events[::-1] if flip else events)) == ["YYZ", "YOW"]

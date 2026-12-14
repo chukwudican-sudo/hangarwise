@@ -1,0 +1,20 @@
+# Limits used by the quality checks.
+#
+# They were chosen on validation fleets with `python -m quality.score --tune`, never on the backtest
+# fleet. docs/data-quality-report.md shows how well they work.
+
+# A sensor is stuck if it repeats one value for this many flights in a row. Only sensors whose longest
+# healthy repeat is shorter are checked. See config/sensor_runs.csv, learned from train engines.
+stuck_after_flights: 15
+
+# Temperatures are compared with the healthy average for the same engine model and flying condition.
+# Wear moves them by a few percent at most. Kelvin instead of rankine moves them by 44 percent.
+unit_drift:
+  max_deviation: 0.15
+  # Share of a base's readings on one day that must be off before the pipeline stops.
+  min_share: 0.2
+
+# A base should produce about as many readings per available aircraft as in the days before.
+volume:
+  days_before: 7
+  min_share: 0.6

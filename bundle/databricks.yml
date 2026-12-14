@@ -14,6 +14,8 @@ include:
 sync:
   paths:
     - ../pipelines
+    - ../quality
+    - ../config
 
 variables:
   release:
@@ -25,6 +27,9 @@ variables:
     description: Application ID of the login that runs the pipeline
     lookup:
       service_principal: assetiq-pipeline
+  owner_login:
+    description: The person who owns the project and may read every table
+    default: ${workspace.current_user.userName}
   backtest_login:
     description: Application ID of the only login that may read the truth
     lookup:

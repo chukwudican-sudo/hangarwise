@@ -7,6 +7,7 @@ import os
 import platform
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from delta import configure_spark_with_delta_pip
@@ -42,13 +43,27 @@ def use_this_python() -> None:
     os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
 
 
-def local_spark(work_dir: Path, app_name: str = "assetiq-local") -> SparkSession:
+def use_utc() -> None:
+    """Run this program in UTC, like Databricks does.
+
+    Why: Spark stores times in UTC, but converts them to the computer's own timezone when they are
+    handed to Python. The same code would then give other times in Toronto than in the cloud.
+    """
+    os.environ["TZ"] = "UTC"
+    time.tzset()
+
+
+def local_spark(
+    work_dir: Path, app_name: str = "assetiq-local", cores: int = 2, memory: str = "2g"
+) -> SparkSession:
     """Start a local Spark session with Delta Lake, keeping all its files under work_dir."""
     use_java_17()
     use_this_python()
+    use_utc()
     builder = (
         SparkSession.builder.appName(app_name)
-        .master("local[2]")
+        .master(f"local[{cores}]")
+        .config("spark.driver.memory", memory)
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config(
             "spark.sql.catalog.spark_catalog",
@@ -59,6 +74,9 @@ def local_spark(work_dir: Path, app_name: str = "assetiq-local") -> SparkSession
         .config("spark.sql.session.timeZone", "UTC")
         # The default of 200 is for clusters and makes tiny local tests very slow.
         .config("spark.sql.shuffle.partitions", "2")
+        .config("spark.default.parallelism", "2")
+        # Delta's own bookkeeping is split into 50 tasks by default, for the same reason.
+        .config("spark.databricks.delta.snapshotPartitions", "1")
         # Local only: no web page, and no listening on the network.
         .config("spark.ui.enabled", "false")
         .config("spark.driver.bindAddress", "127.0.0.1")

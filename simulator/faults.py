@@ -74,7 +74,10 @@ def file_name(arrival: pd.Series, extra_number: pd.Series) -> pd.Series:
 
 def base_at_flight(readings: pd.DataFrame, asset_events: pd.DataFrame) -> np.ndarray:
     """Where each aircraft was based when it flew, taking relocations into account."""
-    states = asset_events[["aircraft_id", "event_time", "base"]].sort_values("event_time")
+    # An aircraft can get an engine and move at the same moment. Sorting by event_id as well makes
+    # sure the last of the two counts.
+    ordered = asset_events.sort_values(["event_time", "event_id"])
+    states = ordered[["aircraft_id", "event_time", "base"]]
     flights = readings[["aircraft_id", "event_time"]].reset_index().sort_values("event_time")
     joined = pd.merge_asof(flights, states, on="event_time", by="aircraft_id")
     return joined.sort_values("index")["base"].to_numpy()
