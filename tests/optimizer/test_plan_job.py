@@ -1,6 +1,7 @@
 """The Databricks planning job, on small local tables."""
 
 import datetime as dt
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -141,3 +142,10 @@ def test_a_day_without_predictions_is_an_error(spark, gold, days):
     with pytest.raises(RuntimeError, match="hasn't been frozen and predicted"):
         plan_day(spark, LAYOUT, days[19])
     assert gold("fact_plan_status").empty
+
+
+def test_query_statistics_never_reach_the_planner():
+    """They made planning on Databricks a hundred times slower. Local Spark doesn't add them."""
+    table = pd.DataFrame({"a": [1]})
+    table.attrs["metrics"] = ["something big"]
+    assert job.to_pandas(SimpleNamespace(toPandas=lambda: table)).attrs == {}

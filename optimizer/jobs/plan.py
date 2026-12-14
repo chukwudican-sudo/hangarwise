@@ -34,6 +34,14 @@ def key_of(date: dt.date) -> int:
     return int(date.strftime("%Y%m%d"))
 
 
+def to_pandas(table: DataFrame) -> pd.DataFrame:
+    """Databricks attaches query statistics to every table it hands to pandas, and pandas copies
+    them on every small step after that. One evening then took three minutes instead of seconds."""
+    result = table.toPandas()
+    result.attrs = {}
+    return result
+
+
 def create_tables(spark: SparkSession, layout: Layout) -> None:
     for name, schema in (
         ("fact_maintenance_plan", PLAN_SCHEMA),
@@ -99,18 +107,17 @@ def plan_day(spark: SparkSession, layout: Layout, date: dt.date) -> str:
         return f"{date}: already planned"
     config, costs = load_config(), load_costs()
     settings = PlannerSettings(**load_settings()["optimizer"])
-    snapshot = (
+    snapshot = to_pandas(
         spark.table(layout.table("gold", "decision_snapshot"))
         .where(F.col("snapshot_date") == F.lit(str(date)).cast("date"))
         .select("aircraft_id", "base", "status", "last_cycle")
-        .toPandas()
     )
-    predictions = predictions_of(spark, layout, date).toPandas().set_index("aircraft_id")
+    predictions = to_pandas(predictions_of(spark, layout, date)).set_index("aircraft_id")
     if snapshot.empty or predictions.empty:
         raise RuntimeError(f"{date} hasn't been frozen and predicted yet")
-    events = events_until(spark, layout, date).toPandas()
+    events = to_pandas(events_until(spark, layout, date))
     before = spark.table(plans).where(F.col("date_key") == key_of(date - dt.timedelta(days=1)))
-    yesterday = before.toPandas()
+    yesterday = to_pandas(before)
 
     made = []
     for scenario in scenarios():

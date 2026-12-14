@@ -20,7 +20,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from ml.official_test import fingerprint
+from ml.model import RulModel
+from ml.official_test import CAP, fingerprint
+from ml.official_test import RESULTS as OFFICIAL_TEST
 from ml.training_data import OUTPUT as TRAINING_TABLE
 from optimizer.compare import Difference, clean_commit, difference
 from optimizer.costs import load_costs
@@ -48,6 +50,9 @@ MAIN = ["Fixed interval", "Threshold rule", "Optimizer"]
 def assumptions() -> dict[str, str]:
     """Short hashes of everything that could change the result."""
     training = pd.read_parquet(TRAINING_TABLE)
+    train = training[training["partition"] == "train"].reset_index(drop=True)
+    # Made in the same way as for NASA's official test, so that the two can be compared.
+    models = [first_model(training), RulModel(cap=CAP).fit(train)]
 
     def short(text: str) -> str:
         return hashlib.sha256(text.encode()).hexdigest()[:16]
@@ -57,7 +62,7 @@ def assumptions() -> dict[str, str]:
         "costs": short(json.dumps(asdict(load_costs()), sort_keys=True)),
         "risk_curve": short(EARLY_FAILURES.read_text()),
         "fleet": load_config().fingerprint(),
-        "model": fingerprint([first_model(training)], training),
+        "model": fingerprint(models, training),
     }
 
 
@@ -80,26 +85,30 @@ def check_unchanged(results: Path, now: dict[str, str], reason: str | None) -> l
 def run_backtest(seeds=SEEDS) -> pd.DataFrame:
     settings, costs = load_settings(), load_costs()
     return execute_all(
-        Run(
-            "backtest",
-            seed,
-            policy,
-            settings[policy],
-            retrain=retrain,
-            costs=costs,
-            label={"variant": variant},
-        )
-        for seed in seeds
-        for variant, (policy, retrain) in VARIANTS.items()
+        [
+            Run(
+                "backtest",
+                seed,
+                policy,
+                settings[policy],
+                retrain=retrain,
+                costs=costs,
+                label={"variant": variant},
+            )
+            for seed in seeds
+            for variant, (policy, retrain) in VARIANTS.items()
+        ],
+        # Fewer than usual, because retraining needs a lot of memory.
+        processes=4,
     )
 
 
 def words(gap: Difference, digits: int = 0, percent: bool = True) -> str:
     """For example: -8,300 (-9,100 to -7,500), -22%"""
     text = f"{gap.mean:,.{digits}f} ({gap.low:,.{digits}f} to {gap.high:,.{digits}f})"
-    if percent and gap.reference:
-        text += f", {gap.share:+.0%}"
-    return text if gap.is_clear else f"{text}, not clear"
+    if not gap.is_clear:
+        return f"{text}, not clear"
+    return f"{text}, {gap.share:+.0%}" if percent and gap.reference else text
 
 
 def write_report(table: pd.DataFrame, details: dict) -> None:
@@ -187,19 +196,22 @@ def write_report(table: pd.DataFrame, details: dict) -> None:
             f" {mean.at[name, 'retrained']:.1f} times per fleet |"
             f" {mean.at[name, 'promoted']:.1f} times per fleet |"
         )
+    tested = json.loads(OFFICIAL_TEST.read_text())["fingerprint"]
+    same_model = details["assumptions"]["model"] == tested
     plans = table[table["variant"].str.startswith("Optimizer")]
     total = int(plans["plans"].sum())
+    other = plans[["not_proved_best", "fallback_days", "infeasible_days"]].sum().sum()
+    proved = total - int(other)
     lines += [
         "",
         "## Did the planner always deliver?",
         "",
-        f"{total:,} plans, one per airport per day. {int(plans['not_proved_best'].sum()):,} of them"
-        " are valid but not proved to be the best, and the worst could be"
-        f" {plans['worst_gap'].max():.2f}% from it. {int(plans['fallback_days'].sum()):,} times a"
-        f" fallback plan was used, and {int(plans['infeasible_days'].sum()):,} times there was no"
-        " valid plan and an alert was given instead. Solving took"
-        f" {plans['mean_seconds'].mean():.3f} seconds on average and"
-        f" {plans['worst_seconds'].max():.1f} at most.",
+        f"{total:,} plans, one per airport per day. {proved:,} of them are proved to be the best"
+        f" possible. {int(plans['not_proved_best'].sum()):,} are valid, but might not be the best."
+        f" A fallback plan was used {int(plans['fallback_days'].sum()):,} times, and"
+        f" {int(plans['infeasible_days'].sum()):,} times there was no valid plan and an alert was"
+        f" given instead. Solving took {1000 * plans['mean_seconds'].mean():.0f} milliseconds on"
+        f" average and {1000 * plans['worst_seconds'].max():.0f} at most.",
         "",
         "## What this doesn't show",
         "",
@@ -211,7 +223,10 @@ def write_report(table: pd.DataFrame, details: dict) -> None:
         "",
         "## Where it comes from",
         "",
-        f"Commit `{details['commit']}`. Settings from `config/policies.yaml`:",
+        f"Commit `{details['commit']}`. The model before day 1 is"
+        + (" " if same_model else " **not** ")
+        + "the one that took NASA's official test, see `docs/official-test-report.md`. Settings"
+        " from `config/policies.yaml`:",
         "",
         *[f"- {policy}: `{values}`" for policy, values in load_settings().items()],
         "",

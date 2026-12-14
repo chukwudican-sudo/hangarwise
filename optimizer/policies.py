@@ -109,7 +109,7 @@ class Optimizer:
 
     def __call__(self, view: FleetView) -> list[str]:
         predictions, rates = self.forecaster(view), self.flights_per_day(view)
-        today: list[tuple[float, str]] = []
+        today: list[str] = []
         for base in view.bases["base"]:
             problem = base_problem(
                 view, base, predictions, rates, self.durations, self.costs, self.settings
@@ -119,12 +119,9 @@ class Optimizer:
             plan = make_plan(problem, yesterday, self.settings.effort)
             self._plans[base] = plan.starts
             self._write_down(view.day, base, plan)
-            number = {name: i for i, name in enumerate(problem.aircraft)}
-            for name, day in plan.starts.items():
-                if day == 0:
-                    i = number[name]
-                    today.append((problem.skip_cost[i] - problem.start_cost[i, 0], name))
-        return [name for _, name in sorted(today, key=lambda item: (-item[0], item[1]))]
+            # The order doesn't matter: a checked plan has room for all of them.
+            today += [name for name, day in plan.starts.items() if day == 0]
+        return today
 
     def _write_down(self, day: int, base: str, plan: Plan) -> None:
         self.log.append(

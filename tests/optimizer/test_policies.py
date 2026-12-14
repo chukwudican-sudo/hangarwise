@@ -1,13 +1,17 @@
 """The three policies on a small fleet: same limits for all, and no peeking at failure points."""
 
+from dataclasses import replace
+from types import SimpleNamespace
+
 import numpy as np
 import pandas as pd
 import pytest
 from random_problems import COSTS
 
+from optimizer import plan as plan_module
 from optimizer.measure import measure
 from optimizer.policies import FixedInterval, FlightCounter, Optimizer, Threshold
-from optimizer.problem import Status
+from optimizer.problem import Plan, Status
 from optimizer.situation import (
     Durations,
     PlannerSettings,
@@ -16,7 +20,7 @@ from optimizer.situation import (
     may_be_grounded,
     room_today,
 )
-from simulator.fleet import FLYING, WAITING, FleetSimulator
+from simulator.fleet import FLYING, WAITING, FleetSimulator, FleetView
 from simulator.policies import no_maintenance, simulate
 
 
@@ -124,6 +128,28 @@ def test_threshold_swaps_only_below_the_limit_and_the_worst_first(world):
         assert predicted[name] == here.min()
 
 
+def test_optimizer_falls_back_on_yesterdays_plan_one_day_later(world, monkeypatch):
+    """The solver finds nothing from day 5 on. A swap planned for day 8 must still start then."""
+    policy, fleet = planner(world), FleetSimulator(world)
+    for _ in range(5):
+        fleet.step(policy(fleet.view()))
+    planned = {name: 4 + day for plan in policy._plans.values() for name, day in plan.items()}
+    monkeypatch.setattr(plan_module, "solve", lambda *args: Plan(Status.INFEASIBLE))
+    started = {}
+    while fleet.day < 12:
+        day = fleet.day
+        for name in policy(fleet.view()):
+            started[name] = day
+        fleet.step([name for name, first in started.items() if first == day])
+    log = pd.DataFrame(policy.log).query("day >= 5")
+    kept = set(
+        log.groupby("base").filter(lambda rows: (rows["status"] == "kept_yesterday").all())["base"]
+    )
+    base = world.aircraft.set_index("aircraft_id")["base"]
+    expected = {n: d for n, d in planned.items() if 5 <= d < 12 and base[n] in kept}
+    assert expected and expected.items() <= started.items()
+
+
 def test_optimizer_writes_down_every_plan(world):
     policy = planner(world)
     simulate(world, policy)
@@ -174,20 +200,67 @@ def test_expected_capacity_is_what_really_happens(world, changes):
     assert compared > 100 and waited > 0
 
 
-def test_room_today_matches_the_first_day_of_the_plan(world):
-    fleet = FleetSimulator(world)
-    for _ in range(25):
+@pytest.mark.parametrize("share", [0.7, 0.0])
+def test_room_today_matches_the_first_day_of_the_plan(world, share):
+    """With the 70% rule and without it. In these small bases it hides the other limits."""
+    costs, seen, fleet = replace(COSTS, min_available_share=share), set(), FleetSimulator(world)
+    while not fleet.finished:
+        view, durations = fleet.view(), Durations.of(world.config)
+        room = room_today(view, costs)
+        for base in view.bases["base"]:
+            jobs, spares, ground = capacity(view, base, 5, durations, costs)
+            assert room[base] == max(0, min(jobs[0], spares[0], ground[0]))
+            seen.add(int(room[base]))
         fleet.step([])
-    view, durations = fleet.view(), Durations.of(world.config)
-    room = room_today(view, COSTS)
-    for base in view.bases["base"]:
-        jobs, spares, ground = capacity(view, base, 5, durations, COSTS)
-        assert room[base] == max(0, min(jobs[0], spares[0], ground[0]))
+    assert len(seen) > 1
+
+
+def test_waiting_repairs_get_the_first_crew_and_spare():
+    """By hand. One crew, busy until day 2. No spare on the shelf, one back on day 3. Two wait."""
+    view = FleetView(
+        day=10,
+        date=None,
+        aircraft=pd.DataFrame(
+            {
+                "aircraft_id": [f"AC-{n}" for n in range(10)],
+                "base": "YYZ",
+                "status": [WAITING] * 2 + ["in_hangar"] + [FLYING] * 7,
+            }
+        ),
+        bases=pd.DataFrame({"base": ["YYZ"], "free_crews": [0], "free_slots": [4], "spares": [0]}),
+        in_shop=pd.DataFrame({"base": ["YYZ"], "back_on_day": [13]}),
+        jobs=pd.DataFrame({"base": ["YYZ"], "end_day": [12]}),
+    )
+    durations = Durations(swap_days=2, repair_days=4, shop_days=6)
+    jobs, spares, ground = capacity(view, "YYZ", 16, durations, COSTS)
+    # First repair on days 3 to 6. Its engine is a spare again on day 9, and the second repair takes
+    # it, on days 9 to 12. That one's engine is back on day 15.
+    assert jobs.tolist() == [0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1]
+    assert spares.tolist() == [0] * 15 + [1]
+    assert ground.tolist() == [0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3]
 
 
 def test_availability_limit_is_not_off_by_one():
     assert may_be_grounded(30, COSTS) == 9
     assert may_be_grounded(6, COSTS) == 1
+
+
+def test_flight_counter_by_hand():
+    """Only whole days with the same engine count. A day that ended in a failure doesn't."""
+
+    def morning(*rows):
+        columns = ["aircraft_id", "engine_lifecycle_id", "cycles", "status"]
+        return SimpleNamespace(aircraft=pd.DataFrame(rows, columns=columns))
+
+    counter = FlightCounter()
+    counter(morning(("A", "A-1", 10, FLYING), ("B", "B-1", 50, FLYING), ("C", "C-1", 5, FLYING)))
+    counter(morning(("A", "A-1", 13, FLYING), ("B", "B-1", 51, WAITING), ("C", "C-1", 7, FLYING)))
+    rates = counter(
+        morning(("A", "A-1", 16, FLYING), ("B", "B-1", 51, "in_hangar"), ("C", "C-2", 0, FLYING))
+    )
+    assert rates["A"] == pytest.approx((20 + 6) / 12)
+    assert rates["B"] == 2.0
+    assert rates["C"] == pytest.approx((20 + 2) / 11)
 
 
 def test_flights_per_day_are_learned_from_days_that_could_be_flown(world):

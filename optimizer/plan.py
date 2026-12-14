@@ -4,8 +4,9 @@ There is one yes/no variable per aircraft and start day. Every limit is a sum ov
 for one day, so a swap counts on each day it runs, not only on the day it starts.
 """
 
-import math
+import itertools
 
+import numpy as np
 from ortools.sat.python import cp_model
 
 from optimizer.check import impossible, violations
@@ -22,41 +23,34 @@ def solve(problem: Problem, seconds: float = 5.0, seed: int = 1) -> Plan:
     plan as an idle one. The clock is only a safety net, far above it.
     """
     model = cp_model.CpModel()
-    days, aircraft = range(problem.horizon), range(len(problem.aircraft))
     # Only days that beat leaving the engine alone. The others can't be part of a best plan, because
     # taking such a swap out makes the plan cheaper and only frees capacity.
-    start = {
-        (a, d): model.new_bool_var(f"a{a}d{d}")
-        for a in aircraft
-        for d in days
-        if problem.start_cost[a, d] < problem.skip_cost[a]
-    }
-    for a in aircraft:
-        model.add_at_most_one(start[a, d] for d in days if (a, d) in start)
+    saving = problem.start_cost - problem.skip_cost[:, None]
+    start = {(a, d): model.new_bool_var("") for a, d in np.argwhere(saving < 0).tolist()}
+    by_aircraft: list[list] = [[] for _ in problem.aircraft]
+    by_day: list[list] = [[] for _ in range(problem.horizon)]
+    for (a, d), variable in start.items():
+        by_aircraft[a].append(variable)
+        by_day[d].append(variable)
 
-    total = cp_model.LinearExpr.sum
-    for day in range(len(problem.free_jobs)):
-        running = [
-            variable
-            for (_, first), variable in start.items()
-            if first <= day < first + problem.swap_days
-        ]
-        limit = min(int(problem.free_jobs[day]), int(problem.may_ground[day]))
-        model.add(total(running) <= limit)
+    def started(length: int, day: int):
+        """Number of swaps that started on this day or in the days before, length days in all."""
+        days = by_day[max(0, day - length + 1) : day + 1]
+        return cp_model.LinearExpr.sum(list(itertools.chain.from_iterable(days)))
 
-    for day in days:
-        used = [variable for (_, first), variable in start.items() if first <= day]
-        returned = [
-            variable for (_, first), variable in start.items() if first + problem.shop_days <= day
-        ]
-        model.add(total(used) - total(returned) <= int(problem.spares[day]))
+    for variables in by_aircraft:
+        model.add_at_most_one(variables)
+    for day, (jobs, aircraft) in enumerate(zip(problem.free_jobs, problem.may_ground, strict=True)):
+        model.add(started(problem.swap_days, day) <= min(int(jobs), int(aircraft)))
+    for day, spares in enumerate(problem.spares):
+        # Every swap takes a spare, and gives one back when the shop is done. So what counts is how
+        # many engines are in the shop on this day.
+        model.add(started(problem.shop_days, day) <= int(spares))
 
     # Cost of a plan = everything skipped, plus the difference for each swap that is planned.
-    saved = [
-        math.floor(SCALE * (problem.start_cost[a, d] - problem.skip_cost[a]) + 0.5)
-        for a, d in start
-    ]
-    model.minimize(cp_model.LinearExpr.weighted_sum(list(start.values()), saved))
+    whole = np.floor(SCALE * saving + 0.5).astype(int)
+    weights = [int(whole[key]) for key in start]
+    model.minimize(cp_model.LinearExpr.weighted_sum(list(start.values()), weights))
     solver = cp_model.CpSolver()
     solver.parameters.max_deterministic_time = seconds
     solver.parameters.max_time_in_seconds = 10 * seconds
