@@ -85,6 +85,8 @@ resources:
           privileges: [USE_SCHEMA, SELECT, MODIFY, CREATE_TABLE]
         - principal: ${var.owner_login}
           privileges: [USE_SCHEMA, SELECT]
+        - principal: ${var.reader_login}
+          privileges: [USE_SCHEMA, SELECT]
         - principal: ${var.trainer_login}
           privileges: [USE_SCHEMA, SELECT]
         - principal: ${var.backtest_login}
