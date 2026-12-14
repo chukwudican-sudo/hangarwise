@@ -59,6 +59,18 @@ resources:
         - principal: ${var.backtest_login}
           privileges: [USE_SCHEMA, SELECT]
 
+    gold:
+      name: ${var.prefix}gold
+      catalog_name: assetiq
+      comment: Engine features, frozen decisions and the star schema. Simulated NASA C-MAPSS data.
+      grants:
+        - principal: ${var.pipeline_login}
+          privileges: [USE_SCHEMA, SELECT, MODIFY, CREATE_TABLE]
+        - principal: ${var.owner_login}
+          privileges: [USE_SCHEMA, SELECT]
+        - principal: ${var.backtest_login}
+          privileges: [USE_SCHEMA, SELECT]
+
   volumes:
     checkpoints:
       name: checkpoints

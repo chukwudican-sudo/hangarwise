@@ -11,7 +11,7 @@ from pyspark.sql import functions as F
 
 from pipelines.bronze import SENSORS
 from pipelines.layout import Layout
-from pipelines.silver_assets import with_assets
+from pipelines.silver_assets import with_assets, with_model
 from quality.limits import Limits
 
 KEY = ["engine_lifecycle_id", "cycle"]
@@ -71,11 +71,6 @@ def _first_seen_on(spark: SparkSession, layout: Layout, date: str) -> DataFrame:
     """
     readings = spark.table(layout.table("silver", "sensor_readings"))
     return readings.where(F.col("first_arrival_date") == F.lit(date).cast("date"))
-
-
-def _with_model(spark: SparkSession, layout: Layout, readings: DataFrame) -> DataFrame:
-    assets = spark.table(layout.table("silver", "assets"))
-    return readings.join(assets.select("aircraft_id", "engine_model").distinct(), "aircraft_id")
 
 
 # --- Rows that couldn't be used ---------------------------------------------------------------
@@ -163,7 +158,7 @@ def update_flags(spark: SparkSession, layout: Layout, limits: Limits, *dates: st
         .where(F.col(KEY[0]).isNotNull())
         .distinct()
     )
-    mine = _with_model(spark, layout, readings.join(touched, KEY[0], "left_semi"))
+    mine = with_model(spark, layout, readings.join(touched, KEY[0], "left_semi"))
     found = find_flags(mine, limits).withColumn("keep", F.lit(True))
     flags = spark.table(layout.table("silver", "sensor_flags"))
     # A late reading can end a stretch, so a flag can also turn out to be wrong and has to go.
@@ -197,7 +192,7 @@ def check_sensors(spark: SparkSession, layout: Layout, date: str, limits: Limits
     checked = today.count()
     lives = today.select(KEY[0]).distinct()
     known = _known_by(spark, layout, date).join(lives, KEY[0], "left_semi")
-    flags = find_flags(_with_model(spark, layout, known), limits)
+    flags = find_flags(with_model(spark, layout, known), limits)
     found = {
         r["reason"]: r
         for r in flags.join(today.select(*KEY), KEY, "left_semi")

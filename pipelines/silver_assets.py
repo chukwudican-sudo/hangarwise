@@ -114,3 +114,9 @@ def with_assets(facts: DataFrame, assets: DataFrame, columns: list[str]) -> Data
         & (a["valid_to"].isNull() | (facts["event_time"] < a["valid_to"])),
         "left",
     ).drop("_aircraft", "valid_from", "valid_to")
+
+
+def with_model(spark: SparkSession, layout: Layout, readings: DataFrame) -> DataFrame:
+    """Add the engine model of each aircraft. It never changes, so no as-of join is needed."""
+    assets = spark.table(layout.table("silver", "assets"))
+    return readings.join(assets.select("aircraft_id", "engine_model").distinct(), "aircraft_id")

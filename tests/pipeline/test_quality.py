@@ -9,7 +9,7 @@ import pytest
 from test_silver_readings import days, silver, table_hash
 
 from pipelines.bronze import load_bronze
-from pipelines.daily import run_day, update_silver
+from pipelines.daily import run_days, update_silver
 from quality.checks import create_tables, evaluate, run_checks, update_flags
 from quality.gate import GateClosed, open_problems
 from simulator.faults import base_at_flight
@@ -18,6 +18,11 @@ from simulator.policies import fixed_interval
 from simulator.run import run_simulation, write_simulation
 
 KEY = ["engine_lifecycle_id", "cycle"]
+GOLD = ("engine_features", "fact_engine_cycle", "fact_aircraft_day", "decision_snapshot")
+
+
+def tables_of(spark, layout, name):
+    return spark.table(layout.table("gold", name)).toPandas().astype(str)
 
 
 @pytest.fixture(scope="module")
@@ -119,7 +124,7 @@ def test_a_clean_fleet_fails_no_check(spark, make_layout, tmp_path, inputs, conf
 
 
 def test_gate_closes_and_opens_again_after_a_corrected_file(
-    spark, make_layout, tmp_path, inputs, config, limits, many_faults
+    spark, make_layout, tmp_path, inputs, config, limits, many_faults, period, reference
 ):
     """The whole story: a bad day stops the pipeline, a fix arrives, and it continues."""
     only_drift = {"unit_drift": many_faults["unit_drift"] | {"count": 1}}
@@ -133,18 +138,25 @@ def test_gate_closes_and_opens_again_after_a_corrected_file(
     load_bronze(spark, layout, start)
     earlier = [day for day in days(config) if day < str(bad)]
     update_silver(spark, layout, *earlier)
-    run_day(spark, layout, start, earlier[-1], limits)
+    run_days(spark, layout, period, limits, reference, earlier[-1])
+    gold = {n: table_hash(tables_of(spark, layout, n)) for n in GOLD}
     with pytest.raises(GateClosed, match="unit_drift"):
-        run_day(spark, layout, start, str(bad), limits)
+        run_days(spark, layout, period, limits, reference, str(bad))
     # The next day's data is fine, but yesterday's problem is still open.
     next_day = str(bad + dt.timedelta(days=1))
     with pytest.raises(GateClosed, match=str(bad)):
-        run_day(spark, layout, start, next_day, limits)
+        run_days(spark, layout, period, limits, reference, next_day)
+
+    # While the gate was closed, nothing after silver was touched.
+    assert gold == {n: table_hash(tables_of(spark, layout, n)) for n in GOLD}
 
     arrival = pd.Timestamp(bad) + pd.Timedelta(days=1, hours=6)
     deliver_correction(folder, Path(layout.landing), "unit_drift-001", arrival)
-    run_day(spark, layout, start, next_day, limits)
+    run_days(spark, layout, period, limits, reference, next_day)
     assert open_problems(spark, layout, next_day) == []
+    frozen = {str(d) for d in tables_of(spark, layout, "decision_snapshot")["snapshot_date"]}
+    # No decision was made on the day the pipeline was stopped, and none is made up afterwards.
+    assert frozen == {earlier[-1], next_day}
 
     fixed = silver(spark, layout).merge(simulation.delivery.log[KEY], on=KEY)
     clean = fixed.merge(simulation.clean, on=KEY, suffixes=("", "_clean"))
@@ -152,16 +164,15 @@ def test_gate_closes_and_opens_again_after_a_corrected_file(
     assert (clean["sensor_02"] == clean["sensor_02_clean"]).all()
 
 
-def test_gate_stays_closed_when_the_aircraft_are_unknown(
-    spark, make_layout, checked, config, limits
+def test_gate_closes_when_the_aircraft_are_unknown(
+    spark, make_layout, checked, limits, period, reference
 ):
     """Without the asset table nothing can be checked per base. That must stop the pipeline."""
     layout = make_layout()
     history = Path(checked.landing) / "history"
     shutil.copytree(history, Path(layout.landing) / "history", dirs_exist_ok=True)
-    start = str(config.start_date)
     with pytest.raises(GateClosed, match="unknown_aircraft"):
-        run_day(spark, layout, start, start, limits)
+        run_days(spark, layout, period, limits, reference, period.start)
 
 
 def test_every_reading_is_checked_by_exactly_one_day(spark, checked, results):

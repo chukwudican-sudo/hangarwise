@@ -16,6 +16,7 @@ sync:
     - ../pipelines
     - ../quality
     - ../config
+    - ../sql
 
 variables:
   release:
