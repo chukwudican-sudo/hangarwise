@@ -10,7 +10,9 @@ import pytest
 from fleet_fixtures import *  # noqa: F403
 
 from pipelines.bronze import load_bronze
-from pipelines.daily import update_silver
+from pipelines.daily import Period, update_silver
+from pipelines.features import FEATURE_SENSORS
+from pipelines.gold import Reference, load_reference
 from pipelines.layout import Layout
 from quality.checks import run_checks
 from quality.limits import load_limits
@@ -24,7 +26,7 @@ _number = itertools.count(1)
 
 @pytest.fixture(scope="session")
 def make_layout(spark, tmp_path_factory):
-    """Returns a function that makes an empty landing folder and empty bronze and silver schemas."""
+    """Returns a function that makes an empty landing folder and empty schemas."""
     made = []
 
     def make() -> Layout:
@@ -34,14 +36,14 @@ def make_layout(spark, tmp_path_factory):
         )
         for feed in FEEDS:
             (folder / "landing" / feed).mkdir(parents=True)
-        for layer in ("bronze", "silver"):
+        for layer in ("bronze", "silver", "gold"):
             spark.sql(f"CREATE SCHEMA {layout.schema(layer)}")
         made.append(layout)
         return layout
 
     yield make
     for layout in made:
-        for layer in ("bronze", "silver"):
+        for layer in ("bronze", "silver", "gold"):
             spark.sql(f"DROP SCHEMA {layout.schema(layer)} CASCADE")
 
 
@@ -112,3 +114,20 @@ def lake(spark, make_layout, tmp_path_factory, inputs, simulation, config, limit
         update_silver(spark, layout, day)
         run_checks(spark, layout, day, limits)
     return layout
+
+
+@pytest.fixture(scope="session")
+def period(config):
+    return Period(str(config.start_date), config.days)
+
+
+@pytest.fixture(scope="session")
+def reference(inputs):
+    """The real bases, but healthy levels learned from the made-up train engines."""
+    models = {"FD001": "SIM-100", "FD002": "SIM-200", "FD003": "SIM-300", "FD004": "SIM-400"}
+    stats = inputs.stats[inputs.stats["sensor"].isin(FEATURE_SENSORS)]
+    levels = tuple(
+        (models[r.subset], int(r.regime), r.sensor, float(r.mean), float(r.within_sd))
+        for r in stats.itertuples()
+    )
+    return Reference(bases=load_reference().bases, levels=levels)

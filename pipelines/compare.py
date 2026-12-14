@@ -1,4 +1,4 @@
-"""Prove that Databricks and a local run give the same silver tables.
+"""Prove that Databricks and a local run give the same tables, from bronze to gold.
 
   python -m pipelines.compare --run backtest_seed1 --days 7
 
@@ -15,12 +15,11 @@ from pathlib import Path
 
 from pyspark.sql import SparkSession
 
-from pipelines.bronze import load_bronze
-from pipelines.daily import update_silver
+from pipelines.daily import Period, run_days
+from pipelines.gold import load_reference
 from pipelines.layout import Layout, databricks_layout
 from pipelines.local_spark import local_spark
 from pipelines.workspace import REPO, owner_client, read_env, run_sql
-from quality.checks import run_checks
 from quality.limits import load_limits
 from simulator.config import load_config
 from simulator.publish import landing_files
@@ -34,6 +33,17 @@ TABLES = {
         "maintenance_events",
         "sensor_flags",
         "dq_results",
+    ],
+    "gold": [
+        "engine_features",
+        "decision_snapshot",
+        "fact_engine_cycle",
+        "fact_maintenance_event",
+        "fact_aircraft_day",
+        "fact_dq_check",
+        "dim_engine",
+        "dim_base",
+        "dim_date",
     ],
 }
 
@@ -55,10 +65,8 @@ def run_locally(spark: SparkSession, folder: Path, work: Path, days: int) -> Lay
     for layer in TABLES:
         spark.sql(f"CREATE SCHEMA {layout.schema(layer)}")
     dates = [str(config.start_date + timedelta(days=n)) for n in range(days)]
-    load_bronze(spark, layout, str(config.start_date))
-    update_silver(spark, layout, *dates)
-    for date in dates:
-        run_checks(spark, layout, date, load_limits())
+    period = Period(str(config.start_date), config.days)
+    run_days(spark, layout, period, load_limits(), load_reference(), *dates)
     return layout
 
 
