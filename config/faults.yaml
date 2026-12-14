@@ -1,0 +1,36 @@
+# Problems added to the landing files on purpose, to test the quality checks.
+#
+# Counts are for the full fleet over the full period. Smaller runs get proportionally fewer, but at
+# least one of each. Every problem is written to the fault log. See docs/contracts/fault-log.md.
+
+# --- Corruptions: the pipeline should catch these ---
+
+# A file is delivered a second time under another name, some hours later.
+duplicate_file: {count: 6, delay_hours: {min: 1, max: 12}}
+
+# A reading arrives a second time with different values.
+conflicting_duplicate: {count: 40, delay_hours: {min: 1, max: 24}, change: 0.02}
+
+# A sensor sends nothing for a number of flights.
+sensor_dropout: {count: 12, flights: {min: 5, max: 20}}
+
+# A sensor repeats its last value. The shortest case must be longer than any healthy repeat, which is
+# why config/sensor_runs.csv decides which sensors qualify.
+stuck_sensor: {count: 12, flights: {min: 18, max: 40}, healthy_run_below: 15}
+
+# One base sends all temperatures in kelvin for one day.
+unit_drift: {count: 1}
+
+# For one day, every file carries a column nobody announced.
+schema_drift: {count: 1, column: vibration_aux}
+
+# Most of one base's readings for one day never arrive.
+volume_anomaly: {count: 1, missing_share: 0.7}
+
+# --- Legitimate events: the pipeline should handle these without calling them errors ---
+
+# A reading arrives late.
+late_arrival: {count: 250, delay_hours: {min: 2, max: 72}}
+
+# A flight arrives after the next flight of the same engine.
+out_of_order: {count: 60}

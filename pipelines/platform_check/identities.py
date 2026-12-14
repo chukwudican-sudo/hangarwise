@@ -10,7 +10,7 @@ Safe to run again: it only creates what is missing.
 from databricks.sdk import WorkspaceClient
 from databricks.sdk.service.iam import ComplexValue
 
-from pipelines.platform_check.helpers import ENV_FILE, owner_client, read_env
+from pipelines.workspace import ENV_FILE, owner_client, read_env
 
 NAMES = ("pipeline", "backtest", "ci")
 # 180 days, in the format the API expects.

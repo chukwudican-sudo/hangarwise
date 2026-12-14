@@ -19,6 +19,16 @@ variables:
   release:
     description: Shown as a tag on every job, so you can see which deploy it came from
     default: local
+  prefix:
+    description: Put in front of every job and schema name, so dev and prod never share anything
+  pipeline_login:
+    description: Application ID of the login that runs the pipeline
+    lookup:
+      service_principal: assetiq-pipeline
+  backtest_login:
+    description: Application ID of the only login that may read the truth
+    lookup:
+      service_principal: assetiq-backtest
 
 # Free Edition has one workspace, so dev and prod share it. The dev_ prefix keeps them apart.
 targets:
@@ -26,14 +36,17 @@ targets:
   # jobs by a fixed name. These presets give the same protection.
   dev:
     default: true
+    variables:
+      prefix: dev_
     presets:
-      name_prefix: dev_
       trigger_pause_status: PAUSED
       tags:
         environment: dev
 
   prod:
     mode: production
+    variables:
+      prefix: ""
     workspace:
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/prod
     presets:

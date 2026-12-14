@@ -1,0 +1,41 @@
+# Where the data lives and who may read it.
+#
+# The permissions below are the project's main protection against leaks: the pipeline login has no
+# grant on eval_truth, so a pipeline job that tries to read the answers is refused.
+
+resources:
+  schemas:
+    landing:
+      name: ${var.prefix}landing
+      catalog_name: assetiq
+      comment: Files as they arrive from the simulator. Simulated NASA C-MAPSS data.
+      grants:
+        - principal: ${var.pipeline_login}
+          privileges: [USE_SCHEMA, READ_VOLUME]
+        - principal: ${var.backtest_login}
+          privileges: [USE_SCHEMA, READ_VOLUME]
+
+    labels:
+      name: ${var.prefix}labels
+      catalog_name: assetiq
+      comment: What models may learn from. No backtest engines and no future failures.
+      grants:
+        - principal: ${var.pipeline_login}
+          privileges: [USE_SCHEMA, SELECT]
+        - principal: ${var.backtest_login}
+          privileges: [USE_SCHEMA, SELECT]
+
+    eval_truth:
+      name: ${var.prefix}eval_truth
+      catalog_name: assetiq
+      comment: The answers. Only for the backtest and the final evaluation.
+      grants:
+        - principal: ${var.backtest_login}
+          privileges: [USE_SCHEMA, SELECT]
+
+  volumes:
+    landing_files:
+      name: files
+      catalog_name: assetiq
+      schema_name: ${resources.schemas.landing.name}
+      comment: Landing files. See docs/contracts/landing.md

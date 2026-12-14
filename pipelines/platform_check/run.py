@@ -16,17 +16,9 @@ import sys
 from datetime import UTC, datetime
 
 from pipelines.platform_check import checks
-from pipelines.platform_check.helpers import (
-    REPO,
-    SCHEMA,
-    TRUTH_SCHEMA,
-    Context,
-    owner_client,
-    read_env,
-    run_sql,
-    scrub,
-)
+from pipelines.platform_check.helpers import SCHEMA, TRUTH_SCHEMA, Context
 from pipelines.platform_check.report import write_report
+from pipelines.workspace import REPO, owner_client, read_env, run_sql, scrub
 
 RESULTS = REPO / "docs" / "platform-check-results.json"
 

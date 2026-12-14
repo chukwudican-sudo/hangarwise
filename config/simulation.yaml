@@ -1,0 +1,66 @@
+# Settings of the simulated fleet.
+#
+# These are assumptions made for this project, not figures from a real airline or engine maker.
+# Results are only true for a fleet that works like this one.
+
+start_date: 2026-01-01
+days: 90
+
+fleet:
+  aircraft_per_base: 30
+  # How worn the engines are on day 1, as a share of their full life. Chosen at random per engine.
+  # Nothing starts above 80%, so every policy gets a chance to react.
+  starting_wear: {min: 0.0, max: 0.8}
+  # Share of aircraft that move once to the other base with the same engine model.
+  relocation_share: 0.05
+
+flights:
+  # Average flights a day. Each aircraft gets its own rate between these two.
+  per_day: {min: 1.6, max: 2.4}
+  # Flights land between these hours (UTC).
+  first_hour: 6
+  last_hour: 23
+
+maintenance:
+  # Days the aircraft, one crew and one hangar slot are busy.
+  planned_swap_days: 4
+  failure_repair_days: 10
+  # Days until a removed engine is repaired and back on the shelf as a spare.
+  shop_days: 10
+  crews_per_base: 3
+  hangar_slots_per_base: 5
+  spares_per_base: 5
+
+readings:
+  # Synthetic engines differ from the NASA engine they copy by a fixed offset and random noise.
+  # Both are this share of the differences seen between healthy train engines.
+  offset_share: 0.5
+  noise_share: 0.5
+
+landing:
+  # How often a file of readings lands.
+  batch_minutes: 60
+
+# Each base flies one engine model, so any spare on its shelf fits any of its aircraft.
+engine_models:
+  SIM-100: {subset: FD001}
+  SIM-200: {subset: FD002}
+  SIM-300: {subset: FD003}
+  SIM-400: {subset: FD004}
+
+# Real Canadian airports, used only as map locations. Every model has two bases, so aircraft can
+# move between them.
+bases:
+  YYZ: {city: Toronto, latitude: 43.6777, longitude: -79.6248, engine_model: SIM-100}
+  YOW: {city: Ottawa, latitude: 45.3225, longitude: -75.6692, engine_model: SIM-100}
+  YVR: {city: Vancouver, latitude: 49.1947, longitude: -123.1792, engine_model: SIM-200}
+  YYC: {city: Calgary, latitude: 51.1139, longitude: -114.0203, engine_model: SIM-200}
+  YUL: {city: Montreal, latitude: 45.4706, longitude: -73.7408, engine_model: SIM-300}
+  YHZ: {city: Halifax, latitude: 44.8808, longitude: -63.5086, engine_model: SIM-300}
+  YEG: {city: Edmonton, latitude: 53.3097, longitude: -113.5800, engine_model: SIM-400}
+  YWG: {city: Winnipeg, latitude: 49.9100, longitude: -97.2399, engine_model: SIM-400}
+
+operators:
+  - Simulated Air North
+  - Simulated Air West
+  - Simulated Air East
