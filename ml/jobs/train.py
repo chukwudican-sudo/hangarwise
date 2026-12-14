@@ -82,8 +82,8 @@ def main() -> None:
     )
 
     mlflow.set_registry_uri("databricks-uc")
-    user = spark.sql("SELECT current_user()").first()[0]
-    mlflow.set_experiment(f"/Users/{user}/rul_{args.target}")
+    # A shared folder, because a login that isn't a person has no home folder.
+    mlflow.set_experiment(f"/Shared/assetiq_rul_{args.target}")
     name = layout.table("ml", "rul_model")
     sources = {
         "simulated_date": args.date,

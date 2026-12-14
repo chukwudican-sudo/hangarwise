@@ -13,8 +13,9 @@ import pandas as pd
 from mlflow.models import infer_signature
 
 from ml.evaluate import compare, headline
-from ml.model import INPUTS, RulModel, inputs
+from ml.model import INPUTS, RulModel
 from ml.registry import ARTIFACT
+from pipelines.features import FEATURES
 
 
 @dataclass(frozen=True)
@@ -87,7 +88,8 @@ def train_and_log(data: TrainingSet, versions: dict[str, str], registered_name: 
         files = Path(folder) / "files"
         model.save(files)
         sample = data.validation.head(5)
-        example = pd.concat([sample[["engine_model"]], inputs(sample)], axis=1)
+        # What a caller has to provide. The model makes its own extra columns from engine_model.
+        example = sample[["engine_model", "cycle", *FEATURES]].astype({"cycle": "int64"})
         info = mlflow.pyfunc.log_model(
             name=ARTIFACT,
             python_model=_ForMlflow(),

@@ -231,7 +231,7 @@ def test_training_is_logged_completely_and_can_be_loaded_again(
     from ml import train as training
     from ml.registry import ARTIFACT
 
-    monkeypatch.setattr(training, "RulModel", lambda: RulModel(settings=FAST))
+    monkeypatch.setattr("ml.model.SETTINGS", FAST)
     mlflow.set_tracking_uri(tmp_path.as_uri())
     mlflow.set_experiment("test")
     data = with_fleet_failures(
