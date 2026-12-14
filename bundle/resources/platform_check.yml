@@ -11,6 +11,9 @@ resources:
   jobs:
     platform_check_hello:
       name: ${var.prefix}platform_check_hello
+      permissions:
+        - service_principal_name: ${var.pipeline_login}
+          level: CAN_MANAGE_RUN
       tags:
         release: ${var.release}
       max_concurrent_runs: 1
@@ -24,6 +27,9 @@ resources:
 
     platform_check_broken:
       name: ${var.prefix}platform_check_broken
+      permissions:
+        - service_principal_name: ${var.pipeline_login}
+          level: CAN_MANAGE_RUN
       max_concurrent_runs: 1
       timeout_seconds: 900
       environments: *standard-environment

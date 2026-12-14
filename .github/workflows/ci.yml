@@ -33,7 +33,26 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: ruff format --check .
-      - run: pytest
+      - run: pytest -m "not smoke"
+
+  smoke:
+    name: End-to-end smoke run
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      # A tiny fleet, from landing files to frozen decisions, with a bad day in between.
+      - run: pytest -m smoke
 
   dags:
     name: Airflow DAG tests

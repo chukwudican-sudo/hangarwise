@@ -13,7 +13,7 @@ Current tables do change. A late flight rebuilds the features of its whole engin
 ## Consequences
 - The backtest can ask "was that a good decision, given what was known?"
 - Sensor flags are worked out again for each snapshot. The flag table may already know that a sensor was stuck, when nobody could have known it that evening.
-- If the quality gate was closed on a day, there is no snapshot for it. No decision was made that day, and none is made up afterwards.
+- While the quality gate is closed, no decision is made and nothing is frozen. Once a corrected file has landed and the gate is open again, that day is processed and frozen with the corrected data.
 - A reading that was corrected later is left out of older snapshots. Its old value was wrong, and its new value wasn't known yet.
 - The snapshot table repeats feature values that also exist in `engine_features`. That is the price of not having to trust a reconstruction.
 

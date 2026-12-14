@@ -12,6 +12,7 @@ Use separate Databricks logins (service principals), each with only the access i
 | --- | --- |
 | `assetiq-pipeline` | Pipeline data. Never the truth data |
 | `assetiq-backtest` | Pipeline data and the truth data |
+| `assetiq-simulator` | Landing files only. It plays the outside supplier and can drop new files |
 | `assetiq-ci` | No project data. It only checks job definitions |
 
 ## Consequences

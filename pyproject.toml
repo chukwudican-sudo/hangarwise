@@ -16,3 +16,4 @@ testpaths = ["tests"]
 # Lets tests import the top-level packages (pipelines, later simulator, ml, ...).
 # airflow/ must never get an __init__.py: it would hide the real Airflow package.
 pythonpath = ["."]
+markers = ["smoke: the whole pipeline, day after day. Slow, so it is a separate job on GitHub"]

@@ -8,6 +8,10 @@ resources:
       timeout_seconds: 3600
       run_as:
         service_principal_name: ${var.pipeline_login}
+      permissions:
+        # Airflow logs in as the pipeline, so that login has to be able to start the job.
+        - service_principal_name: ${var.pipeline_login}
+          level: CAN_MANAGE_RUN
       parameters:
         - name: run
           default: backtest_seed1

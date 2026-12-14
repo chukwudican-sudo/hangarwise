@@ -28,13 +28,33 @@ x-airflow-common: &airflow-common
     AIRFLOW__API_AUTH__JWT_ISSUER: assetiq
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg://airflow:${AIRFLOW_DB_PASSWORD:?set it in .env}@postgres/airflow
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
-    # The Databricks login comes from .env on every start, so it is never stored in Airflow's database.
+    # Airflow only gets two limited logins: one that runs the pipeline and one that drops files. The
+    # owner's token stays outside. They come from .env on every start and are never stored.
+    DATABRICKS_HOST: ${DATABRICKS_HOST:?set it in .env}
+    ASSETIQ_PIPELINE_CLIENT_ID: ${ASSETIQ_PIPELINE_CLIENT_ID:?run pipelines.platform_check.identities}
+    ASSETIQ_PIPELINE_CLIENT_SECRET: ${ASSETIQ_PIPELINE_CLIENT_SECRET:?run pipelines.platform_check.identities}
+    ASSETIQ_SIMULATOR_CLIENT_ID: ${ASSETIQ_SIMULATOR_CLIENT_ID:?run pipelines.platform_check.identities}
+    ASSETIQ_SIMULATOR_CLIENT_SECRET: ${ASSETIQ_SIMULATOR_CLIENT_SECRET:?run pipelines.platform_check.identities}
     AIRFLOW_CONN_DATABRICKS_DEFAULT: >-
-      {"conn_type": "databricks", "host": "${DATABRICKS_HOST:?set it in .env}",
-      "password": "${DATABRICKS_TOKEN:?set it in .env}"}
+      {"conn_type": "databricks", "host": "${DATABRICKS_HOST}",
+      "login": "${ASSETIQ_PIPELINE_CLIENT_ID}", "password": "${ASSETIQ_PIPELINE_CLIENT_SECRET}",
+      "extra": {"service_principal_oauth": true}}
+    # Which simulated fleet to replay, and how often the next day is delivered.
+    ASSETIQ_RUN: ${ASSETIQ_RUN:-backtest_seed1}
+    ASSETIQ_START: ${ASSETIQ_START:-2026-01-01}
+    ASSETIQ_DAYS: ${ASSETIQ_DAYS:-90}
+    ASSETIQ_PREFIX: ${ASSETIQ_PREFIX:-dev_}
+    ASSETIQ_REPLAY_MINUTES: ${ASSETIQ_REPLAY_MINUTES:-5}
+    # The project's own packages, and the helper file that the DAGs share.
+    PYTHONPATH: /opt/assetiq:/opt/airflow/dags
   volumes:
     - ./dags:/opt/airflow/dags:ro
     - ../tests/dags:/opt/airflow/tests:ro
+    - ../pipelines:/opt/assetiq/pipelines:ro
+    - ../simulator:/opt/assetiq/simulator:ro
+    # Only what a supplier would have. The eval_truth folder is deliberately not here.
+    - ../data/sim/${ASSETIQ_RUN:-backtest_seed1}/landing:/opt/assetiq/data/sim/${ASSETIQ_RUN:-backtest_seed1}/landing:ro
+    - ../data/sim/${ASSETIQ_RUN:-backtest_seed1}/corrections:/opt/assetiq/data/sim/${ASSETIQ_RUN:-backtest_seed1}/corrections:ro
     - airflow-logs:/opt/airflow/logs
   depends_on: &airflow-depends-on
     postgres:
