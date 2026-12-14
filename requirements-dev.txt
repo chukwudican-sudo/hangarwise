@@ -14,6 +14,8 @@ databricks-sdk==0.175.0
 xgboost==3.1.1
 scikit-learn==1.6.1
 mlflow-skinny==3.8.1
+# Maintenance planning. Not part of the Databricks environment, so its job installs it
+ortools==9.15.6755
 # One release newer than on Databricks, because 1.15.3 doesn't load on macOS 27. XGBoost and
 # scikit-learn need it, this project doesn't use it directly.
 scipy==1.16.3
