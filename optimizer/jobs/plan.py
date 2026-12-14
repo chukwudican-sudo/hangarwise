@@ -27,19 +27,12 @@ from optimizer.tonight import (  # noqa: E402
     tomorrow_morning,
 )
 from pipelines.layout import Layout, databricks_layout  # noqa: E402
+from pipelines.tables import to_pandas  # noqa: E402
 from simulator.config import load_config  # noqa: E402
 
 
 def key_of(date: dt.date) -> int:
     return int(date.strftime("%Y%m%d"))
-
-
-def to_pandas(table: DataFrame) -> pd.DataFrame:
-    """Databricks attaches query statistics to every table it hands to pandas, and pandas copies
-    them on every small step after that. One evening then took three minutes instead of seconds."""
-    result = table.toPandas()
-    result.attrs = {}
-    return result
 
 
 def create_tables(spark: SparkSession, layout: Layout) -> None:
@@ -56,6 +49,8 @@ def create_tables(spark: SparkSession, layout: Layout) -> None:
         {name: F.col(name).cast("int") for name in ("crews_per_base", "shop_days")}
     )
     wanted.write.format("delta").mode("overwrite").saveAsTable(layout.table("gold", "dim_scenario"))
+    view = Path(__file__).resolve().parents[2] / "sql" / "plan" / "kpi_plan_daily.sql"
+    spark.sql(view.read_text().replace("{gold}", layout.schema("gold")))
 
 
 def events_until(spark: SparkSession, layout: Layout, date: dt.date) -> DataFrame:

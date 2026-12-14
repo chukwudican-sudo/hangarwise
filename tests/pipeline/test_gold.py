@@ -11,7 +11,7 @@ from test_silver_readings import days, silver, table_hash
 from pipelines.bronze import load_bronze
 from pipelines.daily import update_silver
 from pipelines.features import FEATURES, make_features
-from pipelines.gold import update_gold
+from pipelines.gold import touched_lives, update_gold
 from pipelines.silver_assets import with_model
 from pipelines.snapshots import take_snapshot
 from quality.checks import create_tables, update_flags
@@ -110,6 +110,22 @@ def test_headline_numbers_match_the_events(spark, golden, simulation, config):
     assert row.flights == len(delivered)
     assert 50 < row.availability_pct <= 100
     assert 0 < row.late_pct < 50
+
+
+def test_an_event_is_handled_on_the_day_it_arrives(spark, golden, simulation, config):
+    """An engine that comes off in the morning doesn't fly that day. Its swap still has to count.
+
+    Production loads one day at a time. Most tests here load all days at once, which hides this.
+    """
+    events, quiet = simulation.fleet.maintenance_events, 0
+    day_of = pd.to_datetime(events["event_time"]).dt.date.astype(str)
+    flown = simulation.clean.assign(day=simulation.clean["event_time"].dt.date.astype(str))
+    for day in days(config):
+        touched = set(touched_lives(spark, golden, day).toPandas()["engine_lifecycle_id"])
+        mine = set(events.loc[day_of == day, "engine_lifecycle_id"])
+        assert mine <= touched, day
+        quiet += len(mine - set(flown.loc[flown["day"] == day, "engine_lifecycle_id"]))
+    assert quiet > 5
 
 
 def test_every_view_can_be_read(spark, golden):

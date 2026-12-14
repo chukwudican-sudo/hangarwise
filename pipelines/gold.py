@@ -111,15 +111,20 @@ def merge(spark: SparkSession, target: str, rows: DataFrame, keys: list[str]) ->
 
 
 def touched_lives(spark: SparkSession, layout: Layout, *dates: str) -> DataFrame:
-    """Engine lives that received a reading or an asset event on these dates."""
+    """Engine lives that something arrived about on these dates.
+
+    Maintenance events count too. An engine that comes off in the morning doesn't fly that day, so
+    without them its swap would never reach gold.
+    """
     landed = F.col("arrival_date").cast("string").isin(*dates)
     parts = [
         spark.table(layout.table("bronze", name))
         .where(landed)
         .select(F.get_json_object("raw", "$.engine_lifecycle_id").alias(KEY[0]))
-        for name in ("bronze_sensor_readings", "bronze_asset_events")
+        for name in ("bronze_sensor_readings", "bronze_asset_events", "bronze_maintenance_events")
     ]
-    return parts[0].unionByName(parts[1]).where(f"{KEY[0]} IS NOT NULL").distinct()
+    together = parts[0].unionByName(parts[1]).unionByName(parts[2])
+    return together.where(f"{KEY[0]} IS NOT NULL").distinct()
 
 
 def update_features(spark: SparkSession, layout: Layout, reference: Reference, *dates: str) -> None:

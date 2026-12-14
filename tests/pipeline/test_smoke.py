@@ -1,8 +1,9 @@
-"""The whole pipeline, the way production runs it: day after day, from files to frozen decisions.
+"""The whole pipeline, the way production runs it: day after day, from files to plans and KPIs.
 
 Everything else is tested in parts. This one makes sure the parts fit together: the simulator writes
 files, they are delivered one day at a time, the clock decides what comes next, the gate closes on a
-bad day, a corrected file arrives, and the pipeline carries on.
+bad day, a corrected file arrives, and the pipeline carries on. Then a model predicts the frozen
+days, the optimizer plans the last evenings, and the KPIs must match what the simulator did.
 """
 
 import datetime as dt
@@ -10,7 +11,11 @@ import shutil
 from pathlib import Path
 
 import pytest
+from made_up import engines as made_up_engines
 
+from ml.jobs.score import predict_days
+from ml.model import SETTINGS, RulModel
+from optimizer.jobs import plan
 from pipelines.clock import Entry, Event, Step, next_step
 from pipelines.daily import run_days
 from quality.gate import GateClosed
@@ -20,6 +25,7 @@ from simulator.run import run_simulation, write_simulation
 
 # Runs as its own job on GitHub: pytest -m smoke
 pytestmark = pytest.mark.smoke
+PLANNED = 5
 
 
 @pytest.fixture(scope="module")
@@ -91,3 +97,49 @@ def test_gold_holds_the_corrected_temperatures(spark, story, simulation):
     layout, _, _ = story
     features = spark.table(layout.table("gold", "engine_features")).toPandas()
     assert features["sensor_02_z"].abs().max() < 60
+
+
+@pytest.fixture(scope="module")
+def planned(spark, story, config):
+    """Predict every day, and plan the last evenings, with the same code as the Databricks jobs."""
+    layout, _, _ = story
+    train = made_up_engines(40, seed=4)
+    model = RulModel(settings=SETTINGS | {"n_estimators": 40}).fit(train)
+    dates = [config.start_date + dt.timedelta(days=n) for n in range(config.days)]
+    predict_days(spark, layout, lambda version: model, 1, [str(date) for date in dates])
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(plan, "load_config", lambda: config)
+        plan.create_tables(spark, layout)
+        for date in dates[-PLANNED:]:
+            plan.plan_day(spark, layout, date)
+    return layout
+
+
+def test_every_flying_engine_gets_a_prediction_every_day(spark, planned):
+    made = spark.table(planned.table("gold", "fact_rul_prediction"))
+    flying = spark.table(planned.table("gold", "decision_snapshot")).where("status = 'flying'")
+    assert made.count() == flying.count() > 300
+    assert made.where("rul_p10 > rul_p50 OR rul_p50 > rul_p90 OR rul_p10 < 0").count() == 0
+
+
+def test_every_evening_ends_with_a_checked_plan(spark, planned, config):
+    status = spark.table(planned.table("gold", "kpi_plan_daily")).toPandas()
+    assert len(status) == PLANNED * 15 * len(config.bases)
+    assert (status["swaps"] > 0).any()
+    assert (status.loc[status["status"] == "infeasible", "swaps"] == 0).all()
+
+
+def test_headline_numbers_are_what_the_simulator_did(spark, story):
+    """The same KPIs, counted from the simulator's own records instead of the gold tables."""
+    layout, _, simulation = story
+    shown = spark.table(layout.table("gold", "kpi_headline")).toPandas().iloc[0]
+    events = simulation.fleet.maintenance_events
+    planned_swaps = (events["event_type"] == "swap_started") & (events["reason"] == "planned")
+    assert shown["failures"] == (events["event_type"] == "failure").sum() > 0
+    assert shown["planned_swaps"] == planned_swaps.sum() > 0
+    assert shown["flights"] == len(simulation.clean)
+    daily = simulation.fleet.daily
+    # The pipeline looks at noon and the simulator in the morning, so a few failures fall between.
+    real = 100 * daily["available"].sum() / daily["aircraft"].sum()
+    assert shown["availability_pct"] == pytest.approx(real, abs=2)
+    assert 0 < shown["late_pct"] < 20

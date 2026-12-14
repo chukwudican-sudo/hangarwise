@@ -12,6 +12,7 @@ from optimizer.jobs import plan as job
 from optimizer.jobs.plan import create_tables, plan_day
 from optimizer.jobs.plan import events_until as read_events
 from pipelines.layout import Layout
+from pipelines.tables import to_pandas
 from simulator.policies import fixed_interval, simulate
 
 LAYOUT = Layout(catalog=None, prefix="plan_", landing="", checkpoints="")
@@ -94,6 +95,14 @@ def test_job_plans_every_scenario_once(spark, gold, days, world):
     told = status.set_index(["scenario_key", "base_key"])["swaps"]
     assert (planned == told[planned.index]).all() and told.sum() == len(plans)
 
+    view = spark.table(LAYOUT.table("gold", "kpi_plan_daily")).toPandas()
+    assert len(view) == len(status) and view["swaps"].sum() == len(plans)
+    assert view["expected_cost"].sum() == pytest.approx(plans["cost"].sum(), abs=1)
+    week = (
+        pd.to_datetime(plans["start_date"]) <= pd.Timestamp(days[20]) + pd.Timedelta(days=7)
+    ).sum()
+    assert view["swaps_7_days"].sum() == week > 0
+
     # Running it again must not change a single value, not even the solving time.
     assert "already planned" in plan_day(spark, LAYOUT, days[20])
     pd.testing.assert_frame_equal(plans, gold("fact_maintenance_plan"))
@@ -148,4 +157,4 @@ def test_query_statistics_never_reach_the_planner():
     """They made planning on Databricks a hundred times slower. Local Spark doesn't add them."""
     table = pd.DataFrame({"a": [1]})
     table.attrs["metrics"] = ["something big"]
-    assert job.to_pandas(SimpleNamespace(toPandas=lambda: table)).attrs == {}
+    assert to_pandas(SimpleNamespace(toPandas=lambda: table)).attrs == {}
