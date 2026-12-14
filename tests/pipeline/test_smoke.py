@@ -18,6 +18,9 @@ from simulator.deliver import corrections_for, files_of_day
 from simulator.policies import fixed_interval
 from simulator.run import run_simulation, write_simulation
 
+# Runs as its own job on GitHub: pytest -m smoke
+pytestmark = pytest.mark.smoke
+
 
 @pytest.fixture(scope="module")
 def story(spark, make_layout, tmp_path_factory, inputs, config, limits, reference, period):
