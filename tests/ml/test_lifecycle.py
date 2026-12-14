@@ -248,6 +248,20 @@ def test_training_is_logged_completely_and_can_be_loaded_again(
     expected = made.predict(sample)[["point", "p10", "p50", "p90"]]
     np.testing.assert_allclose(loaded.predict(sample), expected)
 
+    # The daily job loads the plain files, not MLflow's wrapper. That path once pointed to the wrong
+    # folder, and only showed up on Databricks.
+    registry = Registry("assetiq.dev_ml.rul_model", FakeClient())
+    asked = []
+
+    def download(artifact_uri, dst_path):
+        asked.append(artifact_uri)
+        return folder
+
+    monkeypatch.setattr(mlflow.artifacts, "download_artifacts", download)
+    plain = registry.load(3).predict(sample)[["point", "p10", "p50", "p90"]]
+    np.testing.assert_allclose(plain, expected)
+    assert asked == ["models:/assetiq.dev_ml.rul_model/3"]
+
 
 def test_both_lists_of_ended_engines_agree(simulated_events):
     """The training job reads gold, the simulator its own events. Same rules, same answer."""

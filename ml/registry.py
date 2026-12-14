@@ -46,6 +46,14 @@ def judge(challenger: dict[str, float], champion: dict[str, float] | None) -> Ve
     return Verdict(True, f"P10 loss {loss:.3f} beats the champion's {old:.3f}")
 
 
+def model_files(folder: Path) -> Path:
+    """Where MLflow put our files inside a downloaded model."""
+    found = [path.parent for path in folder.rglob("details.json")]
+    if len(found) != 1:
+        raise FileNotFoundError(f"Expected one model in {folder}, found {len(found)}")
+    return found[0]
+
+
 class Registry:
     def __init__(self, name: str, client: MlflowClient | None = None):
         """name: catalog.schema.model, for example assetiq.dev_ml.rul_model."""
@@ -61,12 +69,13 @@ class Registry:
             raise
 
     def load(self, version: int) -> RulModel:
-        run_id = self.client.get_model_version(self.name, str(version)).run_id
+        # By registered version, not by training run. The login that predicts may use the model, but
+        # it can't open the trainer's experiment.
         with tempfile.TemporaryDirectory() as folder:
             path = mlflow.artifacts.download_artifacts(
-                run_id=run_id, artifact_path=ARTIFACT, dst_path=folder
+                artifact_uri=f"models:/{self.name}/{version}", dst_path=folder
             )
-            return RulModel.load(Path(path) / "files")
+            return RulModel.load(model_files(Path(path)))
 
     def decide(
         self, version: int, challenger: RulModel, train: pd.DataFrame, calibration: pd.DataFrame
