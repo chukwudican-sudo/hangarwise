@@ -1,0 +1,332 @@
+{
+  "context": {
+    "command": "python -m benchmarks.spark_vs_pandas",
+    "commit": "588fda6",
+    "date": "2026-12-14",
+    "machine": "Apple M4, 10 cores, 16 GB memory",
+    "data": "NASA C-MAPSS, sha256 74bef434a34db25c"
+  },
+  "budget_gb": 6.0,
+  "fleets": {
+    "100": {
+      "engines": 100,
+      "readings": 10000,
+      "sent_twice": 154,
+      "bytes": 6305572
+    },
+    "1000": {
+      "engines": 1000,
+      "readings": 100000,
+      "sent_twice": 1567,
+      "bytes": 63371495
+    },
+    "10000": {
+      "engines": 10000,
+      "readings": 1000000,
+      "sent_twice": 15132,
+      "bytes": 633545616
+    },
+    "50000": {
+      "engines": 50000,
+      "readings": 5000000,
+      "sent_twice": 75590,
+      "bytes": 3167672908
+    }
+  },
+  "runs": [
+    {
+      "engine": "pandas",
+      "engines": 100,
+      "repeat": 1,
+      "outcome": "ok",
+      "seconds": 1.42,
+      "peak_gb": 0.12,
+      "steps": {
+        "readings": 0.31,
+        "flags": 0.13,
+        "features": 0.32
+      }
+    },
+    {
+      "engine": "spark",
+      "engines": 100,
+      "repeat": 1,
+      "outcome": "ok",
+      "seconds": 19.31,
+      "peak_gb": 1.42,
+      "steps": {
+        "start": 5.41,
+        "readings": 5.29,
+        "flags": 3.17,
+        "features": 4.99
+      }
+    },
+    {
+      "engine": "pandas",
+      "engines": 100,
+      "repeat": 2,
+      "outcome": "ok",
+      "seconds": 1.34,
+      "peak_gb": 0.11,
+      "steps": {
+        "readings": 0.33,
+        "flags": 0.09,
+        "features": 0.34
+      }
+    },
+    {
+      "engine": "spark",
+      "engines": 100,
+      "repeat": 2,
+      "outcome": "ok",
+      "seconds": 22.23,
+      "peak_gb": 1.43,
+      "steps": {
+        "start": 5.43,
+        "readings": 6.04,
+        "flags": 3.26,
+        "features": 6.99
+      }
+    },
+    {
+      "engine": "pandas",
+      "engines": 100,
+      "repeat": 3,
+      "outcome": "ok",
+      "seconds": 1.6,
+      "peak_gb": 0.11,
+      "steps": {
+        "readings": 0.4,
+        "flags": 0.12,
+        "features": 0.44
+      }
+    },
+    {
+      "engine": "spark",
+      "engines": 100,
+      "repeat": 3,
+      "outcome": "ok",
+      "seconds": 26.45,
+      "peak_gb": 1.51,
+      "steps": {
+        "start": 9.13,
+        "readings": 6.86,
+        "flags": 3.3,
+        "features": 6.51
+      }
+    },
+    {
+      "engine": "pandas",
+      "engines": 1000,
+      "repeat": 1,
+      "outcome": "ok",
+      "seconds": 5.56,
+      "peak_gb": 0.68,
+      "steps": {
+        "readings": 1.64,
+        "flags": 0.5,
+        "features": 2.66
+      }
+    },
+    {
+      "engine": "spark",
+      "engines": 1000,
+      "repeat": 1,
+      "outcome": "ok",
+      "seconds": 39.08,
+      "peak_gb": 1.8,
+      "steps": {
+        "start": 6.12,
+        "readings": 9.31,
+        "flags": 6.53,
+        "features": 16.56
+      }
+    },
+    {
+      "engine": "pandas",
+      "engines": 1000,
+      "repeat": 2,
+      "outcome": "ok",
+      "seconds": 4.18,
+      "peak_gb": 0.66,
+      "steps": {
+        "readings": 1.2,
+        "flags": 0.34,
+        "features": 1.93
+      }
+    },
+    {
+      "engine": "spark",
+      "engines": 1000,
+      "repeat": 2,
+      "outcome": "ok",
+      "seconds": 26.7,
+      "peak_gb": 1.87,
+      "steps": {
+        "start": 4.21,
+        "readings": 6.14,
+        "flags": 4.15,
+        "features": 11.84
+      }
+    },
+    {
+      "engine": "pandas",
+      "engines": 1000,
+      "repeat": 3,
+      "outcome": "ok",
+      "seconds": 3.96,
+      "peak_gb": 0.65,
+      "steps": {
+        "readings": 1.14,
+        "flags": 0.36,
+        "features": 1.91
+      }
+    },
+    {
+      "engine": "spark",
+      "engines": 1000,
+      "repeat": 3,
+      "outcome": "ok",
+      "seconds": 22.62,
+      "peak_gb": 1.86,
+      "steps": {
+        "start": 3.12,
+        "readings": 5.19,
+        "flags": 3.77,
+        "features": 10.3
+      }
+    },
+    {
+      "engine": "pandas",
+      "engines": 10000,
+      "repeat": 1,
+      "outcome": "ok",
+      "seconds": 42.18,
+      "peak_gb": 5.58,
+      "steps": {
+        "readings": 17.46,
+        "flags": 4.78,
+        "features": 19.32
+      }
+    },
+    {
+      "engine": "spark",
+      "engines": 10000,
+      "repeat": 1,
+      "outcome": "ok",
+      "seconds": 96.18,
+      "peak_gb": 4.89,
+      "steps": {
+        "start": 3.25,
+        "readings": 14.47,
+        "flags": 12.61,
+        "features": 65.4
+      }
+    },
+    {
+      "engine": "pandas",
+      "engines": 10000,
+      "repeat": 2,
+      "outcome": "ok",
+      "seconds": 37.17,
+      "peak_gb": 5.25,
+      "steps": {
+        "readings": 11.59,
+        "flags": 4.46,
+        "features": 20.36
+      }
+    },
+    {
+      "engine": "spark",
+      "engines": 10000,
+      "repeat": 2,
+      "outcome": "ok",
+      "seconds": 88.53,
+      "peak_gb": 4.82,
+      "steps": {
+        "start": 4.98,
+        "readings": 16.33,
+        "flags": 12.31,
+        "features": 54.67
+      }
+    },
+    {
+      "engine": "pandas",
+      "engines": 10000,
+      "repeat": 3,
+      "outcome": "ok",
+      "seconds": 34.82,
+      "peak_gb": 5.74,
+      "steps": {
+        "readings": 11.13,
+        "flags": 4.29,
+        "features": 18.72
+      }
+    },
+    {
+      "engine": "spark",
+      "engines": 10000,
+      "repeat": 3,
+      "outcome": "ok",
+      "seconds": 77.68,
+      "peak_gb": 4.84,
+      "steps": {
+        "start": 2.88,
+        "readings": 11.56,
+        "flags": 11.84,
+        "features": 50.99
+      }
+    },
+    {
+      "engine": "pandas",
+      "engines": 50000,
+      "repeat": 1,
+      "outcome": "over_memory",
+      "seconds": 35.46,
+      "peak_gb": 6.06,
+      "steps": {}
+    },
+    {
+      "engine": "spark",
+      "engines": 50000,
+      "repeat": 1,
+      "outcome": "ok",
+      "seconds": 402.31,
+      "peak_gb": 5.15,
+      "steps": {
+        "start": 3.35,
+        "readings": 51.51,
+        "flags": 63.33,
+        "features": 283.57
+      }
+    },
+    {
+      "engine": "spark",
+      "engines": 50000,
+      "repeat": 2,
+      "outcome": "ok",
+      "seconds": 394.06,
+      "peak_gb": 5.1,
+      "steps": {
+        "start": 3.96,
+        "readings": 63.15,
+        "flags": 68.85,
+        "features": 257.59
+      }
+    },
+    {
+      "engine": "spark",
+      "engines": 50000,
+      "repeat": 3,
+      "outcome": "ok",
+      "seconds": 441.7,
+      "peak_gb": 5.14,
+      "steps": {
+        "start": 3.97,
+        "readings": 62.19,
+        "flags": 68.74,
+        "features": 306.24
+      }
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "context": {
+    "command": "python -m benchmarks.refresh",
+    "commit": "588fda6",
+    "date": "2026-12-14",
+    "machine": "Apple M4, 10 cores, 16 GB memory",
+    "data": "NASA C-MAPSS, sha256 74bef434a34db25c"
+  },
+  "tables_compared": 18,
+  "new_day": [
+    {
+      "days": 30,
+      "day": 28,
+      "steps": {
+        "bronze": 2.33,
+        "silver": 3.98,
+        "checks": 4.64,
+        "gold": 10.21,
+        "snapshots": 5.4
+      }
+    },
+    {
+      "days": 30,
+      "day": 29,
+      "steps": {
+        "bronze": 1.24,
+        "silver": 3.77,
+        "checks": 4.61,
+        "gold": 11.71,
+        "snapshots": 5.45
+      }
+    },
+    {
+      "days": 30,
+      "day": 30,
+      "steps": {
+        "bronze": 1.11,
+        "silver": 3.96,
+        "checks": 5.6,
+        "gold": 10.16,
+        "snapshots": 6.86
+      }
+    },
+    {
+      "days": 60,
+      "day": 58,
+      "steps": {
+        "bronze": 3.44,
+        "silver": 4.33,
+        "checks": 4.76,
+        "gold": 10.78,
+        "snapshots": 5.99
+      }
+    },
+    {
+      "days": 60,
+      "day": 59,
+      "steps": {
+        "bronze": 2.05,
+        "silver": 4.21,
+        "checks": 4.97,
+        "gold": 11.53,
+        "snapshots": 5.56
+      }
+    },
+    {
+      "days": 60,
+      "day": 60,
+      "steps": {
+        "bronze": 2.7,
+        "silver": 4.73,
+        "checks": 5.28,
+        "gold": 11.48,
+        "snapshots": 6.4
+      }
+    },
+    {
+      "days": 90,
+      "day": 88,
+      "steps": {
+        "bronze": 3.61,
+        "silver": 5.05,
+        "checks": 4.67,
+        "gold": 13.63,
+        "snapshots": 5.13
+      }
+    },
+    {
+      "days": 90,
+      "day": 89,
+      "steps": {
+        "bronze": 2.34,
+        "silver": 4.24,
+        "checks": 4.81,
+        "gold": 11.82,
+        "snapshots": 5.48
+      }
+    },
+    {
+      "days": 90,
+      "day": 90,
+      "steps": {
+        "bronze": 2.29,
+        "silver": 4.23,
+        "checks": 4.85,
+        "gold": 10.14,
+        "snapshots": 5.25
+      }
+    }
+  ],
+  "everything": [
+    {
+      "days": 30,
+      "steps": {
+        "bronze": 10.51,
+        "silver": 9.61,
+        "checks": 125.31,
+        "gold": 10.7,
+        "snapshots": 139.87
+      }
+    },
+    {
+      "days": 60,
+      "steps": {
+        "bronze": 12.78,
+        "silver": 9.53,
+        "checks": 266.23,
+        "gold": 16.19,
+        "snapshots": 323.35
+      }
+    },
+    {
+      "days": 90,
+      "steps": {
+        "bronze": 15.71,
+        "silver": 11.75,
+        "checks": 470.52,
+        "gold": 13.52,
+        "snapshots": 469.93
+      }
+    }
+  ]
+}

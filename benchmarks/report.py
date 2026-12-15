@@ -151,20 +151,29 @@ def refresh_section(results: dict) -> list[str]:
         one = median(sum(s.values()) for s in new)
         everything = sum(full["steps"].values())
         rows.append(
-            [f"{size}", _seconds(one), _seconds(everything), f"{everything / one:.0f} times"]
+            [
+                f"{size}",
+                _seconds(one),
+                _seconds(everything),
+                f"{everything / one:.0f} times",
+                _seconds(everything / size),
+            ]
         )
         steps.append(
             [f"{size}", "new day", *(_seconds(median(s[name] for s in new)) for name in STEPS)]
         )
         steps.append([f"{size}", "everything", *(_seconds(full["steps"][n]) for n in STEPS)])
         share = (full["steps"]["checks"] + full["steps"]["snapshots"]) / everything
+        gold_one = median(s["gold"] for s in new)
     return [
         "## Only the new day, or everything again?",
         "",
         "The simulated fleet of 240 aircraft. After so many days, either one new day is added to"
         " the tables, or all of them are built again from the landing files.",
         "",
-        *_table(["Days", "One new day", "Everything", "Everything takes"], rows),
+        *_table(
+            ["Days", "One new day", "Everything", "Everything takes", "Everything, per day"], rows
+        ),
         "",
         *_table(["Days", "", *(name.capitalize() for name in STEPS)], steps),
         "",
@@ -173,6 +182,11 @@ def refresh_section(results: dict) -> list[str]:
         f"- The quality checks and the frozen snapshots are made day by day, also in a full"
         f" rebuild, because every day is judged on what was known on that day. After {size} days"
         f" they take {share:.0%} of a full rebuild.",
+        f"- Per day, a full rebuild of {size} days takes {_seconds(everything / size)}, against"
+        f" {_seconds(one)} for one new day. So catching up many days at once is"
+        f" {'cheaper' if everything / size < one else 'not cheaper'} than running them one by"
+        f" one. Gold, for example, takes {_seconds(gold_one)} for one new day and"
+        f" {_seconds(full['steps']['gold'])} for all {size} days at once.",
         "- One new day is the middle of three days in a row. Everything was measured once.",
         "- Spark's own start isn't included. It is the same for both.",
         "",
