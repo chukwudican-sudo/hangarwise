@@ -2,12 +2,13 @@
 
 import re
 import xml.etree.ElementTree as ET
+import zipfile
 
 import pandas as pd
 import pytest
 
 from bi.powerbi.pages import BANDS, BANNER, POLICIES
-from bi.tableau import build, data
+from bi.tableau import build, data, extract
 from simulator.source import REPO
 
 ROOT = ET.fromstring(build.workbook().encode())
@@ -220,3 +221,75 @@ def test_only_format_features_that_tableau_knows_are_declared():
     # The data sources are in the older format, without an object graph.
     assert root.find(".//object-graph") is None
     assert not {name for name in declared if name.startswith("ObjectModel")}
+
+
+# --- Extracts: Tableau Public refuses a workbook whose data isn't in Tableau's own format ---------
+
+
+@pytest.mark.parametrize("file", build.FILES)
+def test_every_data_source_reads_an_extract(file):
+    """Found on 2026-12-16: "Workbooks saved to Tableau Public must use extracts"."""
+    source = SOURCES[f"federated.{file}"]
+    found = source.find("extract")
+    assert found is not None and found.get("enabled") == "true"
+    connection = found.find("connection")
+    assert connection.get("class") == "hyper"
+    assert connection.get("dbname") == f"Data/Extracts/{file}.hyper"
+    assert (connection.get("schema"), connection.get("tablename")) == ("Extract", "Extract")
+    assert found.find("connection/relation").get("table") == "[Extract].[Extract]"
+    records = found.findall("connection/metadata-records/metadata-record")
+    described = [(r.findtext("remote-name"), r.findtext("local-type")) for r in records]
+    assert described == list(build.FILES[file].items())
+    assert [int(r.findtext("ordinal")) for r in records] == list(range(len(records)))
+    # Tableau's codes for each type. Text and decimals as in a workbook Tableau Public 2026.3 wrote.
+    codes = {"string": "129", "real": "5", "integer": "20", "date": "133"}
+    assert all(r.findtext("remote-type") == codes[r.findtext("local-type")] for r in records)
+
+
+def small_tables() -> dict[str, pd.DataFrame]:
+    """A few rows for each file, with an empty cell where the real data has them too."""
+    tables = {}
+    for name, columns in build.FILES.items():
+        values = {
+            "string": ["a", "b"], "integer": [1, 2], "real": [0.5, float("nan")],
+            "date": ["2026-01-01", "2026-03-31"],
+        }  # fmt: skip
+        tables[name] = pd.DataFrame({c: values[kind] for c, kind in columns.items()})
+    return tables
+
+
+def test_the_package_holds_each_table_as_csv_and_as_an_extract(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    target = tmp_path / "AssetIQ.twbx"
+    tables = small_tables()
+    build.package(tables, target)
+    folder = tmp_path / "unpacked"
+    with zipfile.ZipFile(target) as packed:
+        packed.extractall(folder)
+        inside = set(packed.namelist())
+    # Every file the workbook names is in the package.
+    named = ET.parse(folder / build.WORKBOOK.name).getroot().findall(".//extract/connection")
+    assert {connection.get("dbname") for connection in named} <= inside
+    for name, table in tables.items():
+        back = extract.read(folder / extract.path(name))
+        assert list(back.columns) == list(table.columns)
+        for column, kind in build.FILES[name].items():
+            got = back.sort_values(column)[column].tolist()
+            if kind == "real":
+                assert got[0] == 0.5 and pd.isna(got[1])
+            elif kind == "date":
+                assert [str(day) for day in sorted(got)] == ["2026-01-01", "2026-03-31"]
+            else:
+                assert sorted(got) == sorted(table[column].tolist())
+        assert (folder / f"Data/{name}.csv").exists()
+    # Hyper writes no log file into the folder it runs in.
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["AssetIQ.twbx", "unpacked"]
+
+
+def test_a_table_with_other_columns_is_refused_before_anything_is_written(tmp_path):
+    tables = small_tables()
+    tables["policies"] = tables["policies"].rename(columns={"cost": "price"})
+    target = tmp_path / "AssetIQ.twbx"
+    with pytest.raises(ValueError, match="policies"):
+        build.package(tables, target)
+    assert not target.exists()

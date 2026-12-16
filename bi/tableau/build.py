@@ -1,7 +1,8 @@
 """Write the Tableau workbook: two pages of the control room that anyone can open in a browser.
 
   python -m bi.tableau.build             writes bi/tableau/AssetIQ.twb
-  python -m bi.tableau.build --package   also packs it with its data, as data/bi/AssetIQ.twbx
+  python -m bi.tableau.build --package   also packs it with its data (CSV and Tableau extracts),
+                                         as data/bi/AssetIQ.twbx
 
 A workbook is an XML file, and Tableau publishes the rules it has to follow:
 https://github.com/tableau/tableau-document-schemas. Written as code it can be reviewed and tested,
@@ -9,14 +10,17 @@ like the Power BI report. `--package` needs the files from `python -m bi.export`
 """
 
 import argparse
+import tempfile
 import uuid
 import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from bi.export import FOLDER
 from bi.powerbi.build import CARD_COLOUR, LINE_COLOUR, PAGE_COLOUR, SOFT_TEXT, TEXT
 from bi.powerbi.pages import BANDS, BANNER, BLUE, POLICIES
+from bi.tableau import extract
 from bi.tableau.data import NOT_FLYING, load
 from simulator.source import REPO
 
@@ -77,6 +81,13 @@ FORMATS = {
     ("policies", "wasted_flights"): "n#,##0",
     ("policies", "availability"): "p0.0%",
     ("policy_days", "cost_so_far"): "n#,##0",
+}
+# How Tableau describes each type inside an extract: (remote type, how it adds up by default)
+EXTRACT_TYPES = {
+    "string": (129, "Count"),
+    "integer": (20, "Sum"),
+    "real": (5, "Sum"),
+    "date": (133, "Year"),
 }
 PLACES = {"latitude": "[Geographical].[Latitude]", "longitude": "[Geographical].[Longitude]"}
 
@@ -311,6 +322,39 @@ def _full(file: str, written: str) -> str:
     return f"[{_source(file)}].{_instance(file, written)[1]}"
 
 
+def _extract(file: str) -> ET.Element:
+    """The copy of the data in Tableau's own format, which Tableau Public requires.
+
+    The CSV connection above stays: it says where the rows came from, and anyone can read them.
+    Laid out like the extracts Tableau writes itself, one table "Extract" in the schema "Extract".
+    """
+    records = []
+    for i, (name, kind) in enumerate(FILES[file].items()):
+        remote, adds_up = EXTRACT_TYPES[kind]
+        records.append(
+            _e("metadata-record", {"class": "column"},
+               _e("remote-name", None, name), _e("remote-type", None, str(remote)),
+               _e("local-name", None, f"[{name}]"), _e("parent-name", None, "[Extract]"),
+               _e("remote-alias", None, name), _e("ordinal", None, str(i)),
+               _e("local-type", None, kind), _e("aggregation", None, adds_up),
+               _e("contains-null", None, "true"))
+        )  # fmt: skip
+    hyper = {
+        "access_mode": "readonly", "author-locale": "en_US", "class": "hyper",
+        "dbname": extract.path(file), "default-settings": "hyper",
+        "schema": extract.TABLE.schema_name.name.unescaped, "sslmode": "",
+        "tablename": extract.TABLE.name.unescaped, "username": "tableau_internal_user",
+    }  # fmt: skip
+    return _e(
+        "extract",
+        {"count": -1, "enabled": "true", "object-id": "", "units": "records",
+         "user-specific": "false"},
+        _e("connection", hyper,
+           _e("relation", {"name": "Extract", "table": "[Extract].[Extract]", "type": "table"}),
+           _e("metadata-records", None, *records)),
+    )  # fmt: skip
+
+
 def _datasource(file: str) -> ET.Element:
     columns = FILES[file]
     connection = f"textscan.{file}"
@@ -350,6 +394,7 @@ def _datasource(file: str) -> ET.Element:
         _e("aliases", {"enabled": "yes"}),
         *[_column(file, name) for name in (*columns, *CALCULATED[file])],
         _instance(file, coloured)[2],
+        _extract(file),
         _e("style", None,
            _e("style-rule", {"element": "mark"}, _e("encoding", encoding, *colours))),
     )  # fmt: skip
@@ -610,15 +655,21 @@ def workbook() -> str:
     )
 
 
-def package(tables) -> None:
-    """The workbook and its data in one file, which is what Tableau Public wants."""
-    with zipfile.ZipFile(PACKAGE, "w", zipfile.ZIP_DEFLATED) as packed:
-        packed.writestr(WORKBOOK.name, workbook())
-        for name, table in tables.items():
-            if list(table.columns) != list(FILES[name]):
-                raise ValueError(f"{name} has other columns than the workbook expects")
-            packed.writestr(f"Data/{name}.csv", table.to_csv(index=False))
-            print(f"{name:12} {len(table):>7,} rows")
+def package(tables, target=PACKAGE) -> None:
+    """The workbook and its data in one file, which is what Tableau Public wants.
+
+    Each table goes in twice: as CSV, which anyone can read, and as Tableau's extract, which is
+    what the charts use.
+    """
+    with tempfile.TemporaryDirectory() as folder:
+        # Refuses a table with other columns, before the package is opened.
+        extracts = extract.write(tables, FILES, Path(folder))
+        with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as packed:
+            packed.writestr(WORKBOOK.name, workbook())
+            for name, table in tables.items():
+                packed.writestr(f"Data/{name}.csv", table.to_csv(index=False))
+                packed.write(extracts[name], extract.path(name))
+                print(f"{name:12} {len(table):>7,} rows")
 
 
 def main() -> None:

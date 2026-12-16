@@ -31,7 +31,7 @@ python -m bi.export
 python -m bi.tableau.build --package
 ```
 
-This writes `data/bi/AssetIQ.twbx`, with the data inside, because Tableau Public can't connect to Databricks. Open it with Tableau Public 2026.1 or later.
+This writes `data/bi/AssetIQ.twbx`, with the data inside, because Tableau Public can't connect to Databricks. Each table is in it twice: as CSV, to read, and as a Tableau extract (`.hyper`), which Tableau Public requires. Open it with Tableau Public 2026.1 or later.
 
 ## Change something
 

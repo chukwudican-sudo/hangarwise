@@ -20,6 +20,10 @@ ortools==9.15.6755
 # scikit-learn need it, this project doesn't use it directly.
 scipy==1.16.3
 
+# Writes the Tableau workbook's data in Tableau's own format (.hyper), which Tableau Public
+# requires. Free, Apache-2.0, from Tableau. Only used by bi/tableau.
+tableauhyperapi==0.0.27579
+
 # Reads the config files, which hold every assumption
 PyYAML==6.0.3
 # Downloads NASA's data
