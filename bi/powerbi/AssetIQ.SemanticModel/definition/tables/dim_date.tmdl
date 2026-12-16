@@ -36,6 +36,6 @@ table dim_date
 				let
 				    Rows = ReadTable("dim_date"),
 				    Chosen = Table.SelectColumns(Rows, {"date_key", "date", "simulated_day", "week", "month_name"}),
-				    Simulated = Table.SelectRows(Chosen, each [simulated_day] >= 1)
+				    Simulated = Table.SelectRows(Chosen, each [simulated_day] >= 1 and [simulated_day] <= 90)
 				in
 				    Simulated

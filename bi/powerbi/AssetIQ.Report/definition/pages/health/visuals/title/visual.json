@@ -3,10 +3,10 @@
   "name": "title",
   "position": {
     "x": 24,
-    "y": 12,
+    "y": 4,
     "z": 0,
     "width": 420,
-    "height": 40,
+    "height": 46,
     "tabOrder": 0
   },
   "visual": {
@@ -21,7 +21,7 @@
                   {
                     "value": "Data health",
                     "textStyle": {
-                      "fontSize": "20pt",
+                      "fontSize": "18pt",
                       "color": "#EFEFEF",
                       "fontWeight": "bold"
                     }

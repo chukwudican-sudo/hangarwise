@@ -3,10 +3,10 @@
   "name": "banner",
   "position": {
     "x": 24,
-    "y": 690,
+    "y": 688,
     "z": 2000,
     "width": 700,
-    "height": 26,
+    "height": 32,
     "tabOrder": 2000
   },
   "visual": {

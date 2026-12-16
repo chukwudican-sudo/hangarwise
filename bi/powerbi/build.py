@@ -22,6 +22,7 @@ from pathlib import Path
 from bi.powerbi.model import HIDDEN, MEASURES, RELATIONSHIPS, SORT_BY, TABLES
 from bi.powerbi.pages import BLUE, PAGES, Page, Visual
 from pipelines.workspace import owner_client, read_env
+from simulator.config import load_config
 from simulator.source import REPO
 
 NAME = "AssetIQ"
@@ -75,8 +76,13 @@ def table_file(name: str) -> str:
     steps = [f'Rows = ReadTable("{name}")', f"Chosen = Table.SelectColumns(Rows, {{{chosen}}})"]
     last = "Chosen"
     if name == "dim_date":
-        # The date table also covers the flights before day 1, which no page shows.
-        steps.append("Simulated = Table.SelectRows(Chosen, each [simulated_day] >= 1)")
+        # Gold's calendar also covers the flights before day 1 and room for plans after the last
+        # day. No page shows those, and with them the day slider would start on an empty day.
+        days = load_config().days
+        steps.append(
+            "Simulated = Table.SelectRows(Chosen,"
+            f" each [simulated_day] >= 1 and [simulated_day] <= {days})"
+        )
         last = "Simulated"
     body = "let\n    " + ",\n    ".join(steps) + f"\nin\n    {last}"
     lines += [f"\tpartition {name} = m", "\t\tmode: import", "\t\tsource =", _block(body, 4), ""]
@@ -415,7 +421,9 @@ def theme() -> dict:
             "page": {"*": {"background": [{"color": {"solid": {"color": PAGE_COLOUR}},
                                            "transparency": 0}]}},
             "card": {"*": {
-                "labels": [{"color": {"solid": {"color": TEXT}}, "fontSize": 22}],
+                # Display units 1 means none: 40,768 and not 41K, so it can be checked exactly.
+                "labels": [{"color": {"solid": {"color": TEXT}}, "fontSize": 22,
+                            "labelDisplayUnits": 1}],
                 "categoryLabels": [{"color": {"solid": {"color": SOFT_TEXT}}, "fontSize": 10}],
             }},
             "lineChart": {"*": {"lineStyles": [{"strokeWidth": 2, "showMarker": False}]}},

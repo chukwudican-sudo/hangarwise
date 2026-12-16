@@ -55,9 +55,10 @@ class Page:
 
 def _header(title: str, question: str) -> list[Visual]:
     return [
-        Visual("title", "textbox", (24, 12, 420, 40), text=(title, 20, True, False)),
-        Visual("question", "textbox", (24, 48, 560, 28), text=(question, 11, False, True)),
-        Visual("banner", "textbox", (24, 690, 700, 26), text=(BANNER, 10, False, True)),
+        # Text boxes have padding inside. Shorter boxes than these cut the text off in Power BI.
+        Visual("title", "textbox", (24, 4, 420, 46), text=(title, 18, True, False)),
+        Visual("question", "textbox", (24, 50, 560, 34), text=(question, 11, False, True)),
+        Visual("banner", "textbox", (24, 688, 700, 32), text=(BANNER, 10, False, True)),
     ]
 
 

@@ -3,10 +3,10 @@
   "name": "question",
   "position": {
     "x": 24,
-    "y": 48,
+    "y": 50,
     "z": 1000,
     "width": 560,
-    "height": 28,
+    "height": 34,
     "tabOrder": 1000
   },
   "visual": {

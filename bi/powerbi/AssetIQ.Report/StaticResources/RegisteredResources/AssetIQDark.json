@@ -108,7 +108,8 @@
                 "color": "#EFEFEF"
               }
             },
-            "fontSize": 22
+            "fontSize": 22,
+            "labelDisplayUnits": 1
           }
         ],
         "categoryLabels": [
