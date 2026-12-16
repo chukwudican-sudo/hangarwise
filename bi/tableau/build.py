@@ -22,8 +22,11 @@ from simulator.source import REPO
 
 WORKBOOK = REPO / "bi" / "tableau" / "AssetIQ.twb"
 PACKAGE = FOLDER / "AssetIQ.twbx"
-# The oldest Tableau that can open it. Newer ones can too.
-VERSION = "26.1"
+# The file format's version, not the app's: Tableau has written 18.1 into every workbook since 2018.
+# A newer number makes Tableau treat the file as a format from the future, and it refuses it.
+VERSION = "18.1"
+# The oldest Tableau release whose published schema this workbook is checked against.
+SOURCE_BUILD = "2026.1.0 (20261.26.0101.0000)"
 WIDTH, HEIGHT = 1200, 800
 CREDIT = (
     "Data: NASA C-MAPSS turbofan engine degradation simulation. The fleet, its bases and its"
@@ -588,7 +591,7 @@ def _windows() -> ET.Element:
 def workbook() -> str:
     root = _e(
         "workbook",
-        {"original-version": VERSION, "source-build": "0.0.0 (0000.0.0.0)",
+        {"original-version": VERSION, "source-build": SOURCE_BUILD,
          "source-platform": "win", "version": VERSION},
         _e("document-format-change-manifest", None, _e("ManifestByVersion")),
         _e("preferences"),

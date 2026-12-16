@@ -182,3 +182,13 @@ def test_the_real_comparison_fits_the_workbook():
     assert set(table["policy"]) == set(POLICIES)
     assert set(table["crews_per_base"]) == set(build.CONTROLS["Crews per base"][1])
     assert set(table["shop_days"]) == set(build.CONTROLS["Days in the shop"][1])
+
+
+def test_the_workbook_says_which_file_format_it_is_in():
+    """Tableau's own files say version 18.1, whatever the app version. With 26.1, Tableau Public
+    2026.3 refused to load the workbook (found on 2026-12-16)."""
+    text = (REPO / "bi" / "tableau" / "AssetIQ.twb").read_text()
+    head = re.search(r"<workbook [^>]*>", text).group(0)
+    assert 'version="18.1"' in head and 'original-version="18.1"' in head
+    assert re.search(r'source-build="20\d\d\.\d\.\d \(\d{5}\.\d\d\.\d{4}\.\d{4}\)"', head)
+    assert 'version="26.1"' not in text
