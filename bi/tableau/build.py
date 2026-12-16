@@ -27,6 +27,8 @@ PACKAGE = FOLDER / "AssetIQ.twbx"
 VERSION = "18.1"
 # The oldest Tableau release whose published schema this workbook is checked against.
 SOURCE_BUILD = "2026.1.0 (20261.26.0101.0000)"
+# Names from a workbook saved by Tableau Public 2026.3. A name Tableau doesn't know stops the load.
+FORMAT_FEATURES = ("SheetIdentifierTracking", "WindowsPersistSimpleIdentifiers")
 WIDTH, HEIGHT = 1200, 800
 CREDIT = (
     "Data: NASA C-MAPSS turbofan engine degradation simulation. The fleet, its bases and its"
@@ -593,7 +595,9 @@ def workbook() -> str:
         "workbook",
         {"original-version": VERSION, "source-build": SOURCE_BUILD,
          "source-platform": "win", "version": VERSION},
-        _e("document-format-change-manifest", None, _e("ManifestByVersion")),
+        # Format features this file uses, by Tableau's own names: ids on sheets and on windows.
+        # The data sources are in the older format, which Tableau upgrades by itself.
+        _e("document-format-change-manifest", None, *[_e(name) for name in FORMAT_FEATURES]),
         _e("preferences"),
         _e("datasources", None, _parameters(), *[_datasource(file) for file in FILES]),
         _e("worksheets", None, *[_worksheet(sheet) for sheet in SHEETS]),

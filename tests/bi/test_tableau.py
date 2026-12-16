@@ -192,3 +192,31 @@ def test_the_workbook_says_which_file_format_it_is_in():
     assert 'version="18.1"' in head and 'original-version="18.1"' in head
     assert re.search(r'source-build="20\d\d\.\d\.\d \(\d{5}\.\d\d\.\d{4}\.\d{4}\)"', head)
     assert 'version="26.1"' not in text
+
+
+def test_only_format_features_that_tableau_knows_are_declared():
+    """An unknown name in the manifest stops Tableau from loading the workbook (found on
+    2026-12-16 with the placeholder ManifestByVersion)."""
+    root = ET.parse(REPO / "bi" / "tableau" / "AssetIQ.twb").getroot()
+    manifest = root.find("document-format-change-manifest")
+    declared = {child.tag for child in manifest}
+    # Every name in a manifest that Tableau Public 2026.3 wrote itself.
+    known = {
+        "SheetIdentifierTracking",
+        "WindowsPersistSimpleIdentifiers",
+        "ObjectModelEncapsulateLegacy",
+        "ObjectModelExtractV2",
+        "ObjectModelTableType",
+        "SchemaViewerObjectModel",
+        "MapboxVectorStylesAndLayers",
+        "MarkAnimation",
+        "AnimationOnByDefault",
+        "VConnDownstreamExtractsWithWarnings",
+    }
+    assert declared <= known
+    # Sheets carry ids, so the feature for them has to be declared.
+    assert root.find(".//worksheet/simple-id") is not None
+    assert "SheetIdentifierTracking" in declared
+    # The data sources are in the older format, without an object graph.
+    assert root.find(".//object-graph") is None
+    assert not {name for name in declared if name.startswith("ObjectModel")}
