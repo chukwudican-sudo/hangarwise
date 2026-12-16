@@ -4,7 +4,7 @@
 
 A predictive-maintenance data platform for a simulated fleet of jet engines. It ingests sensor readings, cleans and models them in a lakehouse, predicts how many cycles each engine has left, and plans maintenance with an optimizer.
 
-**Status: in progress.** Phase 7 of 9 is done: the simulator, the data pipeline, Airflow, the model that predicts remaining life, and the maintenance optimizer. The dashboards come next.
+**Status: in progress.** Done: the simulator, the data pipeline, Airflow, the model that predicts remaining life, the maintenance optimizer and the Power BI report. Next: the public Tableau version, then benchmarks and polish.
 
 ## Run the tests
 
@@ -78,6 +78,8 @@ To stop Airflow, run the same command with `stop` instead of `up -d --build --wa
 ## Look at the dashboards
 
 Five Power BI pages, and two of them again in Tableau for anyone with a browser. Both are written by a script and tested before anyone opens them. How to open and change them: [bi/README.md](bi/README.md).
+
+Without Power BI: [all five pages as a PDF](bi/AssetIQ-report.pdf). The five headline numbers are the same in SQL, in the exported files, in the simulator's own records and in Power BI: [bi-reconciliation.md](docs/bi-reconciliation.md).
 
 ## Read more
 

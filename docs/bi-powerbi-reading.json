@@ -1,0 +1,12 @@
+{
+  "read_on": "2026-12-16",
+  "source": "Page 1 (Fleet overview) of bi/AssetIQ-report.pdf, exported from Power BI Desktop on Windows with the day slider at 90",
+  "connection": "Databricks SQL warehouse, login assetiq-reader (Databricks Client Credentials), import mode",
+  "values": {
+    "Availability": 94.23,
+    "Failures": 21,
+    "Planned swaps": 257,
+    "Flights": 40768,
+    "Late readings": 0.85
+  }
+}
