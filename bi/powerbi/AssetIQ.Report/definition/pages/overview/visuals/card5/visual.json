@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Planned swaps"
                 }
               },
-              "queryRef": "Measures.Planned swaps",
+              "queryRef": "Metrics.Planned swaps",
               "nativeQueryRef": "Planned swaps"
             }
           ]

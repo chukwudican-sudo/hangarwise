@@ -50,13 +50,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Checks run"
                 }
               },
-              "queryRef": "Measures.Checks run",
+              "queryRef": "Metrics.Checks run",
               "nativeQueryRef": "Checks run"
             },
             {
@@ -64,13 +64,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Checks with a finding"
                 }
               },
-              "queryRef": "Measures.Checks with a finding",
+              "queryRef": "Metrics.Checks with a finding",
               "nativeQueryRef": "Checks with a finding"
             }
           ]
@@ -83,7 +83,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Measures"
+                    "Entity": "Metrics"
                   }
                 },
                 "Property": "Checks with a finding"

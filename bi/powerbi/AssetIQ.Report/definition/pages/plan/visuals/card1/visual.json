@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Swaps in 7 days"
                 }
               },
-              "queryRef": "Measures.Swaps in 7 days",
+              "queryRef": "Metrics.Swaps in 7 days",
               "nativeQueryRef": "Swaps in 7 days"
             }
           ]

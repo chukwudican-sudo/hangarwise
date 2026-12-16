@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Act now"
                 }
               },
-              "queryRef": "Measures.Act now",
+              "queryRef": "Metrics.Act now",
               "nativeQueryRef": "Act now"
             }
           ]

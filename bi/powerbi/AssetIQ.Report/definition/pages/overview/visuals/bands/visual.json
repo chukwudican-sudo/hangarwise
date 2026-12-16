@@ -58,13 +58,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Engines flying"
                 }
               },
-              "queryRef": "Measures.Engines flying",
+              "queryRef": "Metrics.Engines flying",
               "nativeQueryRef": "Engines flying"
             }
           ]

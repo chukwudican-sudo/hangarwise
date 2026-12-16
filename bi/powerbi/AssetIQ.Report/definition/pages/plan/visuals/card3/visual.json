@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Spares left"
                 }
               },
-              "queryRef": "Measures.Spares left",
+              "queryRef": "Metrics.Spares left",
               "nativeQueryRef": "Spares left"
             }
           ]

@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Average days left"
                 }
               },
-              "queryRef": "Measures.Average days left",
+              "queryRef": "Metrics.Average days left",
               "nativeQueryRef": "Average days left"
             }
           ]

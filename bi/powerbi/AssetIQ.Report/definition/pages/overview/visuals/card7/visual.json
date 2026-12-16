@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Late readings"
                 }
               },
-              "queryRef": "Measures.Late readings",
+              "queryRef": "Metrics.Late readings",
               "nativeQueryRef": "Late readings"
             }
           ]

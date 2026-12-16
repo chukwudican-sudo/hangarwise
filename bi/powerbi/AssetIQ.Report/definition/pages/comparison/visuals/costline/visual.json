@@ -58,13 +58,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Cost so far"
                 }
               },
-              "queryRef": "Measures.Cost so far",
+              "queryRef": "Metrics.Cost so far",
               "nativeQueryRef": "Cost so far"
             }
           ]

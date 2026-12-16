@@ -39,13 +39,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Crews at work"
                 }
               },
-              "queryRef": "Measures.Crews at work",
+              "queryRef": "Metrics.Crews at work",
               "nativeQueryRef": "Crews at work"
             },
             {
@@ -53,13 +53,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Crews planned"
                 }
               },
-              "queryRef": "Measures.Crews planned",
+              "queryRef": "Metrics.Crews planned",
               "nativeQueryRef": "Crews planned"
             }
           ]
@@ -83,7 +83,7 @@
             }
           },
           "selector": {
-            "metadata": "Measures.Crews at work"
+            "metadata": "Metrics.Crews at work"
           }
         },
         {
@@ -101,7 +101,7 @@
             }
           },
           "selector": {
-            "metadata": "Measures.Crews planned"
+            "metadata": "Metrics.Crews planned"
           }
         }
       ],

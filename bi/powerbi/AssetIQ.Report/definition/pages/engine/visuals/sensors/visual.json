@@ -58,13 +58,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Distance from healthy"
                 }
               },
-              "queryRef": "Measures.Distance from healthy",
+              "queryRef": "Metrics.Distance from healthy",
               "nativeQueryRef": "Distance from healthy"
             }
           ]

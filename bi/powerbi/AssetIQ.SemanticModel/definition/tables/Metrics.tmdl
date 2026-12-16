@@ -1,4 +1,4 @@
-table Measures
+table Metrics
 
 	/// Share of aircraft-days on which the aircraft could fly
 	measure Availability =
@@ -295,7 +295,7 @@ table Measures
 		summarizeBy: none
 		sourceColumn: Empty
 
-	partition Measures = m
+	partition Metrics = m
 		mode: import
 		source =
 				let

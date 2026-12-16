@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Due within 30 days"
                 }
               },
-              "queryRef": "Measures.Due within 30 days",
+              "queryRef": "Metrics.Due within 30 days",
               "nativeQueryRef": "Due within 30 days"
             }
           ]

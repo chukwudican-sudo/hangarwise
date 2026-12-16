@@ -50,13 +50,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Handled right"
                 }
               },
-              "queryRef": "Measures.Handled right",
+              "queryRef": "Metrics.Handled right",
               "nativeQueryRef": "Handled right"
             },
             {
@@ -64,13 +64,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Injected"
                 }
               },
-              "queryRef": "Measures.Injected",
+              "queryRef": "Metrics.Injected",
               "nativeQueryRef": "Injected"
             }
           ]

@@ -35,13 +35,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Cost per fleet"
                 }
               },
-              "queryRef": "Measures.Cost per fleet",
+              "queryRef": "Metrics.Cost per fleet",
               "nativeQueryRef": "Cost per fleet"
             },
             {
@@ -49,13 +49,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Spread of cost"
                 }
               },
-              "queryRef": "Measures.Spread of cost",
+              "queryRef": "Metrics.Spread of cost",
               "nativeQueryRef": "Spread of cost"
             },
             {
@@ -63,13 +63,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Cost vs fixed interval"
                 }
               },
-              "queryRef": "Measures.Cost vs fixed interval",
+              "queryRef": "Metrics.Cost vs fixed interval",
               "nativeQueryRef": "Cost vs fixed interval"
             },
             {
@@ -77,13 +77,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Days on the ground per fleet"
                 }
               },
-              "queryRef": "Measures.Days on the ground per fleet",
+              "queryRef": "Metrics.Days on the ground per fleet",
               "nativeQueryRef": "Days on the ground per fleet"
             }
           ]

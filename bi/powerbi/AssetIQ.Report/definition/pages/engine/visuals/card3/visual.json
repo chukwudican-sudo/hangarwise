@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Width of the range"
                 }
               },
-              "queryRef": "Measures.Width of the range",
+              "queryRef": "Metrics.Width of the range",
               "nativeQueryRef": "Width of the range"
             }
           ]

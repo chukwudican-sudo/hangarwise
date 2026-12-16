@@ -162,3 +162,11 @@ def test_every_file_is_valid_json_with_unique_names():
             assert content["name"] == path.parent.name
             names.append((path.parents[2].name, content["name"]))
     assert len(names) == len(set(names)) == len(VISUALS)
+
+
+def test_no_table_has_a_name_that_power_bi_refuses():
+    """Power BI Desktop won't open a model with a table called "Measures" (found on 2026-12-16)."""
+    tables = build.HERE / "AssetIQ.SemanticModel" / "definition" / "tables"
+    names = [path.stem for path in tables.glob("*.tmdl")]
+    assert build.MEASURE_TABLE in names
+    assert "measures" not in {name.lower() for name in names}

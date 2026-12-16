@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Top reason"
                 }
               },
-              "queryRef": "Measures.Top reason",
+              "queryRef": "Metrics.Top reason",
               "nativeQueryRef": "Top reason"
             }
           ]

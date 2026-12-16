@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Fallback plans"
                 }
               },
-              "queryRef": "Measures.Fallback plans",
+              "queryRef": "Metrics.Fallback plans",
               "nativeQueryRef": "Fallback plans"
             }
           ]

@@ -5,7 +5,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-ref table Measures
+ref table Metrics
 ref table dim_date
 ref table dim_base
 ref table dim_scenario

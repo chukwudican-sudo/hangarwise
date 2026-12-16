@@ -39,13 +39,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Days until start"
                 }
               },
-              "queryRef": "Measures.Days until start",
+              "queryRef": "Metrics.Days until start",
               "nativeQueryRef": "Days until start"
             },
             {
@@ -53,13 +53,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "Days of work"
                 }
               },
-              "queryRef": "Measures.Days of work",
+              "queryRef": "Metrics.Days of work",
               "nativeQueryRef": "Days of work"
             }
           ]
@@ -72,7 +72,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Measures"
+                    "Entity": "Metrics"
                   }
                 },
                 "Property": "Days until start"
@@ -100,7 +100,7 @@
             }
           },
           "selector": {
-            "metadata": "Measures.Days until start"
+            "metadata": "Metrics.Days until start"
           }
         },
         {
@@ -118,7 +118,7 @@
             }
           },
           "selector": {
-            "metadata": "Measures.Days of work"
+            "metadata": "Metrics.Days of work"
           }
         }
       ],

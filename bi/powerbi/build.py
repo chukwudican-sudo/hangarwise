@@ -42,7 +42,8 @@ TYPES = {
     "d": ("dateTime", "yyyy-mm-dd"),
     "t": ("dateTime", "yyyy-mm-dd hh:nn"),
 }
-MEASURE_TABLE = "Measures"
+# Power BI refuses a table called "Measures": it is a reserved name.
+MEASURE_TABLE = "Metrics"
 
 
 # --- The data model, in Microsoft's model language (TMDL) -----------------------------------------

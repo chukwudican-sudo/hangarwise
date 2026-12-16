@@ -39,13 +39,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "P10"
                 }
               },
-              "queryRef": "Measures.P10",
+              "queryRef": "Metrics.P10",
               "nativeQueryRef": "P10"
             },
             {
@@ -53,13 +53,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "P50"
                 }
               },
-              "queryRef": "Measures.P50",
+              "queryRef": "Metrics.P50",
               "nativeQueryRef": "P50"
             },
             {
@@ -67,13 +67,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "Metrics"
                     }
                   },
                   "Property": "P90"
                 }
               },
-              "queryRef": "Measures.P90",
+              "queryRef": "Metrics.P90",
               "nativeQueryRef": "P90"
             }
           ]
@@ -97,7 +97,7 @@
             }
           },
           "selector": {
-            "metadata": "Measures.P10"
+            "metadata": "Metrics.P10"
           }
         },
         {
@@ -115,7 +115,7 @@
             }
           },
           "selector": {
-            "metadata": "Measures.P50"
+            "metadata": "Metrics.P50"
           }
         },
         {
@@ -133,7 +133,7 @@
             }
           },
           "selector": {
-            "metadata": "Measures.P90"
+            "metadata": "Metrics.P90"
           }
         }
       ],
