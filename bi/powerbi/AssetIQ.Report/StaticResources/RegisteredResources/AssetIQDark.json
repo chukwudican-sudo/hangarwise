@@ -133,6 +133,48 @@
           }
         ]
       }
+    },
+    "slicer": {
+      "*": {
+        "items": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#EFEFEF"
+              }
+            },
+            "background": {
+              "solid": {
+                "color": "#191919"
+              }
+            }
+          }
+        ],
+        "numericInputStyle": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#EFEFEF"
+              }
+            },
+            "background": {
+              "solid": {
+                "color": "#303030"
+              }
+            }
+          }
+        ],
+        "slider": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#338CED"
+              }
+            }
+          }
+        ]
+      }
     }
   }
 }

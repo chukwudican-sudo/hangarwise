@@ -23,11 +23,11 @@
                       "Entity": "Metrics"
                     }
                   },
-                  "Property": "Spares left"
+                  "Property": "Fewest spares left"
                 }
               },
-              "queryRef": "Metrics.Spares left",
-              "nativeQueryRef": "Spares left"
+              "queryRef": "Metrics.Fewest spares left",
+              "nativeQueryRef": "Fewest spares left"
             }
           ]
         }

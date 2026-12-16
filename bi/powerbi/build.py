@@ -323,6 +323,11 @@ def _objects(visual: Visual) -> dict:
         objects["legend"] = [{"properties": {"show": value(visual.legend)}}]
         shown = "categoryLabels" if visual.kind == "scatterChart" else "labels"
         objects[shown] = [{"properties": {"show": value(visual.labels)}}]
+    if visual.kind == "tableEx" and not visual.totals:
+        objects["total"] = [{"properties": {"totals": value(False)}}]
+    if visual.kind == "clusteredBarChart":
+        # Up to 40% of the width for the names, so "Fixed interval" isn't cut off.
+        objects["categoryAxis"] = [{"properties": {"maxMarginFactor": value(40)}}]
     if visual.smallest_axis is not None:
         objects["valueAxis"] = [{"properties": {"start": value(visual.smallest_axis)}}]
     if visual.name == "map":
@@ -334,6 +339,8 @@ def _objects(visual: Visual) -> dict:
         objects["valueAxis"] = [
             {"properties": {**hidden, "start": value(40.0), "end": value(57.0)}}
         ]
+        # Smaller circles, so that bases close together don't hide each other's names.
+        objects["bubbles"] = [{"properties": {"bubbleSize": value(-15)}}]
     return objects
 
 
@@ -427,6 +434,14 @@ def theme() -> dict:
                 "categoryLabels": [{"color": {"solid": {"color": SOFT_TEXT}}, "fontSize": 10}],
             }},
             "lineChart": {"*": {"lineStyles": [{"strokeWidth": 2, "showMarker": False}]}},
+            # Without these, slicer values are dark grey on black.
+            "slicer": {"*": {
+                "items": [{"fontColor": {"solid": {"color": TEXT}},
+                           "background": {"solid": {"color": CARD_COLOUR}}}],
+                "numericInputStyle": [{"fontColor": {"solid": {"color": TEXT}},
+                                       "background": {"solid": {"color": LINE_COLOUR}}}],
+                "slider": [{"show": True, "color": {"solid": {"color": BLUE}}}],
+            }},
         },
     }  # fmt: skip
 

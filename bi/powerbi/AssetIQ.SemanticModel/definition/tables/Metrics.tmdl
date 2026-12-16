@@ -186,6 +186,13 @@ table Metrics
 			    CALCULATE ( SUM ( fact_plan_capacity[spares_left] ), REMOVEFILTERS ( dim_date ), dim_date[date_key] = LastDay )
 		formatString: #,0
 
+	/// Fewest spare engines on the shelf on any day of the plan. At 0 the plan has no slack
+	measure 'Fewest spares left' =
+			VAR LastDay = MAX ( dim_date[date_key] )
+			RETURN
+			    CALCULATE ( MINX ( VALUES ( fact_plan_capacity[day] ), CALCULATE ( SUM ( fact_plan_capacity[spares_left] ) ) ), REMOVEFILTERS ( dim_date ), dim_date[date_key] = LastDay )
+		formatString: #,0
+
 	/// Plans made by a fallback rule instead of the optimizer
 	measure 'Fallback plans' =
 			CALCULATE ( COUNTROWS ( kpi_plan_daily ), kpi_plan_daily[is_fallback] = TRUE () ) + 0

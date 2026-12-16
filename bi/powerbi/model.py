@@ -371,6 +371,15 @@ MEASURES = [
         "Spare engines on the shelf",
     ),
     Measure(
+        "Fewest spares left",
+        _tonight(
+            "MINX ( VALUES ( fact_plan_capacity[day] ),"
+            " CALCULATE ( SUM ( fact_plan_capacity[spares_left] ) ) )"
+        ),
+        WHOLE,
+        "Fewest spare engines on the shelf on any day of the plan. At 0 the plan has no slack",
+    ),
+    Measure(
         "Fallback plans",
         "CALCULATE ( COUNTROWS ( kpi_plan_daily ), kpi_plan_daily[is_fallback] = TRUE () ) + 0",
         WHOLE,
