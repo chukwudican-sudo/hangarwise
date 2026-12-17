@@ -336,3 +336,12 @@ def test_an_axis_title_belongs_to_a_field_on_that_axis(sheet):
         shelf = WORKSHEETS[sheet.name].findtext(f"table/{scope}")
         assert title.get("field") in shelf
         assert title.get("value") == sheet.titles[scope]
+
+
+def test_the_map_is_dark_the_way_tableau_writes_it():
+    """Compared with a workbook Tableau Public 2026.3 saved after switching the map to Dark."""
+    style = WORKSHEETS["Map"].find("table/style")
+    rules = [rule.get("element") for rule in style]
+    assert rules[-3:] == ["map-layer", "map", "map-data-layer"]
+    base = [(f.get("attr"), f.get("value")) for f in style.find("style-rule[@element='map']")]
+    assert base == [("washout", "0.0"), ("map-style", "dark")]

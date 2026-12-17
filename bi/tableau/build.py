@@ -471,6 +471,32 @@ def _filters(sheet: Sheet) -> list[ET.Element]:
     ]
 
 
+# Tableau's optional US census layers, all off, as Tableau lists them next to a background map.
+CENSUS_LAYERS = (
+    "b01002_001e", "b01002_002e", "b01002_003e", "dp02_0001e", "dp02_0015e",
+    "dp03_0027e_plus_dp03_0029e", "dp03_0028e", "dp03_0030e_plus_dp03_0031e", "dp03_0062e",
+    "dp03_0088e", "dp04_0001e", "dp04_0046e", "dp04_0047e", "dp04_0089e", "dp05_0001e",
+    "dp05_0002e_div_dp05_0003e", "dp05_0032e", "dp05_0033e", "dp05_0034e", "dp05_0039e",
+    "dp05_0047e", "dp05_0053e", "dp05_0066e", "dp05_0077e",
+)  # fmt: skip
+
+
+def _dark_map() -> list[ET.Element]:
+    """The dark background map, written exactly as Tableau Public 2026.3 saved it after
+    Map > Background Maps > Dark (2026-12-16). A "map-style" format on its own was ignored."""
+    layers = [_e("format", {"attr": "enabled", "id": layer, "value": "false"})
+              for layer in CENSUS_LAYERS]  # fmt: skip
+    return [
+        _e("style-rule", {"element": "map-layer"}, *layers),
+        _e("style-rule", {"element": "map"},
+           _e("format", {"attr": "washout", "value": "0.0"}),
+           _e("format", {"attr": "map-style", "value": "dark"})),
+        _e("style-rule", {"element": "map-data-layer"},
+           _e("format", {"attr": "palette", "value": "tableau-map-blue-green-light"}),
+           _e("format", {"attr": "geo-area-type", "value": "State"})),
+    ]  # fmt: skip
+
+
 def _worksheet(sheet: Sheet) -> ET.Element:
     source, big = _source(sheet.file), sheet.mark == "Text"
     links = [_e("datasource", {"caption": sheet.file, "name": source})]
@@ -498,8 +524,9 @@ def _worksheet(sheet: Sheet) -> ET.Element:
         zeroline={"line_visibility": "off"},
         table_div={"line_visibility": "off"},
         header_div={"line_visibility": "off"},
-        **({"map": {"map_style": "dark"}} if is_map else {}),
     )
+    if is_map:
+        style.extend(_dark_map())
     axis = []
     for scope, words in sheet.titles.items():
         shelf = sheet.rows if scope == "rows" else sheet.cols

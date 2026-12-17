@@ -934,8 +934,39 @@
           <style-rule element="header-div">
             <format attr="line-visibility" value="off" />
           </style-rule>
+          <style-rule element="map-layer">
+            <format attr="enabled" id="b01002_001e" value="false" />
+            <format attr="enabled" id="b01002_002e" value="false" />
+            <format attr="enabled" id="b01002_003e" value="false" />
+            <format attr="enabled" id="dp02_0001e" value="false" />
+            <format attr="enabled" id="dp02_0015e" value="false" />
+            <format attr="enabled" id="dp03_0027e_plus_dp03_0029e" value="false" />
+            <format attr="enabled" id="dp03_0028e" value="false" />
+            <format attr="enabled" id="dp03_0030e_plus_dp03_0031e" value="false" />
+            <format attr="enabled" id="dp03_0062e" value="false" />
+            <format attr="enabled" id="dp03_0088e" value="false" />
+            <format attr="enabled" id="dp04_0001e" value="false" />
+            <format attr="enabled" id="dp04_0046e" value="false" />
+            <format attr="enabled" id="dp04_0047e" value="false" />
+            <format attr="enabled" id="dp04_0089e" value="false" />
+            <format attr="enabled" id="dp05_0001e" value="false" />
+            <format attr="enabled" id="dp05_0002e_div_dp05_0003e" value="false" />
+            <format attr="enabled" id="dp05_0032e" value="false" />
+            <format attr="enabled" id="dp05_0033e" value="false" />
+            <format attr="enabled" id="dp05_0034e" value="false" />
+            <format attr="enabled" id="dp05_0039e" value="false" />
+            <format attr="enabled" id="dp05_0047e" value="false" />
+            <format attr="enabled" id="dp05_0053e" value="false" />
+            <format attr="enabled" id="dp05_0066e" value="false" />
+            <format attr="enabled" id="dp05_0077e" value="false" />
+          </style-rule>
           <style-rule element="map">
+            <format attr="washout" value="0.0" />
             <format attr="map-style" value="dark" />
+          </style-rule>
+          <style-rule element="map-data-layer">
+            <format attr="palette" value="tableau-map-blue-green-light" />
+            <format attr="geo-area-type" value="State" />
           </style-rule>
         </style>
         <panes>
