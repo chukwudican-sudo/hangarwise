@@ -347,8 +347,10 @@ def _extract(file: str) -> ET.Element:
     }  # fmt: skip
     return _e(
         "extract",
-        {"count": -1, "enabled": "true", "object-id": "", "units": "records",
-         "user-specific": "false"},
+        # Only the older format's attributes. Tableau Public 2026.3 refused "object-id" and
+        # "user-specific" here (2026-12-16): they belong to the newer format, which this file
+        # doesn't declare. Tableau's published schema, which has every format in one, asks for them.
+        {"count": -1, "enabled": "true", "units": "records"},
         _e("connection", hyper,
            _e("relation", {"name": "Extract", "table": "[Extract].[Extract]", "type": "table"}),
            _e("metadata-records", None, *records)),

@@ -232,6 +232,8 @@ def test_every_data_source_reads_an_extract(file):
     source = SOURCES[f"federated.{file}"]
     found = source.find("extract")
     assert found is not None and found.get("enabled") == "true"
+    # The older format's attributes only. Tableau Public 2026.3 refused the newer ones.
+    assert set(found.attrib) == {"count", "enabled", "units"}
     connection = found.find("connection")
     assert connection.get("class") == "hyper"
     assert connection.get("dbname") == f"Data/Extracts/{file}.hyper"

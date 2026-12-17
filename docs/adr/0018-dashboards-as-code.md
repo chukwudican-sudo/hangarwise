@@ -7,7 +7,7 @@ Power BI Desktop only runs on Windows, and this project is built on a Mac. A das
 
 ## Decision
 - **Text formats.** Power BI stores a report as text (PBIP, with TMDL for the model and PBIR for the pages), and Tableau publishes a schema for its workbooks. Both files are written by a Python script from one short description of the tables, measures, pages and charts.
-- **Tests without opening them.** Every field on a page must exist in the model, every model column in gold, and all relationships go one way. The files were also checked against Microsoft's and Tableau's own schemas.
+- **Tests without opening them.** Every field on a page must exist in the model, every model column in gold, and all relationships go one way. The files were also checked against Microsoft's and Tableau's own schemas. Tableau's published schema holds every file format at once, so the real Tableau app has the last word: it refused two attributes that the schema asks for (see `bi/tableau/build.py`).
 - **Import, not a live connection.** The reports keep a copy of the data. The replay is finished, so nothing changes any more, and Free Edition has a daily limit that visitors shouldn't use up.
 - **The same numbers everywhere.** Five headline numbers are worked out by SQL, from the exported files and from the simulator (`python -m bi.reconcile`). Power BI has to show the same ones.
 - **Tableau gets flat files.** Three small files without joins. Running totals are added up in Python, so a filter can't change them.

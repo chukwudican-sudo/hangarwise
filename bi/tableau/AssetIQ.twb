@@ -79,7 +79,7 @@
         <calculation class="tableau" formula="SUM([can_fly]) / COUNT([can_fly])" />
       </column>
       <column-instance column="[health]" derivation="None" name="[none:health:nk]" pivot="key" type="nominal" />
-      <extract count="-1" enabled="true" object-id="" units="records" user-specific="false">
+      <extract count="-1" enabled="true" units="records">
         <connection access_mode="readonly" author-locale="en_US" class="hyper" dbname="Data/Extracts/fleet_days.hyper" default-settings="hyper" schema="Extract" sslmode="" tablename="Extract" username="tableau_internal_user">
           <relation name="Extract" table="[Extract].[Extract]" type="table" />
           <metadata-records>
@@ -270,7 +270,7 @@
         <calculation class="tableau" formula="[crews_per_base] = [Parameters].[Crews per base] AND [shop_days] = [Parameters].[Days in the shop]" />
       </column>
       <column-instance column="[policy]" derivation="None" name="[none:policy:nk]" pivot="key" type="nominal" />
-      <extract count="-1" enabled="true" object-id="" units="records" user-specific="false">
+      <extract count="-1" enabled="true" units="records">
         <connection access_mode="readonly" author-locale="en_US" class="hyper" dbname="Data/Extracts/policies.hyper" default-settings="hyper" schema="Extract" sslmode="" tablename="Extract" username="tableau_internal_user">
           <relation name="Extract" table="[Extract].[Extract]" type="table" />
           <metadata-records>
@@ -410,7 +410,7 @@
         <calculation class="tableau" formula="[crews_per_base] = [Parameters].[Crews per base] AND [shop_days] = [Parameters].[Days in the shop]" />
       </column>
       <column-instance column="[policy]" derivation="None" name="[none:policy:nk]" pivot="key" type="nominal" />
-      <extract count="-1" enabled="true" object-id="" units="records" user-specific="false">
+      <extract count="-1" enabled="true" units="records">
         <connection access_mode="readonly" author-locale="en_US" class="hyper" dbname="Data/Extracts/policy_days.hyper" default-settings="hyper" schema="Extract" sslmode="" tablename="Extract" username="tableau_internal_user">
           <relation name="Extract" table="[Extract].[Extract]" type="table" />
           <metadata-records>
