@@ -152,7 +152,7 @@ def _policy(name: str, title: str, column: str) -> Sheet:
     return Sheet(
         name, title, "policies", "Bar", rows=["policy"], cols=[f"avg:{column}"],
         encodings={"color": "policy"}, only=["Chosen scenario"], labels=True,
-        titles={"cols": "Average of 20 fleets"},
+        titles={"cols": "Average"},
     )  # fmt: skip
 
 
@@ -180,7 +180,7 @@ SHEETS = [
     ),
     _policy("Failures", "Engine failures", "failures"),
     _policy("Cost", "Cost, in made-up units", "cost"),
-    _policy("Wasted", "Flights of engine life thrown away", "wasted_flights"),
+    _policy("Wasted", "Wasted engine life (flights)", "wasted_flights"),
     _policy("Available", "Aircraft available", "availability"),
     Sheet(
         "Cost over time", "Cost since day 1, for the fleet in the replay", "policy_days", "Line",
@@ -211,16 +211,16 @@ class Legend:
 
 DASHBOARDS = {
     "Fleet overview": [
-        (64, [(60, [_text("Fleet overview", 20, True, TEXT),
+        (88, [(60, [_text("Fleet overview", 20, True, TEXT),
                     _text("Which engines need attention, and where?", 11)]),
               (40, Control("Simulated day", "slider"))]),
-        (96, [(25, "Act now"), (25, "Due"), (25, "Flying"), (25, "Availability")]),
+        (88, [(25, "Act now"), (25, "Due"), (25, "Flying"), (25, "Availability")]),
         (350, [(50, "Map"), (38, "Health"), (12, Legend("Health"))]),
-        (240, [(100, "Ability to fly")]),
-        (50, [(100, [_text(BANNER, 10, True, TEXT), _text(CREDIT, 9)])]),
+        (224, [(100, "Ability to fly")]),
+        (66, [(100, [_text(BANNER, 10, True, TEXT), _text(CREDIT, 9)])]),
     ],
     "Policy comparison": [
-        (64, [(60, [_text("Policy comparison", 20, True, TEXT),
+        (88, [(60, [_text("Policy comparison", 20, True, TEXT),
                     _text("Does planning with predictions beat a fixed interval?", 11)]),
               (20, Control("Crews per base", "compact")),
               (20, Control("Days in the shop", "compact"))]),

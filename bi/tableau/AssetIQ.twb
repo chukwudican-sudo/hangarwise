@@ -1232,7 +1232,7 @@
             <format attr="line-visibility" value="off" />
           </style-rule>
           <style-rule element="axis">
-            <format attr="title" class="0" field="[federated.policies].[avg:failures:qk]" scope="cols" value="Average of 20 fleets" />
+            <format attr="title" class="0" field="[federated.policies].[avg:failures:qk]" scope="cols" value="Average" />
           </style-rule>
         </style>
         <panes>
@@ -1338,7 +1338,7 @@
             <format attr="line-visibility" value="off" />
           </style-rule>
           <style-rule element="axis">
-            <format attr="title" class="0" field="[federated.policies].[avg:cost:qk]" scope="cols" value="Average of 20 fleets" />
+            <format attr="title" class="0" field="[federated.policies].[avg:cost:qk]" scope="cols" value="Average" />
           </style-rule>
         </style>
         <panes>
@@ -1372,7 +1372,7 @@
       <layout-options>
         <title>
           <formatted-text>
-            <run fontsize="11" fontcolor="#EFEFEF" bold="true">Flights of engine life thrown away</run>
+            <run fontsize="11" fontcolor="#EFEFEF" bold="true">Wasted engine life (flights)</run>
           </formatted-text>
         </title>
       </layout-options>
@@ -1444,7 +1444,7 @@
             <format attr="line-visibility" value="off" />
           </style-rule>
           <style-rule element="axis">
-            <format attr="title" class="0" field="[federated.policies].[avg:wasted_flights:qk]" scope="cols" value="Average of 20 fleets" />
+            <format attr="title" class="0" field="[federated.policies].[avg:wasted_flights:qk]" scope="cols" value="Average" />
           </style-rule>
         </style>
         <panes>
@@ -1550,7 +1550,7 @@
             <format attr="line-visibility" value="off" />
           </style-rule>
           <style-rule element="axis">
-            <format attr="title" class="0" field="[federated.policies].[avg:availability:qk]" scope="cols" value="Average of 20 fleets" />
+            <format attr="title" class="0" field="[federated.policies].[avg:availability:qk]" scope="cols" value="Average" />
           </style-rule>
         </style>
         <panes>
@@ -1724,8 +1724,8 @@
       <zones>
         <zone h="100000" w="100000" x="0" y="0" id="18" type-v2="layout-basic">
           <zone h="100000" w="100000" x="0" y="0" id="17" param="vert" type-v2="layout-flow">
-            <zone h="8000" id="1" param="horz" type-v2="layout-flow" w="100000" x="0" y="0" fixed-size="64" is-fixed="true">
-              <zone h="8000" id="2" w="60000" x="0" y="0" type-v2="text">
+            <zone h="10784" id="1" param="horz" type-v2="layout-flow" w="100000" x="0" y="0" fixed-size="88" is-fixed="true">
+              <zone h="10784" id="2" w="60000" x="0" y="0" type-v2="text">
                 <formatted-text>
                   <run fontsize="20" fontcolor="#EFEFEF" bold="true">Fleet overview
 </run>
@@ -1738,7 +1738,7 @@
                   <format attr="margin" value="4" />
                 </zone-style>
               </zone>
-              <zone h="8000" id="3" w="40000" x="60000" y="0" mode="slider" param="[Parameters].[Simulated day]" type-v2="paramctrl">
+              <zone h="10784" id="3" w="40000" x="60000" y="0" mode="slider" param="[Parameters].[Simulated day]" type-v2="paramctrl">
                 <zone-style>
                   <format attr="background-color" value="#191919" />
                   <format attr="border-style" value="none" />
@@ -1747,8 +1747,8 @@
                 </zone-style>
               </zone>
             </zone>
-            <zone h="12000" id="4" param="horz" type-v2="layout-flow" w="100000" x="0" y="8000" fixed-size="96" is-fixed="true">
-              <zone h="12000" id="5" w="25000" x="0" y="8000" name="Act now">
+            <zone h="10784" id="4" param="horz" type-v2="layout-flow" w="100000" x="0" y="10784" fixed-size="88" is-fixed="true">
+              <zone h="10784" id="5" w="25000" x="0" y="10784" name="Act now">
                 <zone-style>
                   <format attr="background-color" value="#191919" />
                   <format attr="border-style" value="none" />
@@ -1756,7 +1756,7 @@
                   <format attr="margin" value="4" />
                 </zone-style>
               </zone>
-              <zone h="12000" id="6" w="25000" x="25000" y="8000" name="Due">
+              <zone h="10784" id="6" w="25000" x="25000" y="10784" name="Due">
                 <zone-style>
                   <format attr="background-color" value="#191919" />
                   <format attr="border-style" value="none" />
@@ -1764,7 +1764,7 @@
                   <format attr="margin" value="4" />
                 </zone-style>
               </zone>
-              <zone h="12000" id="7" w="25000" x="50000" y="8000" name="Flying">
+              <zone h="10784" id="7" w="25000" x="50000" y="10784" name="Flying">
                 <zone-style>
                   <format attr="background-color" value="#191919" />
                   <format attr="border-style" value="none" />
@@ -1772,33 +1772,7 @@
                   <format attr="margin" value="4" />
                 </zone-style>
               </zone>
-              <zone h="12000" id="8" w="25000" x="75000" y="8000" name="Availability">
-                <zone-style>
-                  <format attr="background-color" value="#191919" />
-                  <format attr="border-style" value="none" />
-                  <format attr="border-width" value="0" />
-                  <format attr="margin" value="4" />
-                </zone-style>
-              </zone>
-            </zone>
-            <zone h="43750" id="9" param="horz" type-v2="layout-flow" w="100000" x="0" y="20000">
-              <zone h="43750" id="10" w="50000" x="0" y="20000" name="Map">
-                <zone-style>
-                  <format attr="background-color" value="#191919" />
-                  <format attr="border-style" value="none" />
-                  <format attr="border-width" value="0" />
-                  <format attr="margin" value="4" />
-                </zone-style>
-              </zone>
-              <zone h="43750" id="11" w="38000" x="50000" y="20000" name="Health">
-                <zone-style>
-                  <format attr="background-color" value="#191919" />
-                  <format attr="border-style" value="none" />
-                  <format attr="border-width" value="0" />
-                  <format attr="margin" value="4" />
-                </zone-style>
-              </zone>
-              <zone h="43750" id="12" w="12000" x="88000" y="20000" name="Health" param="[federated.fleet_days].[none:health:nk]" type-v2="color" fixed-size="144" is-fixed="true">
+              <zone h="10784" id="8" w="25000" x="75000" y="10784" name="Availability">
                 <zone-style>
                   <format attr="background-color" value="#191919" />
                   <format attr="border-style" value="none" />
@@ -1807,8 +1781,24 @@
                 </zone-style>
               </zone>
             </zone>
-            <zone h="30000" id="13" param="horz" type-v2="layout-flow" w="100000" x="0" y="63750" fixed-size="240" is-fixed="true">
-              <zone h="30000" id="14" w="100000" x="0" y="63750" name="Ability to fly">
+            <zone h="42892" id="9" param="horz" type-v2="layout-flow" w="100000" x="0" y="21568">
+              <zone h="42892" id="10" w="50000" x="0" y="21568" name="Map">
+                <zone-style>
+                  <format attr="background-color" value="#191919" />
+                  <format attr="border-style" value="none" />
+                  <format attr="border-width" value="0" />
+                  <format attr="margin" value="4" />
+                </zone-style>
+              </zone>
+              <zone h="42892" id="11" w="38000" x="50000" y="21568" name="Health">
+                <zone-style>
+                  <format attr="background-color" value="#191919" />
+                  <format attr="border-style" value="none" />
+                  <format attr="border-width" value="0" />
+                  <format attr="margin" value="4" />
+                </zone-style>
+              </zone>
+              <zone h="42892" id="12" w="12000" x="88000" y="21568" name="Health" param="[federated.fleet_days].[none:health:nk]" type-v2="color" fixed-size="144" is-fixed="true">
                 <zone-style>
                   <format attr="background-color" value="#191919" />
                   <format attr="border-style" value="none" />
@@ -1817,8 +1807,18 @@
                 </zone-style>
               </zone>
             </zone>
-            <zone h="6250" id="15" param="horz" type-v2="layout-flow" w="100000" x="0" y="93750" fixed-size="50" is-fixed="true">
-              <zone h="6250" id="16" w="100000" x="0" y="93750" type-v2="text">
+            <zone h="27450" id="13" param="horz" type-v2="layout-flow" w="100000" x="0" y="64460" fixed-size="224" is-fixed="true">
+              <zone h="27450" id="14" w="100000" x="0" y="64460" name="Ability to fly">
+                <zone-style>
+                  <format attr="background-color" value="#191919" />
+                  <format attr="border-style" value="none" />
+                  <format attr="border-width" value="0" />
+                  <format attr="margin" value="4" />
+                </zone-style>
+              </zone>
+            </zone>
+            <zone h="8088" id="15" param="horz" type-v2="layout-flow" w="100000" x="0" y="91910" fixed-size="66" is-fixed="true">
+              <zone h="8088" id="16" w="100000" x="0" y="91910" type-v2="text">
                 <formatted-text>
                   <run fontsize="10" fontcolor="#EFEFEF" bold="true">NASA C-MAPSS simulated engine data. Costs are made up.
 </run>
@@ -1894,8 +1894,8 @@
       <zones>
         <zone h="100000" w="100000" x="0" y="0" id="16" type-v2="layout-basic">
           <zone h="100000" w="100000" x="0" y="0" id="15" param="vert" type-v2="layout-flow">
-            <zone h="8000" id="1" param="horz" type-v2="layout-flow" w="100000" x="0" y="0" fixed-size="64" is-fixed="true">
-              <zone h="8000" id="2" w="60000" x="0" y="0" type-v2="text">
+            <zone h="10679" id="1" param="horz" type-v2="layout-flow" w="100000" x="0" y="0" fixed-size="88" is-fixed="true">
+              <zone h="10679" id="2" w="60000" x="0" y="0" type-v2="text">
                 <formatted-text>
                   <run fontsize="20" fontcolor="#EFEFEF" bold="true">Policy comparison
 </run>
@@ -1908,7 +1908,7 @@
                   <format attr="margin" value="4" />
                 </zone-style>
               </zone>
-              <zone h="8000" id="3" w="20000" x="60000" y="0" mode="compact" param="[Parameters].[Crews per base]" type-v2="paramctrl">
+              <zone h="10679" id="3" w="20000" x="60000" y="0" mode="compact" param="[Parameters].[Crews per base]" type-v2="paramctrl">
                 <zone-style>
                   <format attr="background-color" value="#191919" />
                   <format attr="border-style" value="none" />
@@ -1916,41 +1916,7 @@
                   <format attr="margin" value="4" />
                 </zone-style>
               </zone>
-              <zone h="8000" id="4" w="20000" x="80000" y="0" mode="compact" param="[Parameters].[Days in the shop]" type-v2="paramctrl">
-                <zone-style>
-                  <format attr="background-color" value="#191919" />
-                  <format attr="border-style" value="none" />
-                  <format attr="border-width" value="0" />
-                  <format attr="margin" value="4" />
-                </zone-style>
-              </zone>
-            </zone>
-            <zone h="30000" id="5" param="horz" type-v2="layout-flow" w="100000" x="0" y="8000" fixed-size="240" is-fixed="true">
-              <zone h="30000" id="6" w="25000" x="0" y="8000" name="Failures">
-                <zone-style>
-                  <format attr="background-color" value="#191919" />
-                  <format attr="border-style" value="none" />
-                  <format attr="border-width" value="0" />
-                  <format attr="margin" value="4" />
-                </zone-style>
-              </zone>
-              <zone h="30000" id="7" w="25000" x="25000" y="8000" name="Cost">
-                <zone-style>
-                  <format attr="background-color" value="#191919" />
-                  <format attr="border-style" value="none" />
-                  <format attr="border-width" value="0" />
-                  <format attr="margin" value="4" />
-                </zone-style>
-              </zone>
-              <zone h="30000" id="8" w="25000" x="50000" y="8000" name="Wasted">
-                <zone-style>
-                  <format attr="background-color" value="#191919" />
-                  <format attr="border-style" value="none" />
-                  <format attr="border-width" value="0" />
-                  <format attr="margin" value="4" />
-                </zone-style>
-              </zone>
-              <zone h="30000" id="9" w="25000" x="75000" y="8000" name="Available">
+              <zone h="10679" id="4" w="20000" x="80000" y="0" mode="compact" param="[Parameters].[Days in the shop]" type-v2="paramctrl">
                 <zone-style>
                   <format attr="background-color" value="#191919" />
                   <format attr="border-style" value="none" />
@@ -1959,8 +1925,8 @@
                 </zone-style>
               </zone>
             </zone>
-            <zone h="48750" id="10" param="horz" type-v2="layout-flow" w="100000" x="0" y="38000">
-              <zone h="48750" id="11" w="86000" x="0" y="38000" name="Cost over time">
+            <zone h="29126" id="5" param="horz" type-v2="layout-flow" w="100000" x="0" y="10679" fixed-size="240" is-fixed="true">
+              <zone h="29126" id="6" w="25000" x="0" y="10679" name="Failures">
                 <zone-style>
                   <format attr="background-color" value="#191919" />
                   <format attr="border-style" value="none" />
@@ -1968,7 +1934,23 @@
                   <format attr="margin" value="4" />
                 </zone-style>
               </zone>
-              <zone h="48750" id="12" w="14000" x="86000" y="38000" name="Cost over time" param="[federated.policy_days].[none:policy:nk]" type-v2="color" fixed-size="168" is-fixed="true">
+              <zone h="29126" id="7" w="25000" x="25000" y="10679" name="Cost">
+                <zone-style>
+                  <format attr="background-color" value="#191919" />
+                  <format attr="border-style" value="none" />
+                  <format attr="border-width" value="0" />
+                  <format attr="margin" value="4" />
+                </zone-style>
+              </zone>
+              <zone h="29126" id="8" w="25000" x="50000" y="10679" name="Wasted">
+                <zone-style>
+                  <format attr="background-color" value="#191919" />
+                  <format attr="border-style" value="none" />
+                  <format attr="border-width" value="0" />
+                  <format attr="margin" value="4" />
+                </zone-style>
+              </zone>
+              <zone h="29126" id="9" w="25000" x="75000" y="10679" name="Available">
                 <zone-style>
                   <format attr="background-color" value="#191919" />
                   <format attr="border-style" value="none" />
@@ -1977,8 +1959,26 @@
                 </zone-style>
               </zone>
             </zone>
-            <zone h="13250" id="13" param="horz" type-v2="layout-flow" w="100000" x="0" y="86750" fixed-size="106" is-fixed="true">
-              <zone h="13250" id="14" w="100000" x="0" y="86750" type-v2="text">
+            <zone h="47330" id="10" param="horz" type-v2="layout-flow" w="100000" x="0" y="39805">
+              <zone h="47330" id="11" w="86000" x="0" y="39805" name="Cost over time">
+                <zone-style>
+                  <format attr="background-color" value="#191919" />
+                  <format attr="border-style" value="none" />
+                  <format attr="border-width" value="0" />
+                  <format attr="margin" value="4" />
+                </zone-style>
+              </zone>
+              <zone h="47330" id="12" w="14000" x="86000" y="39805" name="Cost over time" param="[federated.policy_days].[none:policy:nk]" type-v2="color" fixed-size="168" is-fixed="true">
+                <zone-style>
+                  <format attr="background-color" value="#191919" />
+                  <format attr="border-style" value="none" />
+                  <format attr="border-width" value="0" />
+                  <format attr="margin" value="4" />
+                </zone-style>
+              </zone>
+            </zone>
+            <zone h="12864" id="13" param="horz" type-v2="layout-flow" w="100000" x="0" y="87135" fixed-size="106" is-fixed="true">
+              <zone h="12864" id="14" w="100000" x="0" y="87135" type-v2="text">
                 <formatted-text>
                   <run fontsize="10" fontcolor="#EFEFEF" bold="true">NASA C-MAPSS simulated engine data. Costs are made up.
 </run>

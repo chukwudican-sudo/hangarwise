@@ -323,6 +323,8 @@ def test_rows_keep_their_height_and_the_tallest_takes_the_rest(name):
             assert (row.get("is-fixed"), row.get("fixed-size")) == ("true", str(height))
     legends = [z for z in DASHBOARDS[name].iter("zone") if z.get("type-v2") == "color"]
     assert legends and all(legend.get("is-fixed") == "true" for legend in legends)
+    # The tallest row still has room: the page is 800 pixels, with a margin of 8 all round.
+    assert build.HEIGHT - 16 - sum(h for h in planned if h != tallest) >= 250
 
 
 @pytest.mark.parametrize("sheet", [s for s in build.SHEETS if s.titles], ids=lambda s: s.name)
