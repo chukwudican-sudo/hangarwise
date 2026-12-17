@@ -55,6 +55,11 @@ def scrub(text: str) -> str:
 
 def run_sql(client: WorkspaceClient, warehouse_id: str, statement: str) -> list[list[str]]:
     """Run one SQL statement on the warehouse and return its rows as text."""
+    return execute(client, warehouse_id, statement)[1]
+
+
+def execute(client: WorkspaceClient, warehouse_id: str, statement: str) -> tuple[str, list]:
+    """Like run_sql, and also return the statement's id, to look it up in the query history."""
     response = client.statement_execution.execute_statement(
         statement=statement,
         warehouse_id=warehouse_id,
@@ -76,4 +81,4 @@ def run_sql(client: WorkspaceClient, warehouse_id: str, statement: str) -> list[
         part = client.statement_execution.get_statement_result_chunk_n(
             response.statement_id, part.next_chunk_index
         )
-    return rows
+    return response.statement_id, rows
