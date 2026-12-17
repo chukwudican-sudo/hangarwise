@@ -8,6 +8,7 @@ sentences only describe how it was measured.
 
 from statistics import median
 
+from benchmarks.pipeline_speed import NAME as SPEED
 from benchmarks.planner import NAME as PLANNER
 from benchmarks.refresh import NAME as REFRESH
 from benchmarks.refresh import STEPS
@@ -31,7 +32,7 @@ def _seconds(value: float) -> str:
 def _source(context: dict[str, str]) -> str:
     return (
         f"Made by `{context['command']}` on {context['date']}, commit `{context['commit']}`,"
-        f" on an {context['machine']}. Data: {context['data']}."
+        f" on {context['machine']}. Data: {context['data']}."
     )
 
 
@@ -231,7 +232,56 @@ def planner_section(results: dict) -> list[str]:
     ]
 
 
-SECTIONS = {SPARK: spark_section, REFRESH: refresh_section, PLANNER: planner_section}
+def _days(count: int) -> str:
+    return f"The {count} day" if count == 1 else f"The {count} days"
+
+
+def speed_section(results: dict) -> list[str]:
+    summary = results["summary"]
+
+    def row(label: str, key: str, show) -> list[str]:
+        values = summary[key]
+        return [label, show(values["median"]), show(values["min"]), show(values["max"])]
+
+    rows = [
+        row("Landing files to gold", "landing_to_gold_s", _seconds),
+        row("The Databricks job", "job_s", _seconds),
+        row("of which starting up", "setup_s", _seconds),
+        row("of which working", "execution_s", _seconds),
+        row("Flights in the day", "flights", lambda value: f"{value:,.0f}"),
+    ]
+    stopped = [day for day in results["days"] if day["waited_for_correction_s"]]
+    waits = " and ".join(_seconds(day["waited_for_correction_s"]) for day in stopped)
+    after = " and ".join(_seconds(day["landing_to_gold_s"]) for day in stopped)
+    return [
+        "## How fast does a day reach gold on Databricks?",
+        "",
+        f"Read from the real replay of {summary['days']} simulated days, nothing run again. One"
+        " Databricks job per day takes that day's landing files through bronze, silver, the"
+        " quality checks and gold, up to the frozen decision. Measured from the moment the last"
+        " file of the day had landed until the logbook said the day was finished.",
+        "",
+        *_table(["", "Middle", "Fastest", "Slowest"], rows),
+        "",
+        f"- Over all days, {summary['flights_per_second_of_work']:.1f} flights per second of work.",
+        f"- {_days(len(stopped))} the quality gate stopped {'is' if len(stopped) == 1 else 'are'}"
+        f" left out of the times. {'It' if len(stopped) == 1 else 'They'} waited {waits} for a"
+        f" corrected file, which a person sends, and then took {after}.",
+        "- The times include Airflow noticing the new files and the start-up of serverless"
+        " compute. Free Edition shares its compute, so the same job can take longer on another"
+        " day.",
+        "",
+        _source(results["context"]),
+        "",
+    ]
+
+
+SECTIONS = {
+    SPARK: spark_section,
+    REFRESH: refresh_section,
+    PLANNER: planner_section,
+    SPEED: speed_section,
+}
 
 
 def build() -> str:

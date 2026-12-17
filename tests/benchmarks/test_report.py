@@ -113,3 +113,23 @@ def test_the_report_in_the_repo_is_up_to_date():
         if results := load(name):
             assert results["context"]["commit"] in report.REPORT.read_text()
     assert FOLDER.exists()
+
+
+def test_the_speed_section_reports_the_stopped_days_apart():
+    spread = {"median": 120.0, "min": 100.0, "max": 200.0}
+    results = {
+        "context": {"command": "c", "date": "d", "commit": "abc", "machine": "m", "data": "x"},
+        "summary": {
+            "days": 3, "days_stopped_by_the_gate": 1, "landing_to_gold_s": spread,
+            "job_s": spread, "setup_s": spread, "execution_s": spread,
+            "flights": {"median": 450, "min": 400, "max": 500},
+            "flights_per_second_of_work": 4.25,
+        },
+        "days": [{"waited_for_correction_s": 0, "landing_to_gold_s": 120.0}] * 2
+        + [{"waited_for_correction_s": 900.0, "landing_to_gold_s": 240.0}],
+    }  # fmt: skip
+    text = "\n".join(report.speed_section(results))
+    assert "| Landing files to gold | 2.0 min | 100.0 s | 3.3 min |" in text
+    assert "4.2 flights per second" in text
+    assert "The 1 day the quality gate stopped is left out" in text and "waited 15.0 min" in text
+    assert "then took 4.0 min" in text
