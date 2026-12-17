@@ -1,0 +1,119 @@
+relationship fact_aircraft_day_date_key
+	fromColumn: fact_aircraft_day.date_key
+	toColumn: dim_date.date_key
+
+relationship fact_aircraft_day_base_key
+	fromColumn: fact_aircraft_day.base_key
+	toColumn: dim_base.base_key
+
+relationship fact_aircraft_day_aircraft_id
+	fromColumn: fact_aircraft_day.aircraft_id
+	toColumn: bi_aircraft.aircraft_id
+
+relationship bi_flight_day_date_key
+	fromColumn: bi_flight_day.date_key
+	toColumn: dim_date.date_key
+
+relationship bi_flight_day_base_key
+	fromColumn: bi_flight_day.base_key
+	toColumn: dim_base.base_key
+
+relationship bi_engine_health_date_key
+	fromColumn: bi_engine_health.date_key
+	toColumn: dim_date.date_key
+
+relationship bi_engine_health_base_key
+	fromColumn: bi_engine_health.base_key
+	toColumn: dim_base.base_key
+
+relationship bi_engine_health_aircraft_id
+	fromColumn: bi_engine_health.aircraft_id
+	toColumn: bi_aircraft.aircraft_id
+
+relationship bi_sensor_trend_date_key
+	fromColumn: bi_sensor_trend.date_key
+	toColumn: dim_date.date_key
+
+relationship bi_sensor_trend_aircraft_id
+	fromColumn: bi_sensor_trend.aircraft_id
+	toColumn: bi_aircraft.aircraft_id
+
+relationship bi_service_history_date_key
+	fromColumn: bi_service_history.date_key
+	toColumn: dim_date.date_key
+
+relationship bi_service_history_base_key
+	fromColumn: bi_service_history.base_key
+	toColumn: dim_base.base_key
+
+relationship bi_service_history_aircraft_id
+	fromColumn: bi_service_history.aircraft_id
+	toColumn: bi_aircraft.aircraft_id
+
+relationship fact_maintenance_plan_date_key
+	fromColumn: fact_maintenance_plan.date_key
+	toColumn: dim_date.date_key
+
+relationship fact_maintenance_plan_base_key
+	fromColumn: fact_maintenance_plan.base_key
+	toColumn: dim_base.base_key
+
+relationship fact_maintenance_plan_scenario_key
+	fromColumn: fact_maintenance_plan.scenario_key
+	toColumn: dim_scenario.scenario_key
+
+relationship fact_maintenance_plan_aircraft_id
+	fromColumn: fact_maintenance_plan.aircraft_id
+	toColumn: bi_aircraft.aircraft_id
+
+relationship fact_plan_capacity_date_key
+	fromColumn: fact_plan_capacity.date_key
+	toColumn: dim_date.date_key
+
+relationship fact_plan_capacity_base_key
+	fromColumn: fact_plan_capacity.base_key
+	toColumn: dim_base.base_key
+
+relationship fact_plan_capacity_scenario_key
+	fromColumn: fact_plan_capacity.scenario_key
+	toColumn: dim_scenario.scenario_key
+
+relationship kpi_plan_daily_date_key
+	fromColumn: kpi_plan_daily.date_key
+	toColumn: dim_date.date_key
+
+relationship kpi_plan_daily_base_key
+	fromColumn: kpi_plan_daily.base_key
+	toColumn: dim_base.base_key
+
+relationship kpi_plan_daily_scenario_key
+	fromColumn: kpi_plan_daily.scenario_key
+	toColumn: dim_scenario.scenario_key
+
+relationship fact_policy_result_scenario_key
+	fromColumn: fact_policy_result.scenario_key
+	toColumn: dim_scenario.scenario_key
+
+relationship fact_policy_day_date_key
+	fromColumn: fact_policy_day.date_key
+	toColumn: dim_date.date_key
+
+relationship fact_policy_day_base_key
+	fromColumn: fact_policy_day.base_key
+	toColumn: dim_base.base_key
+
+relationship fact_policy_day_scenario_key
+	fromColumn: fact_policy_day.scenario_key
+	toColumn: dim_scenario.scenario_key
+
+relationship bi_quality_date_key
+	fromColumn: bi_quality.date_key
+	toColumn: dim_date.date_key
+
+relationship bi_quality_base_key
+	fromColumn: bi_quality.base_key
+	toColumn: dim_base.base_key
+
+relationship bi_pipeline_day_date_key
+	fromColumn: bi_pipeline_day.date_key
+	toColumn: dim_date.date_key

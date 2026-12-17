@@ -4,6 +4,7 @@
   python -m pipelines.platform_check.run --fresh         start over with new tables and files
   python -m pipelines.platform_check.run --only 3 5      run just these checks
   python -m pipelines.platform_check.run --cleanup       delete the temporary test schemas
+  python -m pipelines.platform_check.run --power-bi      record that Power BI Desktop connected
 
 Results are saved after every check. If the daily Databricks quota runs out, run the same command
 the next day: checks that already passed are skipped.
@@ -21,6 +22,7 @@ from pipelines.platform_check.report import write_report
 from pipelines.workspace import REPO, owner_client, read_env, run_sql, scrub
 
 RESULTS = REPO / "docs" / "platform-check-results.json"
+POWER_BI_READING = REPO / "docs" / "bi-powerbi-reading.json"
 
 # In running order. Check 7 can only be partly proved until Power BI is set up.
 CHECKS = {
@@ -46,12 +48,40 @@ def code_version() -> str:
     return git("rev-parse", "--short", "HEAD") + (" + uncommitted changes" if changed else "")
 
 
+def record_power_bi() -> int:
+    """Check 7 in full: Power BI Desktop itself, which only runs on Windows, so it is done by hand.
+
+    The evidence is the reading in docs/bi-powerbi-reading.json. It only counts if Power BI's five
+    headline numbers are the same as the SQL ones in docs/bi-reconciliation.md.
+    """
+    reading = json.loads(POWER_BI_READING.read_text())
+    report = (REPO / "docs" / "bi-reconciliation.md").read_text()
+    if "| Power BI |" not in report or "**no**" in report:
+        print("Run python -m bi.reconcile first: Power BI must be in it, and everything equal.")
+        return 1
+    saved = json.loads(RESULTS.read_text())
+    check = saved["checks"]["7"]
+    check["evidence"]["power_bi_desktop"] = (
+        f"connected on {reading['read_on']}. {reading['connection']}. The five headline numbers"
+        " equal SQL, files and simulator: docs/bi-reconciliation.md"
+    )
+    check["status"] = "passed"
+    check["power_bi_confirmed_on"] = reading["read_on"]
+    RESULTS.write_text(json.dumps(saved, indent=2) + "\n")
+    write_report(saved, REPO / "docs" / "platform-check.md")
+    print("check 7: passed, report written")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run the platform checks")
     parser.add_argument("--fresh", action="store_true")
     parser.add_argument("--only", nargs="+", choices=list(CHECKS))
     parser.add_argument("--cleanup", action="store_true")
+    parser.add_argument("--power-bi", action="store_true", help="record the check done on Windows")
     args = parser.parse_args()
+    if args.power_bi:
+        return record_power_bi()
 
     env = read_env()
     owner = owner_client(env)
@@ -73,7 +103,8 @@ def main() -> int:
     for number, check in CHECKS.items():
         if args.only and number not in args.only:
             continue
-        done = saved["checks"].get(number, {}).get("status") in ("passed", "partial")
+        previous = saved["checks"].get(number, {})
+        done = previous.get("status") in ("passed", "partial")
         if done and not args.only:
             print(f"check {number}: already passed, skipped")
             continue
@@ -89,6 +120,11 @@ def main() -> int:
         outcome["ran_at"] = started.strftime("%Y-%m-%d %H:%M UTC")
         outcome["seconds"] = round((datetime.now(UTC) - started).total_seconds())
         outcome["code"] = code_version()
+        if outcome["status"] == "partial" and previous.get("power_bi_confirmed_on"):
+            # Running the Databricks part again must not undo what was confirmed on Windows.
+            outcome["status"] = "passed"
+            outcome["power_bi_confirmed_on"] = previous["power_bi_confirmed_on"]
+            outcome["evidence"]["power_bi_desktop"] = previous["evidence"]["power_bi_desktop"]
         saved["checks"][number] = outcome
         RESULTS.write_text(json.dumps(saved, indent=2) + "\n")
         print(f"check {number}: {outcome['status']} in {outcome['seconds']} s")

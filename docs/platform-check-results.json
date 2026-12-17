@@ -105,15 +105,16 @@
       "code": "48aaed3"
     },
     "7": {
-      "status": "partial",
+      "status": "passed",
       "evidence": {
         "warehouse_rows": 100,
         "parquet_matches_warehouse": true,
-        "power_bi_desktop": "not tested yet (phase 8)"
+        "power_bi_desktop": "connected on 2026-12-16. Databricks SQL warehouse, login assetiq-reader (Databricks Client Credentials), import mode. The five headline numbers equal SQL, files and simulator: docs/bi-reconciliation.md"
       },
       "ran_at": "2026-12-14 04:46 UTC",
       "seconds": 21,
-      "code": "48aaed3"
+      "code": "48aaed3",
+      "power_bi_confirmed_on": "2026-12-16"
     },
     "packages": {
       "status": "passed",

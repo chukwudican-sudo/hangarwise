@@ -73,7 +73,7 @@ def run_sql(client: WorkspaceClient, warehouse_id: str, statement: str) -> list[
         # Large results come in parts, and only the first one is in the answer.
         if part.next_chunk_index is None:
             break
-        part = client.statement_execution.get_statement_result_chunk(
+        part = client.statement_execution.get_statement_result_chunk_n(
             response.statement_id, part.next_chunk_index
         )
     return rows

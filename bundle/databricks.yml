@@ -39,6 +39,10 @@ variables:
     description: Application ID of the login that trains the model and may read the labels
     lookup:
       service_principal: assetiq-trainer
+  reader_login:
+    description: Application ID of the login that Power BI uses. It can read gold and nothing else
+    lookup:
+      service_principal: assetiq-reader
   owner_login:
     description: The person who owns the project and may read every table
     default: ${workspace.current_user.userName}

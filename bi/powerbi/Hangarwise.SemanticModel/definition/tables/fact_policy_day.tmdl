@@ -1,0 +1,63 @@
+table fact_policy_day
+
+	column scenario_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: scenario_key
+
+	column policy
+		dataType: string
+		summarizeBy: none
+		sourceColumn: policy
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column base_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: base_key
+
+	column aircraft
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: aircraft
+
+	column available
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: available
+
+	column failures
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: failures
+
+	column swaps
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: swaps
+
+	column cost
+		dataType: double
+		summarizeBy: none
+		sourceColumn: cost
+
+	partition fact_policy_day = m
+		mode: import
+		source =
+				let
+				    Rows = ReadTable("fact_policy_day"),
+				    Chosen = Table.SelectColumns(Rows, {"scenario_key", "policy", "date_key", "base_key", "aircraft", "available", "failures", "swaps", "cost"})
+				in
+				    Chosen

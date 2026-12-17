@@ -1,0 +1,62 @@
+table fact_policy_result
+
+	column scenario_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: scenario_key
+
+	column policy
+		dataType: string
+		summarizeBy: none
+		sourceColumn: policy
+
+	column seed
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: seed
+
+	column failures
+		dataType: double
+		summarizeBy: none
+		sourceColumn: failures
+
+	column downtime
+		dataType: double
+		summarizeBy: none
+		sourceColumn: downtime
+
+	column wasted_life
+		dataType: double
+		summarizeBy: none
+		sourceColumn: wasted_life
+
+	column swaps
+		dataType: double
+		summarizeBy: none
+		sourceColumn: swaps
+
+	column availability
+		dataType: double
+		summarizeBy: none
+		sourceColumn: availability
+
+	column cost
+		dataType: double
+		summarizeBy: none
+		sourceColumn: cost
+
+	column settings
+		dataType: string
+		summarizeBy: none
+		sourceColumn: settings
+
+	partition fact_policy_result = m
+		mode: import
+		source =
+				let
+				    Rows = ReadTable("fact_policy_result"),
+				    Chosen = Table.SelectColumns(Rows, {"scenario_key", "policy", "seed", "failures", "downtime", "wasted_life", "swaps", "availability", "cost", "settings"})
+				in
+				    Chosen

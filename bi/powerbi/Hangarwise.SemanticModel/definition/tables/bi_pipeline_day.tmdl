@@ -1,0 +1,50 @@
+table bi_pipeline_day
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column processed_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: processed_at
+
+	column predicted_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: predicted_at
+
+	column planned_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: planned_at
+
+	column gate_closed
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: gate_closed
+
+	column corrected
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: corrected
+
+	column why
+		dataType: string
+		summarizeBy: none
+		sourceColumn: why
+
+	partition bi_pipeline_day = m
+		mode: import
+		source =
+				let
+				    Rows = ReadTable("bi_pipeline_day"),
+				    Chosen = Table.SelectColumns(Rows, {"date_key", "processed_at", "predicted_at", "planned_at", "gate_closed", "corrected", "why"})
+				in
+				    Chosen

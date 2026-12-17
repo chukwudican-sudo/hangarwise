@@ -1,0 +1,41 @@
+table dim_date
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column simulated_day
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: simulated_day
+
+	column week
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: week
+
+	column month_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: month_name
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Rows = ReadTable("dim_date"),
+				    Chosen = Table.SelectColumns(Rows, {"date_key", "date", "simulated_day", "week", "month_name"}),
+				    Simulated = Table.SelectRows(Chosen, each [simulated_day] >= 1 and [simulated_day] <= 90)
+				in
+				    Simulated

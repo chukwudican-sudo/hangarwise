@@ -1,0 +1,32 @@
+table bi_fault_score
+
+	column kind
+		dataType: string
+		summarizeBy: none
+		sourceColumn: kind
+
+	column what
+		dataType: string
+		summarizeBy: none
+		sourceColumn: what
+
+	column good
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: good
+
+	column total
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: total
+
+	partition bi_fault_score = m
+		mode: import
+		source =
+				let
+				    Rows = ReadTable("bi_fault_score"),
+				    Chosen = Table.SelectColumns(Rows, {"kind", "what", "good", "total"})
+				in
+				    Chosen
