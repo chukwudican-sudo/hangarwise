@@ -1,10 +1,11 @@
 """Starting the Databricks job: once per day, and telling a closed gate from a crash."""
 
 from types import SimpleNamespace
+from unittest.mock import create_autospec
 
 import pytest
 from databricks.sdk.service.jobs import RunLifeCycleState, RunResultState
-from databricks.sdk.service.sql import StatementState
+from databricks.sdk.service.sql import StatementExecutionAPI, StatementState
 
 from pipelines.job_runs import JobFailed, run_pipeline_job
 from pipelines.workspace import run_sql
@@ -102,10 +103,10 @@ def test_large_results_arrive_completely():
     answer = SimpleNamespace(
         statement_id="s", status=SimpleNamespace(state=StatementState.SUCCEEDED), result=parts[0]
     )
-    statements = SimpleNamespace(
-        execute_statement=lambda **options: answer,
-        get_statement_result_chunk=lambda statement, index: parts[index],
-    )
+    # A fake with the real library's method names, so a misspelled name fails here too.
+    statements = create_autospec(StatementExecutionAPI, instance=True)
+    statements.execute_statement.return_value = answer
+    statements.get_statement_result_chunk_n.side_effect = lambda statement, index: parts[index]
     client = SimpleNamespace(statement_execution=statements)
     assert run_sql(client, "warehouse", "SELECT 1") == [["1"], ["2"], ["3"], ["4"]]
     answer.result = None

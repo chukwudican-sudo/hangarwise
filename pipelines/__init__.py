@@ -1,1 +1,1 @@
-"""Spark jobs for AssetIQ. Each job runs on Databricks and locally."""
+"""Spark jobs for Hangarwise. Each job runs on Databricks and locally."""

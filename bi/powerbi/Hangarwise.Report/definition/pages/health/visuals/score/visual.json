@@ -1,0 +1,119 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
+  "name": "score",
+  "position": {
+    "x": 796,
+    "y": 188,
+    "z": 10000,
+    "width": 460,
+    "height": 300,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "bi_fault_score"
+                    }
+                  },
+                  "Property": "kind"
+                }
+              },
+              "queryRef": "bi_fault_score.kind",
+              "nativeQueryRef": "kind",
+              "displayName": "Test"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "bi_fault_score"
+                    }
+                  },
+                  "Property": "what"
+                }
+              },
+              "queryRef": "bi_fault_score.what",
+              "nativeQueryRef": "what",
+              "displayName": "What"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Handled right"
+                }
+              },
+              "queryRef": "Metrics.Handled right",
+              "nativeQueryRef": "Handled right"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Injected"
+                }
+              },
+              "queryRef": "Metrics.Injected",
+              "nativeQueryRef": "Injected"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Quality test: problems put in on purpose, and how many were handled right'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

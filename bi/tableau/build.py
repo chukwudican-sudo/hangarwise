@@ -1,7 +1,8 @@
 """Write the Tableau workbook: two pages of the control room that anyone can open in a browser.
 
-  python -m bi.tableau.build             writes bi/tableau/AssetIQ.twb
-  python -m bi.tableau.build --package   also packs it with its data, as data/bi/AssetIQ.twbx
+  python -m bi.tableau.build             writes bi/tableau/Hangarwise.twb
+  python -m bi.tableau.build --package   also packs it with its data (CSV and Tableau extracts),
+                                         as data/bi/Hangarwise.twbx
 
 A workbook is an XML file, and Tableau publishes the rules it has to follow:
 https://github.com/tableau/tableau-document-schemas. Written as code it can be reviewed and tested,
@@ -9,21 +10,29 @@ like the Power BI report. `--package` needs the files from `python -m bi.export`
 """
 
 import argparse
+import tempfile
 import uuid
 import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from bi.export import FOLDER
 from bi.powerbi.build import CARD_COLOUR, LINE_COLOUR, PAGE_COLOUR, SOFT_TEXT, TEXT
 from bi.powerbi.pages import BANDS, BANNER, BLUE, POLICIES
+from bi.tableau import extract
 from bi.tableau.data import NOT_FLYING, load
 from simulator.source import REPO
 
-WORKBOOK = REPO / "bi" / "tableau" / "AssetIQ.twb"
-PACKAGE = FOLDER / "AssetIQ.twbx"
-# The oldest Tableau that can open it. Newer ones can too.
-VERSION = "26.1"
+WORKBOOK = REPO / "bi" / "tableau" / "Hangarwise.twb"
+PACKAGE = FOLDER / "Hangarwise.twbx"
+# The file format's version, not the app's: Tableau has written 18.1 into every workbook since 2018.
+# A newer number makes Tableau treat the file as a format from the future, and it refuses it.
+VERSION = "18.1"
+# The oldest Tableau release whose published schema this workbook is checked against.
+SOURCE_BUILD = "2026.1.0 (20261.26.0101.0000)"
+# Names from a workbook saved by Tableau Public 2026.3. A name Tableau doesn't know stops the load.
+FORMAT_FEATURES = ("SheetIdentifierTracking", "WindowsPersistSimpleIdentifiers")
 WIDTH, HEIGHT = 1200, 800
 CREDIT = (
     "Data: NASA C-MAPSS turbofan engine degradation simulation. The fleet, its bases and its"
@@ -72,6 +81,13 @@ FORMATS = {
     ("policies", "wasted_flights"): "n#,##0",
     ("policies", "availability"): "p0.0%",
     ("policy_days", "cost_so_far"): "n#,##0",
+}
+# How Tableau describes each type inside an extract: (remote type, how it adds up by default)
+EXTRACT_TYPES = {
+    "string": (129, "Count"),
+    "integer": (20, "Sum"),
+    "real": (5, "Sum"),
+    "date": (133, "Year"),
 }
 PLACES = {"latitude": "[Geographical].[Latitude]", "longitude": "[Geographical].[Longitude]"}
 
@@ -124,6 +140,8 @@ class Sheet:
     labels: bool = False
     # Where the value axis starts, if not at zero
     axis_start: float | None = None
+    # Short axis titles, by shelf ("rows" or "cols"). Tableau's own got cut off ("Share tha...").
+    titles: dict[str, str] = field(default_factory=dict)
 
 
 def _number(name: str, title: str, what: str, only: str) -> Sheet:
@@ -134,6 +152,7 @@ def _policy(name: str, title: str, column: str) -> Sheet:
     return Sheet(
         name, title, "policies", "Bar", rows=["policy"], cols=[f"avg:{column}"],
         encodings={"color": "policy"}, only=["Chosen scenario"], labels=True,
+        titles={"cols": "Average"},
     )  # fmt: skip
 
 
@@ -152,19 +171,21 @@ SHEETS = [
         "Health", "Engines per base, by health", "fleet_days", "Bar",
         rows=["city"], cols=["sum:flying"], encodings={"color": "health"},
         only=["This evening"], without=("health", NOT_FLYING), labels=True,
+        titles={"cols": "Engines flying"},
     ),
     Sheet(
         "Ability to fly", "Share of aircraft that could fly, per day", "fleet_days", "Line",
         rows=["Share that can fly"], cols=["date"], only=["Until this evening"], axis_start=0.8,
+        titles={"rows": "Could fly", "cols": "Simulated date"},
     ),
     _policy("Failures", "Engine failures", "failures"),
     _policy("Cost", "Cost, in made-up units", "cost"),
-    _policy("Wasted", "Flights of engine life thrown away", "wasted_flights"),
+    _policy("Wasted", "Wasted engine life (flights)", "wasted_flights"),
     _policy("Available", "Aircraft available", "availability"),
     Sheet(
         "Cost over time", "Cost since day 1, for the fleet in the replay", "policy_days", "Line",
         rows=["sum:cost_so_far"], cols=["simulated_day"], encodings={"color": "policy"},
-        only=["Chosen scenario"],
+        only=["Chosen scenario"], titles={"rows": "Cost so far", "cols": "Simulated day"},
     ),
 ]  # fmt: skip
 
@@ -190,16 +211,16 @@ class Legend:
 
 DASHBOARDS = {
     "Fleet overview": [
-        (64, [(60, [_text("Fleet overview", 20, True, TEXT),
+        (88, [(60, [_text("Fleet overview", 20, True, TEXT),
                     _text("Which engines need attention, and where?", 11)]),
               (40, Control("Simulated day", "slider"))]),
-        (96, [(25, "Act now"), (25, "Due"), (25, "Flying"), (25, "Availability")]),
+        (88, [(25, "Act now"), (25, "Due"), (25, "Flying"), (25, "Availability")]),
         (350, [(50, "Map"), (38, "Health"), (12, Legend("Health"))]),
-        (240, [(100, "Ability to fly")]),
-        (50, [(100, [_text(BANNER, 10, True, TEXT), _text(CREDIT, 9)])]),
+        (224, [(100, "Ability to fly")]),
+        (66, [(100, [_text(BANNER, 10, True, TEXT), _text(CREDIT, 9)])]),
     ],
     "Policy comparison": [
-        (64, [(60, [_text("Policy comparison", 20, True, TEXT),
+        (88, [(60, [_text("Policy comparison", 20, True, TEXT),
                     _text("Does planning with predictions beat a fixed interval?", 11)]),
               (20, Control("Crews per base", "compact")),
               (20, Control("Days in the shop", "compact"))]),
@@ -306,6 +327,41 @@ def _full(file: str, written: str) -> str:
     return f"[{_source(file)}].{_instance(file, written)[1]}"
 
 
+def _extract(file: str) -> ET.Element:
+    """The copy of the data in Tableau's own format, which Tableau Public requires.
+
+    The CSV connection above stays: it says where the rows came from, and anyone can read them.
+    Laid out like the extracts Tableau writes itself, one table "Extract" in the schema "Extract".
+    """
+    records = []
+    for i, (name, kind) in enumerate(FILES[file].items()):
+        remote, adds_up = EXTRACT_TYPES[kind]
+        records.append(
+            _e("metadata-record", {"class": "column"},
+               _e("remote-name", None, name), _e("remote-type", None, str(remote)),
+               _e("local-name", None, f"[{name}]"), _e("parent-name", None, "[Extract]"),
+               _e("remote-alias", None, name), _e("ordinal", None, str(i)),
+               _e("local-type", None, kind), _e("aggregation", None, adds_up),
+               _e("contains-null", None, "true"))
+        )  # fmt: skip
+    hyper = {
+        "access_mode": "readonly", "author-locale": "en_US", "class": "hyper",
+        "dbname": extract.path(file), "default-settings": "hyper",
+        "schema": extract.TABLE.schema_name.name.unescaped, "sslmode": "",
+        "tablename": extract.TABLE.name.unescaped, "username": "tableau_internal_user",
+    }  # fmt: skip
+    return _e(
+        "extract",
+        # Only the older format's attributes. Tableau Public 2026.3 refused "object-id" and
+        # "user-specific" here (2026-12-16): they belong to the newer format, which this file
+        # doesn't declare. Tableau's published schema, which has every format in one, asks for them.
+        {"count": -1, "enabled": "true", "units": "records"},
+        _e("connection", hyper,
+           _e("relation", {"name": "Extract", "table": "[Extract].[Extract]", "type": "table"}),
+           _e("metadata-records", None, *records)),
+    )  # fmt: skip
+
+
 def _datasource(file: str) -> ET.Element:
     columns = FILES[file]
     connection = f"textscan.{file}"
@@ -345,6 +401,7 @@ def _datasource(file: str) -> ET.Element:
         _e("aliases", {"enabled": "yes"}),
         *[_column(file, name) for name in (*columns, *CALCULATED[file])],
         _instance(file, coloured)[2],
+        _extract(file),
         _e("style", None,
            _e("style-rule", {"element": "mark"}, _e("encoding", encoding, *colours))),
     )  # fmt: skip
@@ -414,6 +471,32 @@ def _filters(sheet: Sheet) -> list[ET.Element]:
     ]
 
 
+# Tableau's optional US census layers, all off, as Tableau lists them next to a background map.
+CENSUS_LAYERS = (
+    "b01002_001e", "b01002_002e", "b01002_003e", "dp02_0001e", "dp02_0015e",
+    "dp03_0027e_plus_dp03_0029e", "dp03_0028e", "dp03_0030e_plus_dp03_0031e", "dp03_0062e",
+    "dp03_0088e", "dp04_0001e", "dp04_0046e", "dp04_0047e", "dp04_0089e", "dp05_0001e",
+    "dp05_0002e_div_dp05_0003e", "dp05_0032e", "dp05_0033e", "dp05_0034e", "dp05_0039e",
+    "dp05_0047e", "dp05_0053e", "dp05_0066e", "dp05_0077e",
+)  # fmt: skip
+
+
+def _dark_map() -> list[ET.Element]:
+    """The dark background map, written exactly as Tableau Public 2026.3 saved it after
+    Map > Background Maps > Dark (2026-12-16). A "map-style" format on its own was ignored."""
+    layers = [_e("format", {"attr": "enabled", "id": layer, "value": "false"})
+              for layer in CENSUS_LAYERS]  # fmt: skip
+    return [
+        _e("style-rule", {"element": "map-layer"}, *layers),
+        _e("style-rule", {"element": "map"},
+           _e("format", {"attr": "washout", "value": "0.0"}),
+           _e("format", {"attr": "map-style", "value": "dark"})),
+        _e("style-rule", {"element": "map-data-layer"},
+           _e("format", {"attr": "palette", "value": "tableau-map-blue-green-light"}),
+           _e("format", {"attr": "geo-area-type", "value": "State"})),
+    ]  # fmt: skip
+
+
 def _worksheet(sheet: Sheet) -> ET.Element:
     source, big = _source(sheet.file), sheet.mark == "Text"
     links = [_e("datasource", {"caption": sheet.file, "name": source})]
@@ -441,16 +524,24 @@ def _worksheet(sheet: Sheet) -> ET.Element:
         zeroline={"line_visibility": "off"},
         table_div={"line_visibility": "off"},
         header_div={"line_visibility": "off"},
-        **({"map": {"map_style": "dark"}} if is_map else {}),
     )
+    if is_map:
+        style.extend(_dark_map())
+    axis = []
+    for scope, words in sheet.titles.items():
+        shelf = sheet.rows if scope == "rows" else sheet.cols
+        where = {"class": 0, "field": _full(sheet.file, shelf[0]), "scope": scope}
+        axis.append(_e("format", {"attr": "title", **where, "value": words}))
     if sheet.axis_start is not None:
         # The end of the axis stays automatic.
-        axis = {
+        start = {
             "attr": "space", "class": 0, "field": _full(sheet.file, sheet.rows[0]),
             "field-type": "quantitative", "min": sheet.axis_start, "range-type": "fixedmin",
             "scope": "rows", "type": "space",
         }  # fmt: skip
-        style.append(_e("style-rule", {"element": "axis"}, _e("encoding", axis)))
+        axis.append(_e("encoding", start))
+    if axis:
+        style.append(_e("style-rule", {"element": "axis"}, *axis))
     mark = {"mark_color": sheet.colour}
     if sheet.labels or big:
         mark |= {"mark_labels_show": "true", "mark_labels_cull": "true"}
@@ -498,6 +589,11 @@ def _zone_style(background: str, margin: int = 4) -> ET.Element:
     )
 
 
+def _fixed(pixels: int) -> dict:
+    """A size Tableau keeps, in pixels along the container: a row's height, a legend's width."""
+    return {"fixed-size": pixels, "is-fixed": "true"}
+
+
 def _dashboard(name: str, page: list) -> ET.Element:
     """Containers in containers: the page is a column of rows, and every row is split in widths.
 
@@ -508,7 +604,7 @@ def _dashboard(name: str, page: list) -> ET.Element:
     total = sum(height for height, _ in page)
     sheets = {sheet.name: sheet for sheet in SHEETS}
 
-    def zone(what, x, y, w, h) -> ET.Element:
+    def zone(what, x, y, w, h, pixels) -> ET.Element:
         place = {"h": h, "id": next(numbers), "w": w, "x": x, "y": y}
         if isinstance(what, str):
             return _e("zone", {**place, "name": what}, _zone_style(CARD_COLOUR))
@@ -522,18 +618,22 @@ def _dashboard(name: str, page: list) -> ET.Element:
         if isinstance(what, Legend):
             sheet = sheets[what.sheet]
             look = {"name": sheet.name, "param": _full(sheet.file, sheet.encodings["color"]),
-                    "type-v2": "color"}  # fmt: skip
+                    "type-v2": "color", **_fixed(pixels)}  # fmt: skip
             return _e("zone", {**place, **look}, _zone_style(CARD_COLOUR))
         return _e("zone", {**place, "type-v2": "text"}, _runs(what), _zone_style(PAGE_COLOUR))
 
+    # The tallest row takes whatever is left. Without fixed sizes Tableau shares the height out by
+    # what each chart would like, and the text cards took twice their space (2026-12-16).
+    flexible = max(height for height, _ in page)
     rows, top = [], 0
     for height, parts in page:
         h = units * height // total
+        fixed = _fixed(height) if height != flexible else {}
         row = _e("zone", {"h": h, "id": next(numbers), "param": "horz", "type-v2": "layout-flow",
-                          "w": units, "x": 0, "y": top})  # fmt: skip
+                          "w": units, "x": 0, "y": top, **fixed})  # fmt: skip
         left = 0
         for share, what in parts:
-            row.append(zone(what, left, top, units * share // 100, h))
+            row.append(zone(what, left, top, units * share // 100, h, WIDTH * share // 100))
             left += units * share // 100
         rows.append(row)
         top += h
@@ -573,8 +673,10 @@ def _dashboard(name: str, page: list) -> ET.Element:
 def _windows() -> ET.Element:
     windows = []
     for i, (name, page) in enumerate(DASHBOARDS.items()):
-        inside = [_e("viewpoint", {"name": w}) for _, parts in page for _, w in parts
-                  if isinstance(w, str)]  # fmt: skip
+        # Every chart fills its box. By default Tableau keeps a chart's own size, so the number
+        # cards were narrow and the bar chart scrolled (2026-12-16).
+        inside = [_e("viewpoint", {"name": w}, _e("zoom", {"type": "entire-view"}))
+                  for _, parts in page for _, w in parts if isinstance(w, str)]  # fmt: skip
         look = {"class": "dashboard", "maximized": "true" if i == 0 else None, "name": name}
         windows.append(_e("window", look, _e("viewpoints", None, *inside), _e("active", {"id": -1}),
                           _id(f"window {name}")))  # fmt: skip
@@ -588,11 +690,15 @@ def _windows() -> ET.Element:
 def workbook() -> str:
     root = _e(
         "workbook",
-        {"original-version": VERSION, "source-build": "0.0.0 (0000.0.0.0)",
+        {"original-version": VERSION, "source-build": SOURCE_BUILD,
          "source-platform": "win", "version": VERSION},
-        _e("document-format-change-manifest", None, _e("ManifestByVersion")),
+        # Format features this file uses, by Tableau's own names: ids on sheets and on windows.
+        # The data sources are in the older format, which Tableau upgrades by itself.
+        _e("document-format-change-manifest", None, *[_e(name) for name in FORMAT_FEATURES]),
         _e("preferences"),
         _e("datasources", None, _parameters(), *[_datasource(file) for file in FILES]),
+        # The map service, listed once for the whole workbook as Tableau does itself.
+        _e("mapsources", None, _e("mapsource", {"name": "Tableau"})),
         _e("worksheets", None, *[_worksheet(sheet) for sheet in SHEETS]),
         _e("dashboards", None, *[_dashboard(name, page) for name, page in DASHBOARDS.items()]),
         _windows(),
@@ -603,15 +709,21 @@ def workbook() -> str:
     )
 
 
-def package(tables) -> None:
-    """The workbook and its data in one file, which is what Tableau Public wants."""
-    with zipfile.ZipFile(PACKAGE, "w", zipfile.ZIP_DEFLATED) as packed:
-        packed.writestr(WORKBOOK.name, workbook())
-        for name, table in tables.items():
-            if list(table.columns) != list(FILES[name]):
-                raise ValueError(f"{name} has other columns than the workbook expects")
-            packed.writestr(f"Data/{name}.csv", table.to_csv(index=False))
-            print(f"{name:12} {len(table):>7,} rows")
+def package(tables, target=PACKAGE) -> None:
+    """The workbook and its data in one file, which is what Tableau Public wants.
+
+    Each table goes in twice: as CSV, which anyone can read, and as Tableau's extract, which is
+    what the charts use.
+    """
+    with tempfile.TemporaryDirectory() as folder:
+        # Refuses a table with other columns, before the package is opened.
+        extracts = extract.write(tables, FILES, Path(folder))
+        with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as packed:
+            packed.writestr(WORKBOOK.name, workbook())
+            for name, table in tables.items():
+                packed.writestr(f"Data/{name}.csv", table.to_csv(index=False))
+                packed.write(extracts[name], extract.path(name))
+                print(f"{name:12} {len(table):>7,} rows")
 
 
 def main() -> None:

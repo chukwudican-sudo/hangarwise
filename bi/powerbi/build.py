@@ -1,6 +1,6 @@
 """Write the Power BI report as a project: text files that Power BI Desktop opens like any report.
 
-  python -m bi.powerbi.build            writes bi/powerbi/AssetIQ.pbip and its two folders
+  python -m bi.powerbi.build            writes bi/powerbi/Hangarwise.pbip and its two folders
   python -m bi.powerbi.build --local    the same into data/bi/powerbi/, with the real workspace
                                         address filled in, ready to copy to the Windows PC
 
@@ -22,9 +22,10 @@ from pathlib import Path
 from bi.powerbi.model import HIDDEN, MEASURES, RELATIONSHIPS, SORT_BY, TABLES
 from bi.powerbi.pages import BLUE, PAGES, Page, Visual
 from pipelines.workspace import owner_client, read_env
+from simulator.config import load_config
 from simulator.source import REPO
 
-NAME = "AssetIQ"
+NAME = "Hangarwise"
 HERE = REPO / "bi" / "powerbi"
 LOCAL = REPO / "data" / "bi" / "powerbi"
 SCHEMAS = "https://developer.microsoft.com/json-schemas/fabric"
@@ -42,7 +43,8 @@ TYPES = {
     "d": ("dateTime", "yyyy-mm-dd"),
     "t": ("dateTime", "yyyy-mm-dd hh:nn"),
 }
-MEASURE_TABLE = "Measures"
+# Power BI refuses a table called "Measures": it is a reserved name.
+MEASURE_TABLE = "Metrics"
 
 
 # --- The data model, in Microsoft's model language (TMDL) -----------------------------------------
@@ -74,8 +76,13 @@ def table_file(name: str) -> str:
     steps = [f'Rows = ReadTable("{name}")', f"Chosen = Table.SelectColumns(Rows, {{{chosen}}})"]
     last = "Chosen"
     if name == "dim_date":
-        # The date table also covers the flights before day 1, which no page shows.
-        steps.append("Simulated = Table.SelectRows(Chosen, each [simulated_day] >= 1)")
+        # Gold's calendar also covers the flights before day 1 and room for plans after the last
+        # day. No page shows those, and with them the day slider would start on an empty day.
+        days = load_config().days
+        steps.append(
+            "Simulated = Table.SelectRows(Chosen,"
+            f" each [simulated_day] >= 1 and [simulated_day] <= {days})"
+        )
         last = "Simulated"
     body = "let\n    " + ",\n    ".join(steps) + f"\nin\n    {last}"
     lines += [f"\tpartition {name} = m", "\t\tmode: import", "\t\tsource =", _block(body, 4), ""]
@@ -135,7 +142,7 @@ def expressions_file(workspace: str, warehouse: str) -> str:
             parameter("ReadFrom", "Databricks", "Databricks, or the exported files", choices),
             parameter("Workspace", workspace, "Address of the Databricks workspace"),
             parameter("Warehouse", warehouse, "HTTP path of the SQL warehouse"),
-            parameter("Folder", r"C:\AssetIQ\data", "Where the exported files are, for Files"),
+            parameter("Folder", r"C:\Hangarwise\data", "Where the exported files are, for Files"),
             "/// Reads one gold table, from Databricks or from the exported files",
             "expression ReadTable =",
             _block(READ_TABLE, 2),
@@ -316,6 +323,11 @@ def _objects(visual: Visual) -> dict:
         objects["legend"] = [{"properties": {"show": value(visual.legend)}}]
         shown = "categoryLabels" if visual.kind == "scatterChart" else "labels"
         objects[shown] = [{"properties": {"show": value(visual.labels)}}]
+    if visual.kind == "tableEx" and not visual.totals:
+        objects["total"] = [{"properties": {"totals": value(False)}}]
+    if visual.kind == "clusteredBarChart":
+        # Up to 40% of the width for the names, so "Fixed interval" isn't cut off.
+        objects["categoryAxis"] = [{"properties": {"maxMarginFactor": value(40)}}]
     if visual.smallest_axis is not None:
         objects["valueAxis"] = [{"properties": {"start": value(visual.smallest_axis)}}]
     if visual.name == "map":
@@ -327,6 +339,8 @@ def _objects(visual: Visual) -> dict:
         objects["valueAxis"] = [
             {"properties": {**hidden, "start": value(40.0), "end": value(57.0)}}
         ]
+        # Smaller circles, so that bases close together don't hide each other's names.
+        objects["bubbles"] = [{"properties": {"bubbleSize": value(-15)}}]
     return objects
 
 
@@ -414,10 +428,20 @@ def theme() -> dict:
             "page": {"*": {"background": [{"color": {"solid": {"color": PAGE_COLOUR}},
                                            "transparency": 0}]}},
             "card": {"*": {
-                "labels": [{"color": {"solid": {"color": TEXT}}, "fontSize": 22}],
+                # Display units 1 means none: 40,768 and not 41K, so it can be checked exactly.
+                "labels": [{"color": {"solid": {"color": TEXT}}, "fontSize": 22,
+                            "labelDisplayUnits": 1}],
                 "categoryLabels": [{"color": {"solid": {"color": SOFT_TEXT}}, "fontSize": 10}],
             }},
             "lineChart": {"*": {"lineStyles": [{"strokeWidth": 2, "showMarker": False}]}},
+            # Without these, slicer values are dark grey on black.
+            "slicer": {"*": {
+                "items": [{"fontColor": {"solid": {"color": TEXT}},
+                           "background": {"solid": {"color": CARD_COLOUR}}}],
+                "numericInputStyle": [{"fontColor": {"solid": {"color": TEXT}},
+                                       "background": {"solid": {"color": LINE_COLOUR}}}],
+                "slider": [{"show": True, "color": {"solid": {"color": BLUE}}}],
+            }},
         },
     }  # fmt: skip
 

@@ -43,6 +43,8 @@ class Visual:
     smallest_axis: float | None = None
     # Show only rows with this value: (column, value)
     only: tuple[str, object] | None = None
+    # For tables: a total row. Off where adding up the rows means nothing
+    totals: bool = True
 
 
 @dataclass(frozen=True)
@@ -55,9 +57,10 @@ class Page:
 
 def _header(title: str, question: str) -> list[Visual]:
     return [
-        Visual("title", "textbox", (24, 12, 420, 40), text=(title, 20, True, False)),
-        Visual("question", "textbox", (24, 48, 560, 28), text=(question, 11, False, True)),
-        Visual("banner", "textbox", (24, 690, 700, 26), text=(BANNER, 10, False, True)),
+        # Text boxes have padding inside. Shorter boxes than these cut the text off in Power BI.
+        Visual("title", "textbox", (24, 4, 420, 46), text=(title, 18, True, False)),
+        Visual("question", "textbox", (24, 50, 560, 34), text=(question, 11, False, True)),
+        Visual("banner", "textbox", (24, 688, 700, 32), text=(BANNER, 10, False, True)),
     ]
 
 
@@ -71,9 +74,13 @@ def _cards(names: list[str], top: int, left: int = 24, width: int = 236, height:
     ]
 
 
+# Slicer height: from the top of the page to the cards. Less, and Power BI hides the day slider.
+SH = 80
+
+
 def _day_slicer(left: int, width: int = 300) -> Visual:
     return Visual(
-        "day", "slicer", (left, 12, width, 64), {"Values": ["dim_date[simulated_day]"]},
+        "day", "slicer", (left, 12, width, SH), {"Values": ["dim_date[simulated_day]"]},
         title="Up to simulated day", style="Before",
     )  # fmt: skip
 
@@ -81,11 +88,11 @@ def _day_slicer(left: int, width: int = 300) -> Visual:
 def _scenario_slicers(left: int) -> list[Visual]:
     return [
         Visual(
-            "crews", "slicer", (left, 12, 150, 64), {"Values": ["dim_scenario[crews_per_base]"]},
+            "crews", "slicer", (left, 12, 150, SH), {"Values": ["dim_scenario[crews_per_base]"]},
             title="Crews per base", chosen=[3], style="Dropdown",
         ),
         Visual(
-            "shop", "slicer", (left + 162, 12, 150, 64), {"Values": ["dim_scenario[shop_days]"]},
+            "shop", "slicer", (left + 162, 12, 150, SH), {"Values": ["dim_scenario[shop_days]"]},
             title="Days in the shop", chosen=[10], style="Dropdown",
         ),
     ]  # fmt: skip
@@ -133,7 +140,7 @@ def engine() -> Page:
     return Page("engine", title, question, [
         *_header(title, question),
         Visual(
-            "aircraft", "slicer", (736, 12, 208, 64), {"Values": ["bi_aircraft[aircraft_id]"]},
+            "aircraft", "slicer", (736, 12, 208, SH), {"Values": ["bi_aircraft[aircraft_id]"]},
             title="Aircraft", chosen=["AC-00001"], style="Dropdown",
         ),
         _day_slicer(956),
@@ -175,11 +182,11 @@ def plan() -> Page:
         *_scenario_slicers(632),
         _day_slicer(956),
         Visual(
-            "base", "slicer", (470, 12, 150, 64), {"Values": ["dim_base[city]"]},
+            "base", "slicer", (470, 12, 150, SH), {"Values": ["dim_base[city]"]},
             title="Base", chosen=["Toronto"], style="Dropdown",
         ),
         *_cards(
-            ["Swaps in the plan", "Swaps in 7 days", "Cost of the plan", "Spares left",
+            ["Swaps in the plan", "Swaps in 7 days", "Cost of the plan", "Fewest spares left",
              "Fallback plans"], 92,
         ),
         Visual(
@@ -229,7 +236,7 @@ def comparison() -> Page:
         bars("wasted", "Wasted flights per fleet", "Flights of engine life thrown away", 646),
         bars("available", "Availability per fleet", "Aircraft available", 957),
         Visual(
-            "costline", "lineChart", (24, 294, 760, 390),
+            "costline", "lineChart", (24, 294, 600, 390),
             {
                 "Category": ["dim_date[simulated_day]"],
                 "Series": ["fact_policy_day[policy]"],
@@ -239,12 +246,12 @@ def comparison() -> Page:
             colours={"fact_policy_day[policy]": POLICIES},
         ),
         Visual(
-            "table", "tableEx", (796, 294, 461, 390),
+            "table", "tableEx", (636, 294, 621, 390),
             {"Values": [
                 "fact_policy_result[policy]", "Cost per fleet", "Spread of cost",
                 "Cost vs fixed interval", "Days on the ground per fleet",
             ]},
-            title="Averages over 20 simulated fleets of 240 aircraft, 90 days",
+            title="Averages over 20 simulated fleets of 240 aircraft, 90 days", totals=False,
         ),
     ])  # fmt: skip
 
@@ -270,6 +277,7 @@ def health() -> Page:
             {"Values": ["bi_fault_score[kind]", "bi_fault_score[what]", "Handled right",
                         "Injected"]},
             title="Quality test: problems put in on purpose, and how many were handled right",
+            totals=False,
         ),
         Visual(
             "findings", "columnChart", (24, 330, 760, 354),

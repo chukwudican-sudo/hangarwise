@@ -1,10 +1,10 @@
-# AssetIQ
+# Hangarwise
 
 **NASA C-MAPSS simulated engine data.** No real aircraft, airline or engine is involved.
 
 A predictive-maintenance data platform for a simulated fleet of jet engines. It ingests sensor readings, cleans and models them in a lakehouse, predicts how many cycles each engine has left, and plans maintenance with an optimizer.
 
-**Status: in progress.** Phase 7 of 9 is done: the simulator, the data pipeline, Airflow, the model that predicts remaining life, and the maintenance optimizer. The dashboards come next.
+**Status: in progress.** Done: the simulator, the data pipeline, Airflow, the model that predicts remaining life, the maintenance optimizer, the Power BI report and the Tableau workbook. Next: the public Tableau link, then benchmarks and polish.
 
 ## Run the tests
 
@@ -77,7 +77,9 @@ To stop Airflow, run the same command with `stop` instead of `up -d --build --wa
 
 ## Look at the dashboards
 
-Five Power BI pages, and two of them again in Tableau for anyone with a browser. Both are written by a script and tested before anyone opens them. How to open and change them: [bi/README.md](bi/README.md).
+Five Power BI pages, and two of them again in Tableau for anyone with a browser (the public link comes once it is published). Both are written by a script and tested before anyone opens them, and both were checked by hand in the real programs. How to open and change them: [bi/README.md](bi/README.md).
+
+Without Power BI: [all five pages as a PDF](bi/Hangarwise-report.pdf). The five headline numbers are the same in SQL, in the exported files, in the simulator's own records and in Power BI: [bi-reconciliation.md](docs/bi-reconciliation.md).
 
 ## Read more
 
@@ -89,6 +91,8 @@ Five Power BI pages, and two of them again in Tableau for anyone with a browser.
 - [Backtest](docs/backtest-report.md) and [tuning](docs/tuning-report.md) of the three maintenance policies
 - [What if the assumptions are wrong?](docs/sensitivity-report.md) and [what if there were fewer crews?](docs/scenarios-report.md)
 - [Design decisions](docs/adr/): why the project is built this way
+
+Technical names (the Databricks catalog and logins, the Airflow and Docker names) use `assetiq`, the project's working name while it was built.
 
 ## Data credit
 

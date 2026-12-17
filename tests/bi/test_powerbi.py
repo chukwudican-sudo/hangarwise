@@ -4,13 +4,16 @@ import itertools
 import json
 import re
 
+import pandas as pd
 import pytest
 
+from bi.export import FOLDER as EXPORTED_FOLDER
 from bi.export import TABLES as EXPORTED
 from bi.powerbi import build
 from bi.powerbi.model import HEADLINE, MEASURES, RELATIONSHIPS, SORT_BY, TABLES
 from bi.powerbi.pages import BANNER, PAGES
 from pipelines.gold import SQL
+from simulator.config import load_config
 from simulator.source import REPO
 
 VISUALS = [(page, visual) for page in PAGES for visual in page.visuals]
@@ -47,7 +50,7 @@ def test_relationships_go_from_a_fact_to_a_dimension():
     for table, key, other in RELATIONSHIPS:
         assert table not in dimensions, "a chain of dimensions can filter in two ways"
         assert TABLES[table][key] == TABLES[other][key]
-    text = (build.HERE / "AssetIQ.SemanticModel/definition/relationships.tmdl").read_text()
+    text = (build.HERE / "Hangarwise.SemanticModel/definition/relationships.tmdl").read_text()
     assert "bothDirections" not in text
 
 
@@ -143,7 +146,7 @@ def test_files_in_the_repo_are_up_to_date(tmp_path):
     kept = [
         p
         for part in ("Report", "SemanticModel")
-        for p in (build.HERE / f"AssetIQ.{part}").rglob("*")
+        for p in (build.HERE / f"Hangarwise.{part}").rglob("*")
     ]
     assert {p.relative_to(build.HERE) for p in kept if p.is_file()} <= set(made)
 
@@ -162,3 +165,29 @@ def test_every_file_is_valid_json_with_unique_names():
             assert content["name"] == path.parent.name
             names.append((path.parents[2].name, content["name"]))
     assert len(names) == len(set(names)) == len(VISUALS)
+
+
+def test_no_table_has_a_name_that_power_bi_refuses():
+    """Power BI Desktop won't open a model with a table called "Measures" (found on 2026-12-16)."""
+    tables = build.HERE / "Hangarwise.SemanticModel" / "definition" / "tables"
+    names = [path.stem for path in tables.glob("*.tmdl")]
+    assert build.MEASURE_TABLE in names
+    assert "measures" not in {name.lower() for name in names}
+
+
+def test_the_calendar_holds_exactly_the_days_the_tables_use():
+    """The day slider starts on the last day of the calendar. A later, empty day made the
+    "this evening" numbers blank in Power BI (found on 2026-12-16)."""
+    days = load_config().days
+    text = (build.HERE / "Hangarwise.SemanticModel/definition/tables/dim_date.tmdl").read_text()
+    assert f"[simulated_day] >= 1 and [simulated_day] <= {days}" in text
+    folder = EXPORTED_FOLDER
+    if not (folder / "dim_date.parquet").exists():
+        pytest.skip("needs python -m bi.export")
+    calendar = pd.read_parquet(folder / "dim_date.parquet")
+    kept = set(calendar.loc[calendar["simulated_day"].between(1, days), "date_key"])
+    assert len(kept) == days
+    for path in folder.glob("*.parquet"):
+        table = pd.read_parquet(path)
+        if "date_key" in table and path.stem != "dim_date":
+            assert set(table["date_key"]) <= kept, path.stem
