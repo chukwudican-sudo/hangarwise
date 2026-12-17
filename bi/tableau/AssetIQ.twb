@@ -500,6 +500,9 @@
       </style>
     </datasource>
   </datasources>
+  <mapsources>
+    <mapsource name="Tableau" />
+  </mapsources>
   <worksheets>
     <worksheet name="Act now">
       <layout-options>
@@ -1032,6 +1035,9 @@
           <style-rule element="header-div">
             <format attr="line-visibility" value="off" />
           </style-rule>
+          <style-rule element="axis">
+            <format attr="title" class="0" field="[federated.fleet_days].[sum:flying:qk]" scope="cols" value="Engines flying" />
+          </style-rule>
         </style>
         <panes>
           <pane selection-relaxation-option="selection-relaxation-allow">
@@ -1124,6 +1130,8 @@
             <format attr="line-visibility" value="off" />
           </style-rule>
           <style-rule element="axis">
+            <format attr="title" class="0" field="[federated.fleet_days].[usr:Share that can fly:qk]" scope="rows" value="Could fly" />
+            <format attr="title" class="0" field="[federated.fleet_days].[none:date:qk]" scope="cols" value="Simulated date" />
             <encoding attr="space" class="0" field="[federated.fleet_days].[usr:Share that can fly:qk]" field-type="quantitative" min="0.8" range-type="fixedmin" scope="rows" type="space" />
           </style-rule>
         </style>
@@ -1222,6 +1230,9 @@
           </style-rule>
           <style-rule element="header-div">
             <format attr="line-visibility" value="off" />
+          </style-rule>
+          <style-rule element="axis">
+            <format attr="title" class="0" field="[federated.policies].[avg:failures:qk]" scope="cols" value="Average of 20 fleets" />
           </style-rule>
         </style>
         <panes>
@@ -1326,6 +1337,9 @@
           <style-rule element="header-div">
             <format attr="line-visibility" value="off" />
           </style-rule>
+          <style-rule element="axis">
+            <format attr="title" class="0" field="[federated.policies].[avg:cost:qk]" scope="cols" value="Average of 20 fleets" />
+          </style-rule>
         </style>
         <panes>
           <pane selection-relaxation-option="selection-relaxation-allow">
@@ -1429,6 +1443,9 @@
           <style-rule element="header-div">
             <format attr="line-visibility" value="off" />
           </style-rule>
+          <style-rule element="axis">
+            <format attr="title" class="0" field="[federated.policies].[avg:wasted_flights:qk]" scope="cols" value="Average of 20 fleets" />
+          </style-rule>
         </style>
         <panes>
           <pane selection-relaxation-option="selection-relaxation-allow">
@@ -1531,6 +1548,9 @@
           </style-rule>
           <style-rule element="header-div">
             <format attr="line-visibility" value="off" />
+          </style-rule>
+          <style-rule element="axis">
+            <format attr="title" class="0" field="[federated.policies].[avg:availability:qk]" scope="cols" value="Average of 20 fleets" />
           </style-rule>
         </style>
         <panes>
@@ -1637,6 +1657,10 @@
           <style-rule element="header-div">
             <format attr="line-visibility" value="off" />
           </style-rule>
+          <style-rule element="axis">
+            <format attr="title" class="0" field="[federated.policy_days].[sum:cost_so_far:qk]" scope="rows" value="Cost so far" />
+            <format attr="title" class="0" field="[federated.policy_days].[none:simulated_day:qk]" scope="cols" value="Simulated day" />
+          </style-rule>
         </style>
         <panes>
           <pane selection-relaxation-option="selection-relaxation-allow">
@@ -1700,7 +1724,7 @@
       <zones>
         <zone h="100000" w="100000" x="0" y="0" id="18" type-v2="layout-basic">
           <zone h="100000" w="100000" x="0" y="0" id="17" param="vert" type-v2="layout-flow">
-            <zone h="8000" id="1" param="horz" type-v2="layout-flow" w="100000" x="0" y="0">
+            <zone h="8000" id="1" param="horz" type-v2="layout-flow" w="100000" x="0" y="0" fixed-size="64" is-fixed="true">
               <zone h="8000" id="2" w="60000" x="0" y="0" type-v2="text">
                 <formatted-text>
                   <run fontsize="20" fontcolor="#EFEFEF" bold="true">Fleet overview
@@ -1723,7 +1747,7 @@
                 </zone-style>
               </zone>
             </zone>
-            <zone h="12000" id="4" param="horz" type-v2="layout-flow" w="100000" x="0" y="8000">
+            <zone h="12000" id="4" param="horz" type-v2="layout-flow" w="100000" x="0" y="8000" fixed-size="96" is-fixed="true">
               <zone h="12000" id="5" w="25000" x="0" y="8000" name="Act now">
                 <zone-style>
                   <format attr="background-color" value="#191919" />
@@ -1774,7 +1798,7 @@
                   <format attr="margin" value="4" />
                 </zone-style>
               </zone>
-              <zone h="43750" id="12" w="12000" x="88000" y="20000" name="Health" param="[federated.fleet_days].[none:health:nk]" type-v2="color">
+              <zone h="43750" id="12" w="12000" x="88000" y="20000" name="Health" param="[federated.fleet_days].[none:health:nk]" type-v2="color" fixed-size="144" is-fixed="true">
                 <zone-style>
                   <format attr="background-color" value="#191919" />
                   <format attr="border-style" value="none" />
@@ -1783,7 +1807,7 @@
                 </zone-style>
               </zone>
             </zone>
-            <zone h="30000" id="13" param="horz" type-v2="layout-flow" w="100000" x="0" y="63750">
+            <zone h="30000" id="13" param="horz" type-v2="layout-flow" w="100000" x="0" y="63750" fixed-size="240" is-fixed="true">
               <zone h="30000" id="14" w="100000" x="0" y="63750" name="Ability to fly">
                 <zone-style>
                   <format attr="background-color" value="#191919" />
@@ -1793,7 +1817,7 @@
                 </zone-style>
               </zone>
             </zone>
-            <zone h="6250" id="15" param="horz" type-v2="layout-flow" w="100000" x="0" y="93750">
+            <zone h="6250" id="15" param="horz" type-v2="layout-flow" w="100000" x="0" y="93750" fixed-size="50" is-fixed="true">
               <zone h="6250" id="16" w="100000" x="0" y="93750" type-v2="text">
                 <formatted-text>
                   <run fontsize="10" fontcolor="#EFEFEF" bold="true">NASA C-MAPSS simulated engine data. Costs are made up.
@@ -1870,7 +1894,7 @@
       <zones>
         <zone h="100000" w="100000" x="0" y="0" id="16" type-v2="layout-basic">
           <zone h="100000" w="100000" x="0" y="0" id="15" param="vert" type-v2="layout-flow">
-            <zone h="8000" id="1" param="horz" type-v2="layout-flow" w="100000" x="0" y="0">
+            <zone h="8000" id="1" param="horz" type-v2="layout-flow" w="100000" x="0" y="0" fixed-size="64" is-fixed="true">
               <zone h="8000" id="2" w="60000" x="0" y="0" type-v2="text">
                 <formatted-text>
                   <run fontsize="20" fontcolor="#EFEFEF" bold="true">Policy comparison
@@ -1901,7 +1925,7 @@
                 </zone-style>
               </zone>
             </zone>
-            <zone h="30000" id="5" param="horz" type-v2="layout-flow" w="100000" x="0" y="8000">
+            <zone h="30000" id="5" param="horz" type-v2="layout-flow" w="100000" x="0" y="8000" fixed-size="240" is-fixed="true">
               <zone h="30000" id="6" w="25000" x="0" y="8000" name="Failures">
                 <zone-style>
                   <format attr="background-color" value="#191919" />
@@ -1944,7 +1968,7 @@
                   <format attr="margin" value="4" />
                 </zone-style>
               </zone>
-              <zone h="48750" id="12" w="14000" x="86000" y="38000" name="Cost over time" param="[federated.policy_days].[none:policy:nk]" type-v2="color">
+              <zone h="48750" id="12" w="14000" x="86000" y="38000" name="Cost over time" param="[federated.policy_days].[none:policy:nk]" type-v2="color" fixed-size="168" is-fixed="true">
                 <zone-style>
                   <format attr="background-color" value="#191919" />
                   <format attr="border-style" value="none" />
@@ -1953,7 +1977,7 @@
                 </zone-style>
               </zone>
             </zone>
-            <zone h="13250" id="13" param="horz" type-v2="layout-flow" w="100000" x="0" y="86750">
+            <zone h="13250" id="13" param="horz" type-v2="layout-flow" w="100000" x="0" y="86750" fixed-size="106" is-fixed="true">
               <zone h="13250" id="14" w="100000" x="0" y="86750" type-v2="text">
                 <formatted-text>
                   <run fontsize="10" fontcolor="#EFEFEF" bold="true">NASA C-MAPSS simulated engine data. Costs are made up.
@@ -1987,24 +2011,48 @@
   <windows>
     <window class="dashboard" maximized="true" name="Fleet overview">
       <viewpoints>
-        <viewpoint name="Act now" />
-        <viewpoint name="Due" />
-        <viewpoint name="Flying" />
-        <viewpoint name="Availability" />
-        <viewpoint name="Map" />
-        <viewpoint name="Health" />
-        <viewpoint name="Ability to fly" />
+        <viewpoint name="Act now">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="Due">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="Flying">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="Availability">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="Map">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="Health">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="Ability to fly">
+          <zoom type="entire-view" />
+        </viewpoint>
       </viewpoints>
       <active id="-1" />
       <simple-id uuid="{0B14FBA7-E3F6-50E4-A663-35ABB0A425A3}" />
     </window>
     <window class="dashboard" name="Policy comparison">
       <viewpoints>
-        <viewpoint name="Failures" />
-        <viewpoint name="Cost" />
-        <viewpoint name="Wasted" />
-        <viewpoint name="Available" />
-        <viewpoint name="Cost over time" />
+        <viewpoint name="Failures">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="Cost">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="Wasted">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="Available">
+          <zoom type="entire-view" />
+        </viewpoint>
+        <viewpoint name="Cost over time">
+          <zoom type="entire-view" />
+        </viewpoint>
       </viewpoints>
       <active id="-1" />
       <simple-id uuid="{954EEE75-EA79-5058-8A2F-DED411875E20}" />

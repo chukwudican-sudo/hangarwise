@@ -140,6 +140,8 @@ class Sheet:
     labels: bool = False
     # Where the value axis starts, if not at zero
     axis_start: float | None = None
+    # Short axis titles, by shelf ("rows" or "cols"). Tableau's own got cut off ("Share tha...").
+    titles: dict[str, str] = field(default_factory=dict)
 
 
 def _number(name: str, title: str, what: str, only: str) -> Sheet:
@@ -150,6 +152,7 @@ def _policy(name: str, title: str, column: str) -> Sheet:
     return Sheet(
         name, title, "policies", "Bar", rows=["policy"], cols=[f"avg:{column}"],
         encodings={"color": "policy"}, only=["Chosen scenario"], labels=True,
+        titles={"cols": "Average of 20 fleets"},
     )  # fmt: skip
 
 
@@ -168,10 +171,12 @@ SHEETS = [
         "Health", "Engines per base, by health", "fleet_days", "Bar",
         rows=["city"], cols=["sum:flying"], encodings={"color": "health"},
         only=["This evening"], without=("health", NOT_FLYING), labels=True,
+        titles={"cols": "Engines flying"},
     ),
     Sheet(
         "Ability to fly", "Share of aircraft that could fly, per day", "fleet_days", "Line",
         rows=["Share that can fly"], cols=["date"], only=["Until this evening"], axis_start=0.8,
+        titles={"rows": "Could fly", "cols": "Simulated date"},
     ),
     _policy("Failures", "Engine failures", "failures"),
     _policy("Cost", "Cost, in made-up units", "cost"),
@@ -180,7 +185,7 @@ SHEETS = [
     Sheet(
         "Cost over time", "Cost since day 1, for the fleet in the replay", "policy_days", "Line",
         rows=["sum:cost_so_far"], cols=["simulated_day"], encodings={"color": "policy"},
-        only=["Chosen scenario"],
+        only=["Chosen scenario"], titles={"rows": "Cost so far", "cols": "Simulated day"},
     ),
 ]  # fmt: skip
 
@@ -495,14 +500,21 @@ def _worksheet(sheet: Sheet) -> ET.Element:
         header_div={"line_visibility": "off"},
         **({"map": {"map_style": "dark"}} if is_map else {}),
     )
+    axis = []
+    for scope, words in sheet.titles.items():
+        shelf = sheet.rows if scope == "rows" else sheet.cols
+        where = {"class": 0, "field": _full(sheet.file, shelf[0]), "scope": scope}
+        axis.append(_e("format", {"attr": "title", **where, "value": words}))
     if sheet.axis_start is not None:
         # The end of the axis stays automatic.
-        axis = {
+        start = {
             "attr": "space", "class": 0, "field": _full(sheet.file, sheet.rows[0]),
             "field-type": "quantitative", "min": sheet.axis_start, "range-type": "fixedmin",
             "scope": "rows", "type": "space",
         }  # fmt: skip
-        style.append(_e("style-rule", {"element": "axis"}, _e("encoding", axis)))
+        axis.append(_e("encoding", start))
+    if axis:
+        style.append(_e("style-rule", {"element": "axis"}, *axis))
     mark = {"mark_color": sheet.colour}
     if sheet.labels or big:
         mark |= {"mark_labels_show": "true", "mark_labels_cull": "true"}
@@ -550,6 +562,11 @@ def _zone_style(background: str, margin: int = 4) -> ET.Element:
     )
 
 
+def _fixed(pixels: int) -> dict:
+    """A size Tableau keeps, in pixels along the container: a row's height, a legend's width."""
+    return {"fixed-size": pixels, "is-fixed": "true"}
+
+
 def _dashboard(name: str, page: list) -> ET.Element:
     """Containers in containers: the page is a column of rows, and every row is split in widths.
 
@@ -560,7 +577,7 @@ def _dashboard(name: str, page: list) -> ET.Element:
     total = sum(height for height, _ in page)
     sheets = {sheet.name: sheet for sheet in SHEETS}
 
-    def zone(what, x, y, w, h) -> ET.Element:
+    def zone(what, x, y, w, h, pixels) -> ET.Element:
         place = {"h": h, "id": next(numbers), "w": w, "x": x, "y": y}
         if isinstance(what, str):
             return _e("zone", {**place, "name": what}, _zone_style(CARD_COLOUR))
@@ -574,18 +591,22 @@ def _dashboard(name: str, page: list) -> ET.Element:
         if isinstance(what, Legend):
             sheet = sheets[what.sheet]
             look = {"name": sheet.name, "param": _full(sheet.file, sheet.encodings["color"]),
-                    "type-v2": "color"}  # fmt: skip
+                    "type-v2": "color", **_fixed(pixels)}  # fmt: skip
             return _e("zone", {**place, **look}, _zone_style(CARD_COLOUR))
         return _e("zone", {**place, "type-v2": "text"}, _runs(what), _zone_style(PAGE_COLOUR))
 
+    # The tallest row takes whatever is left. Without fixed sizes Tableau shares the height out by
+    # what each chart would like, and the text cards took twice their space (2026-12-16).
+    flexible = max(height for height, _ in page)
     rows, top = [], 0
     for height, parts in page:
         h = units * height // total
+        fixed = _fixed(height) if height != flexible else {}
         row = _e("zone", {"h": h, "id": next(numbers), "param": "horz", "type-v2": "layout-flow",
-                          "w": units, "x": 0, "y": top})  # fmt: skip
+                          "w": units, "x": 0, "y": top, **fixed})  # fmt: skip
         left = 0
         for share, what in parts:
-            row.append(zone(what, left, top, units * share // 100, h))
+            row.append(zone(what, left, top, units * share // 100, h, WIDTH * share // 100))
             left += units * share // 100
         rows.append(row)
         top += h
@@ -625,8 +646,10 @@ def _dashboard(name: str, page: list) -> ET.Element:
 def _windows() -> ET.Element:
     windows = []
     for i, (name, page) in enumerate(DASHBOARDS.items()):
-        inside = [_e("viewpoint", {"name": w}) for _, parts in page for _, w in parts
-                  if isinstance(w, str)]  # fmt: skip
+        # Every chart fills its box. By default Tableau keeps a chart's own size, so the number
+        # cards were narrow and the bar chart scrolled (2026-12-16).
+        inside = [_e("viewpoint", {"name": w}, _e("zoom", {"type": "entire-view"}))
+                  for _, parts in page for _, w in parts if isinstance(w, str)]  # fmt: skip
         look = {"class": "dashboard", "maximized": "true" if i == 0 else None, "name": name}
         windows.append(_e("window", look, _e("viewpoints", None, *inside), _e("active", {"id": -1}),
                           _id(f"window {name}")))  # fmt: skip
@@ -647,6 +670,8 @@ def workbook() -> str:
         _e("document-format-change-manifest", None, *[_e(name) for name in FORMAT_FEATURES]),
         _e("preferences"),
         _e("datasources", None, _parameters(), *[_datasource(file) for file in FILES]),
+        # The map service, listed once for the whole workbook as Tableau does itself.
+        _e("mapsources", None, _e("mapsource", {"name": "Tableau"})),
         _e("worksheets", None, *[_worksheet(sheet) for sheet in SHEETS]),
         _e("dashboards", None, *[_dashboard(name, page) for name, page in DASHBOARDS.items()]),
         _windows(),

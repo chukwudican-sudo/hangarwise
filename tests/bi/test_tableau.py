@@ -295,3 +295,42 @@ def test_a_table_with_other_columns_is_refused_before_anything_is_written(tmp_pa
     with pytest.raises(ValueError, match="policies"):
         build.package(tables, target)
     assert not target.exists()
+
+
+# --- Layout: what Tableau Public 2026.3 showed on 2026-12-16 -------------------------------------
+
+
+@pytest.mark.parametrize("name", DASHBOARDS)
+def test_every_chart_fills_its_box(name):
+    """Otherwise Tableau keeps a chart's own size: narrow number cards, a bar chart that scrolls."""
+    charts = {z.get("name") for z in DASHBOARDS[name].iter("zone") if z.get("type-v2") is None}
+    points = ROOT.findall(f"windows/window[@name='{name}']/viewpoints/viewpoint")
+    assert {point.get("name") for point in points} == charts
+    assert all(point.find("zoom").get("type") == "entire-view" for point in points)
+
+
+@pytest.mark.parametrize("name", DASHBOARDS)
+def test_rows_keep_their_height_and_the_tallest_takes_the_rest(name):
+    """Without fixed sizes Tableau gave the number cards twice their height."""
+    rows = DASHBOARDS[name].findall("zones/zone/zone/zone")
+    planned = [height for height, _ in build.DASHBOARDS[name]]
+    assert len(rows) == len(planned)
+    tallest = max(planned)
+    for row, height in zip(rows, planned, strict=True):
+        if height == tallest:
+            assert row.get("is-fixed") is None
+        else:
+            assert (row.get("is-fixed"), row.get("fixed-size")) == ("true", str(height))
+    legends = [z for z in DASHBOARDS[name].iter("zone") if z.get("type-v2") == "color"]
+    assert legends and all(legend.get("is-fixed") == "true" for legend in legends)
+
+
+@pytest.mark.parametrize("sheet", [s for s in build.SHEETS if s.titles], ids=lambda s: s.name)
+def test_an_axis_title_belongs_to_a_field_on_that_axis(sheet):
+    rule = WORKSHEETS[sheet.name].find("table/style/style-rule[@element='axis']")
+    titles = {f.get("scope"): f for f in rule.findall("format") if f.get("attr") == "title"}
+    assert set(titles) == set(sheet.titles)
+    for scope, title in titles.items():
+        shelf = WORKSHEETS[sheet.name].findtext(f"table/{scope}")
+        assert title.get("field") in shelf
+        assert title.get("value") == sheet.titles[scope]
