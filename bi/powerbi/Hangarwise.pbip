@@ -4,7 +4,7 @@
   "artifacts": [
     {
       "report": {
-        "path": "AssetIQ.Report"
+        "path": "Hangarwise.Report"
       }
     }
   ],

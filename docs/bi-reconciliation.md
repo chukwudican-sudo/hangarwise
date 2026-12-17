@@ -12,4 +12,4 @@ Over all 90 simulated days of the replay. SQL is the view `kpi_headline` on Data
 | Flights | 40,768 | 40,768 | 40,768 | 40,768 | yes |
 | Late readings | 0.85% | 0.85% | 0.85% | 0.85% | yes |
 
-Power BI: Page 1 (Fleet overview) of bi/AssetIQ-report.pdf, exported from Power BI Desktop on Windows with the day slider at 90, read on 2026-12-16. Connection: Databricks SQL warehouse, login assetiq-reader (Databricks Client Credentials), import mode.
+Power BI: Page 1 (Fleet overview) of bi/Hangarwise-report.pdf, exported from Power BI Desktop on Windows with the day slider at 90, read on 2026-12-16. Connection: Databricks SQL warehouse, login assetiq-reader (Databricks Client Credentials), import mode.

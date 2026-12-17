@@ -1,8 +1,8 @@
 """Write the Tableau workbook: two pages of the control room that anyone can open in a browser.
 
-  python -m bi.tableau.build             writes bi/tableau/AssetIQ.twb
+  python -m bi.tableau.build             writes bi/tableau/Hangarwise.twb
   python -m bi.tableau.build --package   also packs it with its data (CSV and Tableau extracts),
-                                         as data/bi/AssetIQ.twbx
+                                         as data/bi/Hangarwise.twbx
 
 A workbook is an XML file, and Tableau publishes the rules it has to follow:
 https://github.com/tableau/tableau-document-schemas. Written as code it can be reviewed and tested,
@@ -24,8 +24,8 @@ from bi.tableau import extract
 from bi.tableau.data import NOT_FLYING, load
 from simulator.source import REPO
 
-WORKBOOK = REPO / "bi" / "tableau" / "AssetIQ.twb"
-PACKAGE = FOLDER / "AssetIQ.twbx"
+WORKBOOK = REPO / "bi" / "tableau" / "Hangarwise.twb"
+PACKAGE = FOLDER / "Hangarwise.twbx"
 # The file format's version, not the app's: Tableau has written 18.1 into every workbook since 2018.
 # A newer number makes Tableau treat the file as a format from the future, and it refuses it.
 VERSION = "18.1"

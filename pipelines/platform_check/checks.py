@@ -48,7 +48,7 @@ def prepare(ctx: Context) -> None:
     for statement in (
         # Free Edition can only create a catalog with SQL. The API asks for a storage address.
         "CREATE CATALOG IF NOT EXISTS assetiq"
-        " COMMENT 'AssetIQ. NASA C-MAPSS simulated engine data.'",
+        " COMMENT 'Hangarwise. NASA C-MAPSS simulated engine data.'",
         f"CREATE SCHEMA IF NOT EXISTS {SCHEMA} COMMENT 'Temporary: platform check'",
         f"CREATE SCHEMA IF NOT EXISTS {TRUTH_SCHEMA} COMMENT 'Temporary: platform check'",
         f"CREATE VOLUME IF NOT EXISTS {SCHEMA}.files",

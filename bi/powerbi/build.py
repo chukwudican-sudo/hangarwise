@@ -1,6 +1,6 @@
 """Write the Power BI report as a project: text files that Power BI Desktop opens like any report.
 
-  python -m bi.powerbi.build            writes bi/powerbi/AssetIQ.pbip and its two folders
+  python -m bi.powerbi.build            writes bi/powerbi/Hangarwise.pbip and its two folders
   python -m bi.powerbi.build --local    the same into data/bi/powerbi/, with the real workspace
                                         address filled in, ready to copy to the Windows PC
 
@@ -25,7 +25,7 @@ from pipelines.workspace import owner_client, read_env
 from simulator.config import load_config
 from simulator.source import REPO
 
-NAME = "AssetIQ"
+NAME = "Hangarwise"
 HERE = REPO / "bi" / "powerbi"
 LOCAL = REPO / "data" / "bi" / "powerbi"
 SCHEMAS = "https://developer.microsoft.com/json-schemas/fabric"
@@ -142,7 +142,7 @@ def expressions_file(workspace: str, warehouse: str) -> str:
             parameter("ReadFrom", "Databricks", "Databricks, or the exported files", choices),
             parameter("Workspace", workspace, "Address of the Databricks workspace"),
             parameter("Warehouse", warehouse, "HTTP path of the SQL warehouse"),
-            parameter("Folder", r"C:\AssetIQ\data", "Where the exported files are, for Files"),
+            parameter("Folder", r"C:\Hangarwise\data", "Where the exported files are, for Files"),
             "/// Reads one gold table, from Databricks or from the exported files",
             "expression ReadTable =",
             _block(READ_TABLE, 2),

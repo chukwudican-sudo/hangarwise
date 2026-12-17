@@ -8,7 +8,7 @@ expression Workspace = "your-workspace.cloud.databricks.com" meta [IsParameterQu
 expression Warehouse = "/sql/1.0/warehouses/your-warehouse" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 
 /// Where the exported files are, for Files
-expression Folder = "C:\AssetIQ\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+expression Folder = "C:\Hangarwise\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 
 /// Reads one gold table, from Databricks or from the exported files
 expression ReadTable =

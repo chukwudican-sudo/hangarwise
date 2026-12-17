@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.1.0/schema.json",
   "themeCollection": {
     "customTheme": {
-      "name": "AssetIQDark.json",
+      "name": "HangarwiseDark.json",
       "reportVersionAtImport": {
         "visual": "2.8.0",
         "report": "3.1.0",
@@ -17,8 +17,8 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "AssetIQDark.json",
-          "path": "AssetIQDark.json",
+          "name": "HangarwiseDark.json",
+          "path": "HangarwiseDark.json",
           "type": "CustomTheme"
         }
       ]

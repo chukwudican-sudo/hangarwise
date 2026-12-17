@@ -188,7 +188,7 @@ def test_the_real_comparison_fits_the_workbook():
 def test_the_workbook_says_which_file_format_it_is_in():
     """Tableau's own files say version 18.1, whatever the app version. With 26.1, Tableau Public
     2026.3 refused to load the workbook (found on 2026-12-16)."""
-    text = (REPO / "bi" / "tableau" / "AssetIQ.twb").read_text()
+    text = (REPO / "bi" / "tableau" / "Hangarwise.twb").read_text()
     head = re.search(r"<workbook [^>]*>", text).group(0)
     assert 'version="18.1"' in head and 'original-version="18.1"' in head
     assert re.search(r'source-build="20\d\d\.\d\.\d \(\d{5}\.\d\d\.\d{4}\.\d{4}\)"', head)
@@ -198,7 +198,7 @@ def test_the_workbook_says_which_file_format_it_is_in():
 def test_only_format_features_that_tableau_knows_are_declared():
     """An unknown name in the manifest stops Tableau from loading the workbook (found on
     2026-12-16 with the placeholder ManifestByVersion)."""
-    root = ET.parse(REPO / "bi" / "tableau" / "AssetIQ.twb").getroot()
+    root = ET.parse(REPO / "bi" / "tableau" / "Hangarwise.twb").getroot()
     manifest = root.find("document-format-change-manifest")
     declared = {child.tag for child in manifest}
     # Every name in a manifest that Tableau Public 2026.3 wrote itself.
@@ -262,7 +262,7 @@ def small_tables() -> dict[str, pd.DataFrame]:
 
 def test_the_package_holds_each_table_as_csv_and_as_an_extract(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    target = tmp_path / "AssetIQ.twbx"
+    target = tmp_path / "Hangarwise.twbx"
     tables = small_tables()
     build.package(tables, target)
     folder = tmp_path / "unpacked"
@@ -285,13 +285,13 @@ def test_the_package_holds_each_table_as_csv_and_as_an_extract(tmp_path, monkeyp
                 assert sorted(got) == sorted(table[column].tolist())
         assert (folder / f"Data/{name}.csv").exists()
     # Hyper writes no log file into the folder it runs in.
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["AssetIQ.twbx", "unpacked"]
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["Hangarwise.twbx", "unpacked"]
 
 
 def test_a_table_with_other_columns_is_refused_before_anything_is_written(tmp_path):
     tables = small_tables()
     tables["policies"] = tables["policies"].rename(columns={"cost": "price"})
-    target = tmp_path / "AssetIQ.twbx"
+    target = tmp_path / "Hangarwise.twbx"
     with pytest.raises(ValueError, match="policies"):
         build.package(tables, target)
     assert not target.exists()
