@@ -40,7 +40,7 @@ What this does and doesn't show:
 - A cleverer pandas program could work through the engines in groups and need less memory. That is more code to write and to test, and Spark does it by itself.
 - Every engine flew 100 times. The engines are copies of NASA's train engines with a little noise.
 
-Made by `python -m benchmarks.spark_vs_pandas` on 2026-12-14, commit `588fda6`, on an Apple M4, 10 cores, 16 GB memory. Data: NASA C-MAPSS, sha256 74bef434a34db25c.
+Made by `python -m benchmarks.spark_vs_pandas` on 2026-12-14, commit `588fda6`, on Apple M4, 10 cores, 16 GB memory. Data: NASA C-MAPSS, sha256 74bef434a34db25c.
 
 ## Only the new day, or everything again?
 
@@ -67,7 +67,7 @@ The simulated fleet of 240 aircraft. After so many days, either one new day is a
 - One new day is the middle of three days in a row. Everything was measured once.
 - Spark's own start isn't included. It is the same for both.
 
-Made by `python -m benchmarks.refresh` on 2026-12-14, commit `588fda6`, on an Apple M4, 10 cores, 16 GB memory. Data: NASA C-MAPSS, sha256 74bef434a34db25c.
+Made by `python -m benchmarks.refresh` on 2026-12-14, commit `588fda6`, on Apple M4, 10 cores, 16 GB memory. Data: NASA C-MAPSS, sha256 74bef434a34db25c.
 
 ## How big can the planner get?
 
@@ -86,7 +86,25 @@ One plan for the next 30 days, for one base. The evenings come from simulated va
 - 32 times as many aircraft take 37 times as long.
 - Bases with several engine models, where not every spare fits, weren't tested.
 
-Made by `python -m benchmarks.planner` on 2026-12-14, commit `588fda6`, on an Apple M4, 10 cores, 16 GB memory. Data: NASA C-MAPSS, sha256 74bef434a34db25c.
+Made by `python -m benchmarks.planner` on 2026-12-14, commit `588fda6`, on Apple M4, 10 cores, 16 GB memory. Data: NASA C-MAPSS, sha256 74bef434a34db25c.
+
+## How fast does a day reach gold on Databricks?
+
+Read from the real replay of 90 simulated days, nothing run again. One Databricks job per day takes that day's landing files through bronze, silver, the quality checks and gold, up to the frozen decision. Measured from the moment the last file of the day had landed until the logbook said the day was finished.
+
+|  | Middle | Fastest | Slowest |
+| --- | --- | --- | --- |
+| Landing files to gold | 2.6 min | 2.0 min | 3.7 min |
+| The Databricks job | 2.3 min | 108.4 s | 3.5 min |
+| of which starting up | 2.0 s | 1.0 s | 4.0 s |
+| of which working | 2.2 min | 105.0 s | 3.5 min |
+| Flights in the day | 452 | 433 | 475 |
+
+- Over all days, 3.4 flights per second of work.
+- The 2 days the quality gate stopped are left out of the times. They waited 14.7 min and 2.7 min for a corrected file, which a person sends, and then took 3.7 min and 2.4 min.
+- The times include Airflow noticing the new files and the start-up of serverless compute. Free Edition shares its compute, so the same job can take longer on another day.
+
+Made by `python -m benchmarks.pipeline_speed` on 2026-12-16, commit `fd989ca`, on Databricks Free Edition, serverless jobs, read from this Mac. Data: NASA C-MAPSS, sha256 74bef434a34db25c.
 
 ## Measured elsewhere
 
