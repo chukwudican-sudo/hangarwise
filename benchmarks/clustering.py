@@ -33,22 +33,28 @@ TABLE = f"{SCHEMA}.engine_features_copies"
 COPIES = 50
 REPEATS = 5
 FIRST_DAY, DAYS = "2026-01-01", 90
-QUERY_DAY = "2026-02-15"
+# One day per run, spread over the 90 days. Each run also asks about another engine, so no run can
+# be answered from the result cache. (Changing only the text of a query wasn't enough.)
+QUERY_DAYS = ("2026-01-20", "2026-02-05", "2026-02-15", "2026-03-01", "2026-03-20")
 
 
-def queries(table: str, engine: str, run: int) -> dict[str, str]:
-    # "AND run = run" makes every run's text different, so no answer comes from the result cache.
-    same = f"{run} = {run}"
+def queries(table: str, engine: str, day: str) -> dict[str, str]:
     return {
         "one engine": (
             f"SELECT cycle, event_time, sensor_02_z FROM {table}"
-            f" WHERE engine_lifecycle_id = '{engine}' AND {same} ORDER BY cycle"
+            f" WHERE engine_lifecycle_id = '{engine}' ORDER BY cycle"
         ),
         "one day": (
-            f"SELECT aircraft_id, count(*) FROM {table} WHERE event_time >= '{QUERY_DAY}'"
-            f" AND event_time < date_add('{QUERY_DAY}', 1) AND {same} GROUP BY aircraft_id"
+            f"SELECT aircraft_id, count(*) FROM {table} WHERE event_time >= '{day}'"
+            f" AND event_time < date_add('{day}', 1) GROUP BY aircraft_id"
         ),
     }
+
+
+def spread_out(names: list[str], count: int) -> list[str]:
+    """count names evenly spaced through the sorted list: different engines, different copies."""
+    ordered = sorted(names)
+    return [ordered[i * len(ordered) // count] for i in range(count)]
 
 
 def fill(sql) -> None:
@@ -112,14 +118,21 @@ def history(client, statement_ids: list[str]) -> list[dict]:
     ]
 
 
-def measure(client, warehouse: str, table: str, engine: str) -> dict:
+def measure(client, warehouse: str, table: str) -> dict:
+    names = [
+        row[0]
+        for row in run_sql(client, warehouse, f"SELECT DISTINCT engine_lifecycle_id FROM {table}")
+    ]
+    engines = spread_out(names, REPEATS)
     ids: dict[str, list[str]] = {}
-    for run in range(REPEATS):
-        for name, text in queries(table, engine, run).items():
+    for engine, day in zip(engines, QUERY_DAYS, strict=True):
+        for name, text in queries(table, engine, day).items():
             ids.setdefault(name, []).append(execute(client, warehouse, text)[0])
-    result = {"layout": layout(client, warehouse, table), "engine": engine, "queries": {}}
+    result = {"layout": layout(client, warehouse, table), "engines": engines, "queries": {}}
     for name, statement_ids in ids.items():
         runs = history(client, statement_ids)
+        if any(run["from_result_cache"] for run in runs):
+            raise RuntimeError(f"{name} on {table}: an answer came from the result cache")
         result["queries"][name] = {
             "runs": runs,
             "middle_ms": median(run["total_ms"] for run in runs),
@@ -141,17 +154,15 @@ def main() -> None:
 
     # The real gold table first, at the size the project really has.
     (source_rows,) = sql(f"SELECT count(*) FROM {SOURCE}")[0]
-    (real_engine,) = sql(f"SELECT min(engine_lifecycle_id) FROM {SOURCE}")[0]
-    gold = measure(client, warehouse, SOURCE, real_engine)
+    gold = measure(client, warehouse, SOURCE)
     try:
         fill(sql)
         (rows,) = sql(f"SELECT count(*) FROM {TABLE}")[0]
         if int(rows) != COPIES * int(source_rows):
             raise RuntimeError(f"the copy has {rows} rows, {COPIES * int(source_rows)} expected")
-        (engine,) = sql(f"SELECT min(engine_lifecycle_id) FROM {TABLE}")[0]
-        before = measure(client, warehouse, TABLE, engine)
+        before = measure(client, warehouse, TABLE)
         sql(f"OPTIMIZE {TABLE}")
-        after = measure(client, warehouse, TABLE, engine)
+        after = measure(client, warehouse, TABLE)
     finally:
         if not keep:
             try:
@@ -165,7 +176,7 @@ def main() -> None:
             "gold": gold,
             "copies": COPIES,
             "rows": int(rows),
-            "day": QUERY_DAY,
+            "days": list(QUERY_DAYS),
             "before": before,
             "after": after,
         },

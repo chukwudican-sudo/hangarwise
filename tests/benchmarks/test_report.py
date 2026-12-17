@@ -154,4 +154,4 @@ def test_the_clustering_section_says_how_many_files_each_layout_reads():
     assert "| One engine | 50 copies, as appended | 90 | 90 | 0 | 10 | 0.500 s |" in text
     assert "- One engine: 90 of 90 files as appended, 1 of 4 files after OPTIMIZE." in text
     assert "- One day: 1 of 90 files as appended, 2 of 4 files after OPTIMIZE." in text
-    assert "1 file of 2 MB" in text and "middle of 2 runs" in text
+    assert "1 file of 2 MB" in text and "Each query ran 2 times" in text

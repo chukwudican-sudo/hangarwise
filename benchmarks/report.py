@@ -287,33 +287,39 @@ def clustering_section(results: dict) -> list[str]:
         f"{results['copies']} copies, as appended": results["before"],
         f"{results['copies']} copies, after OPTIMIZE": results["after"],
     }
+
+    def middle_of(measured: dict, query: str, key: str) -> float:
+        # Every run asks about another engine or day, so the counts differ a little.
+        return median(run[key] for run in measured["queries"][query]["runs"])
+
     rows = []
     for query in ("one engine", "one day"):
         for state, measured in states.items():
-            first = measured["queries"][query]["runs"][0]
             rows.append(
                 [
                     query.capitalize(),
                     state,
                     f"{measured['layout']['files']:,}",
-                    f"{first['read_files']:,}",
-                    f"{first['skipped_files']:,}",
-                    f"{first['rows_read']:,}",
+                    f"{middle_of(measured, query, 'read_files'):,.0f}",
+                    f"{middle_of(measured, query, 'skipped_files'):,.0f}",
+                    f"{middle_of(measured, query, 'rows_read'):,.0f}",
                     _seconds(measured["queries"][query]["middle_ms"] / 1000),
                 ]
             )
     gold, before, after = results["gold"], results["before"], results["after"]
 
     def files(measured: dict, query: str) -> str:
-        read = measured["queries"][query]["runs"][0]["read_files"]
-        return f"{read:,} of {measured['layout']['files']:,} files"
+        read = middle_of(measured, query, "read_files")
+        return f"{read:,.0f} of {measured['layout']['files']:,} files"
 
     return [
         "## Does clustering help the dashboards' queries?",
         "",
         "Two queries of the kind the dashboards send: one engine's features over time (the"
         " engine page), and the whole fleet on one simulated day. The table is engine_features,"
-        " clustered by engine and time, like all of gold.",
+        " clustered by engine and time, like all of gold. Each query ran"
+        f" {len(after['queries']['one engine']['runs'])} times, for different engines and days;"
+        " the table shows the middle value.",
         "",
         f"At the project's real size the table is {gold['layout']['files']:,}"
         f" file{'' if gold['layout']['files'] == 1 else 's'} of"
@@ -330,9 +336,8 @@ def clustering_section(results: dict) -> list[str]:
         f"- One day: {files(before, 'one day')} as appended, {files(after, 'one day')} after"
         " OPTIMIZE.",
         "- Files read and skipped come from Databricks' query history and don't depend on how"
-        " busy the shared compute is. The times do: they are the middle of"
-        f" {len(after['queries']['one engine']['runs'])} runs on Free Edition's smallest SQL"
-        " warehouse, with no answer from the result cache.",
+        " busy the shared compute is. The times do: Free Edition's smallest SQL warehouse, with"
+        " no answer from the result cache.",
         "- The copies are synthetic: the same simulated engines, each with its own id.",
         "",
         _source(results["context"]),
