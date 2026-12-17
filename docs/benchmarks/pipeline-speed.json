@@ -1,0 +1,942 @@
+{
+  "context": {
+    "command": "python -m benchmarks.pipeline_speed",
+    "commit": "fd989ca",
+    "date": "2026-12-16",
+    "machine": "Databricks Free Edition, serverless jobs, read from this Mac",
+    "data": "NASA C-MAPSS, sha256 74bef434a34db25c"
+  },
+  "run": "backtest_seed1",
+  "summary": {
+    "days": 90,
+    "days_stopped_by_the_gate": 2,
+    "landing_to_gold_s": {
+      "median": 154.6535,
+      "min": 121.006,
+      "max": 223.188
+    },
+    "job_s": {
+      "median": 137.76749999999998,
+      "min": 108.358,
+      "max": 211.317
+    },
+    "setup_s": {
+      "median": 2.0,
+      "min": 1.0,
+      "max": 4.0
+    },
+    "execution_s": {
+      "median": 135.0,
+      "min": 105.0,
+      "max": 208.0
+    },
+    "flights": {
+      "median": 452.0,
+      "min": 433,
+      "max": 475
+    },
+    "flights_per_second_of_work": 3.3545626594256563
+  },
+  "days": [
+    {
+      "date": "2026-01-01",
+      "landing_to_gold_s": 178.101,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 669681679976385,
+      "job_s": 151.898,
+      "setup_s": 3.0,
+      "execution_s": 148.0,
+      "flights": 452
+    },
+    {
+      "date": "2026-01-02",
+      "landing_to_gold_s": 125.938,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 14114758022046,
+      "job_s": 112.207,
+      "setup_s": 2.0,
+      "execution_s": 109.0,
+      "flights": 433
+    },
+    {
+      "date": "2026-01-03",
+      "landing_to_gold_s": 121.006,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 1091598332340027,
+      "job_s": 108.358,
+      "setup_s": 2.0,
+      "execution_s": 105.0,
+      "flights": 440
+    },
+    {
+      "date": "2026-01-04",
+      "landing_to_gold_s": 132.427,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 105175764298201,
+      "job_s": 117.747,
+      "setup_s": 2.0,
+      "execution_s": 115.0,
+      "flights": 438
+    },
+    {
+      "date": "2026-01-05",
+      "landing_to_gold_s": 132.535,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 895027489325483,
+      "job_s": 111.336,
+      "setup_s": 3.0,
+      "execution_s": 107.0,
+      "flights": 462
+    },
+    {
+      "date": "2026-01-06",
+      "landing_to_gold_s": 122.253,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 1078657258727625,
+      "job_s": 109.698,
+      "setup_s": 2.0,
+      "execution_s": 107.0,
+      "flights": 468
+    },
+    {
+      "date": "2026-01-07",
+      "landing_to_gold_s": 132.539,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 590048191357686,
+      "job_s": 113.999,
+      "setup_s": 2.0,
+      "execution_s": 111.0,
+      "flights": 451
+    },
+    {
+      "date": "2026-01-08",
+      "landing_to_gold_s": 154.224,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 48392110056796,
+      "job_s": 133.527,
+      "setup_s": 2.0,
+      "execution_s": 130.0,
+      "flights": 458
+    },
+    {
+      "date": "2026-01-09",
+      "landing_to_gold_s": 142.416,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 45780719911244,
+      "job_s": 131.088,
+      "setup_s": 2.0,
+      "execution_s": 128.0,
+      "flights": 465
+    },
+    {
+      "date": "2026-01-10",
+      "landing_to_gold_s": 152.18,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 265514948068474,
+      "job_s": 131.375,
+      "setup_s": 4.0,
+      "execution_s": 126.0,
+      "flights": 471
+    },
+    {
+      "date": "2026-01-11",
+      "landing_to_gold_s": 154.299,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 724397583879197,
+      "job_s": 135.371,
+      "setup_s": 2.0,
+      "execution_s": 132.0,
+      "flights": 451
+    },
+    {
+      "date": "2026-01-12",
+      "landing_to_gold_s": 153.405,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 821433161168230,
+      "job_s": 133.01,
+      "setup_s": 2.0,
+      "execution_s": 130.0,
+      "flights": 444
+    },
+    {
+      "date": "2026-01-13",
+      "landing_to_gold_s": 153.425,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 757710135745059,
+      "job_s": 135.848,
+      "setup_s": 2.0,
+      "execution_s": 133.0,
+      "flights": 456
+    },
+    {
+      "date": "2026-01-14",
+      "landing_to_gold_s": 146.211,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 1052125806262362,
+      "job_s": 124.928,
+      "setup_s": 2.0,
+      "execution_s": 122.0,
+      "flights": 438
+    },
+    {
+      "date": "2026-01-15",
+      "landing_to_gold_s": 153.895,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 952297553651940,
+      "job_s": 136.064,
+      "setup_s": 2.0,
+      "execution_s": 133.0,
+      "flights": 454
+    },
+    {
+      "date": "2026-01-16",
+      "landing_to_gold_s": 154.642,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 919696301682114,
+      "job_s": 132.833,
+      "setup_s": 2.0,
+      "execution_s": 130.0,
+      "flights": 457
+    },
+    {
+      "date": "2026-01-17",
+      "landing_to_gold_s": 156.239,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 130871622093718,
+      "job_s": 138.778,
+      "setup_s": 2.0,
+      "execution_s": 136.0,
+      "flights": 444
+    },
+    {
+      "date": "2026-01-18",
+      "landing_to_gold_s": 154.665,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 941453250266812,
+      "job_s": 133.921,
+      "setup_s": 2.0,
+      "execution_s": 131.0,
+      "flights": 448
+    },
+    {
+      "date": "2026-01-19",
+      "landing_to_gold_s": 154.756,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 753998107829050,
+      "job_s": 132.513,
+      "setup_s": 3.0,
+      "execution_s": 128.0,
+      "flights": 475
+    },
+    {
+      "date": "2026-01-20",
+      "landing_to_gold_s": 154.004,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 221596759094761,
+      "job_s": 135.0,
+      "setup_s": 2.0,
+      "execution_s": 132.0,
+      "flights": 464
+    },
+    {
+      "date": "2026-01-21",
+      "landing_to_gold_s": 154.119,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 265221639313431,
+      "job_s": 137.829,
+      "setup_s": 2.0,
+      "execution_s": 135.0,
+      "flights": 450
+    },
+    {
+      "date": "2026-01-22",
+      "landing_to_gold_s": 153.763,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 377412006520767,
+      "job_s": 133.723,
+      "setup_s": 2.0,
+      "execution_s": 131.0,
+      "flights": 446
+    },
+    {
+      "date": "2026-01-23",
+      "landing_to_gold_s": 151.64,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 196236140235787,
+      "job_s": 140.096,
+      "setup_s": 2.0,
+      "execution_s": 137.0,
+      "flights": 451
+    },
+    {
+      "date": "2026-01-24",
+      "landing_to_gold_s": 154.71,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 435618369165504,
+      "job_s": 135.716,
+      "setup_s": 2.0,
+      "execution_s": 133.0,
+      "flights": 443
+    },
+    {
+      "date": "2026-01-25",
+      "landing_to_gold_s": 152.772,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 145468628535976,
+      "job_s": 134.24,
+      "setup_s": 2.0,
+      "execution_s": 131.0,
+      "flights": 461
+    },
+    {
+      "date": "2026-01-26",
+      "landing_to_gold_s": 151.534,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 988016202381079,
+      "job_s": 139.081,
+      "setup_s": 2.0,
+      "execution_s": 136.0,
+      "flights": 456
+    },
+    {
+      "date": "2026-01-27",
+      "landing_to_gold_s": 151.793,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 348217567252163,
+      "job_s": 138.491,
+      "setup_s": 2.0,
+      "execution_s": 135.0,
+      "flights": 456
+    },
+    {
+      "date": "2026-01-28",
+      "landing_to_gold_s": 151.755,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 558272393626672,
+      "job_s": 141.076,
+      "setup_s": 3.0,
+      "execution_s": 137.0,
+      "flights": 465
+    },
+    {
+      "date": "2026-01-29",
+      "landing_to_gold_s": 151.942,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 851857475221659,
+      "job_s": 137.963,
+      "setup_s": 2.0,
+      "execution_s": 135.0,
+      "flights": 463
+    },
+    {
+      "date": "2026-01-30",
+      "landing_to_gold_s": 151.383,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 717208212938808,
+      "job_s": 136.081,
+      "setup_s": 2.0,
+      "execution_s": 133.0,
+      "flights": 457
+    },
+    {
+      "date": "2026-01-31",
+      "landing_to_gold_s": 151.94,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 316007377861703,
+      "job_s": 134.224,
+      "setup_s": 2.0,
+      "execution_s": 131.0,
+      "flights": 447
+    },
+    {
+      "date": "2026-02-01",
+      "landing_to_gold_s": 152.627,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 550524141779068,
+      "job_s": 139.111,
+      "setup_s": 2.0,
+      "execution_s": 136.0,
+      "flights": 449
+    },
+    {
+      "date": "2026-02-02",
+      "landing_to_gold_s": 152.253,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 6490681241774,
+      "job_s": 138.944,
+      "setup_s": 2.0,
+      "execution_s": 136.0,
+      "flights": 455
+    },
+    {
+      "date": "2026-02-03",
+      "landing_to_gold_s": 151.52,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 760138798268824,
+      "job_s": 140.196,
+      "setup_s": 2.0,
+      "execution_s": 137.0,
+      "flights": 446
+    },
+    {
+      "date": "2026-02-04",
+      "landing_to_gold_s": 154.131,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 1052230331857117,
+      "job_s": 137.068,
+      "setup_s": 2.0,
+      "execution_s": 134.0,
+      "flights": 446
+    },
+    {
+      "date": "2026-02-05",
+      "landing_to_gold_s": 152.196,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 616010290082147,
+      "job_s": 140.814,
+      "setup_s": 2.0,
+      "execution_s": 138.0,
+      "flights": 448
+    },
+    {
+      "date": "2026-02-06",
+      "landing_to_gold_s": 152.292,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 845011991639039,
+      "job_s": 136.809,
+      "setup_s": 2.0,
+      "execution_s": 134.0,
+      "flights": 454
+    },
+    {
+      "date": "2026-02-07",
+      "landing_to_gold_s": 152.272,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 650969173141419,
+      "job_s": 137.467,
+      "setup_s": 2.0,
+      "execution_s": 134.0,
+      "flights": 447
+    },
+    {
+      "date": "2026-02-08",
+      "landing_to_gold_s": 161.045,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 506603960552443,
+      "job_s": 143.255,
+      "setup_s": 2.0,
+      "execution_s": 140.0,
+      "flights": 455
+    },
+    {
+      "date": "2026-02-09",
+      "landing_to_gold_s": 152.147,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 556304892771589,
+      "job_s": 134.897,
+      "setup_s": 2.0,
+      "execution_s": 132.0,
+      "flights": 462
+    },
+    {
+      "date": "2026-02-10",
+      "landing_to_gold_s": 162.509,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 1084793081110707,
+      "job_s": 141.786,
+      "setup_s": 2.0,
+      "execution_s": 139.0,
+      "flights": 437
+    },
+    {
+      "date": "2026-02-11",
+      "landing_to_gold_s": 151.648,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 993839367166168,
+      "job_s": 134.567,
+      "setup_s": 2.0,
+      "execution_s": 131.0,
+      "flights": 445
+    },
+    {
+      "date": "2026-02-12",
+      "landing_to_gold_s": 223.188,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 242205848285577,
+      "job_s": 211.317,
+      "setup_s": 2.0,
+      "execution_s": 208.0,
+      "flights": 443
+    },
+    {
+      "date": "2026-02-13",
+      "landing_to_gold_s": 151.879,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 1053627302103849,
+      "job_s": 134.774,
+      "setup_s": 2.0,
+      "execution_s": 132.0,
+      "flights": 454
+    },
+    {
+      "date": "2026-02-14",
+      "landing_to_gold_s": 155.214,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 297169184006989,
+      "job_s": 136.793,
+      "setup_s": 2.0,
+      "execution_s": 134.0,
+      "flights": 460
+    },
+    {
+      "date": "2026-02-15",
+      "landing_to_gold_s": 163.807,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 817510410502321,
+      "job_s": 137.229,
+      "setup_s": 2.0,
+      "execution_s": 134.0,
+      "flights": 459
+    },
+    {
+      "date": "2026-02-16",
+      "landing_to_gold_s": 159.739,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 789484768963623,
+      "job_s": 134.908,
+      "setup_s": 2.0,
+      "execution_s": 132.0,
+      "flights": 452
+    },
+    {
+      "date": "2026-02-17",
+      "landing_to_gold_s": 160.934,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 667277193994387,
+      "job_s": 140.567,
+      "setup_s": 2.0,
+      "execution_s": 138.0,
+      "flights": 448
+    },
+    {
+      "date": "2026-02-18",
+      "landing_to_gold_s": 157.449,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 718989696174963,
+      "job_s": 139.06,
+      "setup_s": 3.0,
+      "execution_s": 135.0,
+      "flights": 452
+    },
+    {
+      "date": "2026-02-19",
+      "landing_to_gold_s": 155.782,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 61014873152980,
+      "job_s": 137.242,
+      "setup_s": 2.0,
+      "execution_s": 134.0,
+      "flights": 447
+    },
+    {
+      "date": "2026-02-20",
+      "landing_to_gold_s": 157.495,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 688799589675175,
+      "job_s": 139.929,
+      "setup_s": 3.0,
+      "execution_s": 136.0,
+      "flights": 452
+    },
+    {
+      "date": "2026-02-21",
+      "landing_to_gold_s": 168.127,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 982999611141892,
+      "job_s": 141.77,
+      "setup_s": 2.0,
+      "execution_s": 139.0,
+      "flights": 456
+    },
+    {
+      "date": "2026-02-22",
+      "landing_to_gold_s": 157.485,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 360632782925342,
+      "job_s": 135.37,
+      "setup_s": 2.0,
+      "execution_s": 132.0,
+      "flights": 450
+    },
+    {
+      "date": "2026-02-23",
+      "landing_to_gold_s": 223.091,
+      "waited_for_correction_s": 881.641,
+      "databricks_run_id": 990899661893880,
+      "job_s": 200.678,
+      "setup_s": 3.0,
+      "execution_s": 196.0,
+      "flights": 456
+    },
+    {
+      "date": "2026-02-24",
+      "landing_to_gold_s": 178.578,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 175814288088949,
+      "job_s": 154.607,
+      "setup_s": 3.0,
+      "execution_s": 151.0,
+      "flights": 443
+    },
+    {
+      "date": "2026-02-25",
+      "landing_to_gold_s": 167.838,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 626704229813499,
+      "job_s": 149.587,
+      "setup_s": 2.0,
+      "execution_s": 147.0,
+      "flights": 444
+    },
+    {
+      "date": "2026-02-26",
+      "landing_to_gold_s": 170.368,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 662555028099519,
+      "job_s": 148.88,
+      "setup_s": 2.0,
+      "execution_s": 146.0,
+      "flights": 448
+    },
+    {
+      "date": "2026-02-27",
+      "landing_to_gold_s": 166.738,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 130460185407128,
+      "job_s": 142.132,
+      "setup_s": 2.0,
+      "execution_s": 139.0,
+      "flights": 460
+    },
+    {
+      "date": "2026-02-28",
+      "landing_to_gold_s": 184.643,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 577802754543033,
+      "job_s": 162.023,
+      "setup_s": 2.0,
+      "execution_s": 159.0,
+      "flights": 456
+    },
+    {
+      "date": "2026-03-01",
+      "landing_to_gold_s": 154.184,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 440827594796426,
+      "job_s": 139.228,
+      "setup_s": 2.0,
+      "execution_s": 136.0,
+      "flights": 450
+    },
+    {
+      "date": "2026-03-02",
+      "landing_to_gold_s": 144.687,
+      "waited_for_correction_s": 159.403,
+      "databricks_run_id": 922864503209282,
+      "job_s": 127.683,
+      "setup_s": 2.0,
+      "execution_s": 125.0,
+      "flights": 461
+    },
+    {
+      "date": "2026-03-03",
+      "landing_to_gold_s": 154.58,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 1119918792070926,
+      "job_s": 137.704,
+      "setup_s": 3.0,
+      "execution_s": 134.0,
+      "flights": 451
+    },
+    {
+      "date": "2026-03-04",
+      "landing_to_gold_s": 151.544,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 1008790040238287,
+      "job_s": 140.747,
+      "setup_s": 2.0,
+      "execution_s": 138.0,
+      "flights": 442
+    },
+    {
+      "date": "2026-03-05",
+      "landing_to_gold_s": 152.344,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 1121400500404303,
+      "job_s": 140.107,
+      "setup_s": 3.0,
+      "execution_s": 136.0,
+      "flights": 454
+    },
+    {
+      "date": "2026-03-06",
+      "landing_to_gold_s": 152.592,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 787081977802740,
+      "job_s": 136.227,
+      "setup_s": 2.0,
+      "execution_s": 133.0,
+      "flights": 444
+    },
+    {
+      "date": "2026-03-07",
+      "landing_to_gold_s": 151.813,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 293632937959837,
+      "job_s": 140.892,
+      "setup_s": 2.0,
+      "execution_s": 138.0,
+      "flights": 449
+    },
+    {
+      "date": "2026-03-08",
+      "landing_to_gold_s": 153.875,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 945797424519361,
+      "job_s": 138.551,
+      "setup_s": 2.0,
+      "execution_s": 135.0,
+      "flights": 453
+    },
+    {
+      "date": "2026-03-09",
+      "landing_to_gold_s": 162.611,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 1028796329589300,
+      "job_s": 141.75,
+      "setup_s": 2.0,
+      "execution_s": 139.0,
+      "flights": 454
+    },
+    {
+      "date": "2026-03-10",
+      "landing_to_gold_s": 155.107,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 128288648644676,
+      "job_s": 136.072,
+      "setup_s": 2.0,
+      "execution_s": 133.0,
+      "flights": 453
+    },
+    {
+      "date": "2026-03-11",
+      "landing_to_gold_s": 155.444,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 51853747432951,
+      "job_s": 137.194,
+      "setup_s": 2.0,
+      "execution_s": 134.0,
+      "flights": 462
+    },
+    {
+      "date": "2026-03-12",
+      "landing_to_gold_s": 156.304,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 764642921293676,
+      "job_s": 139.408,
+      "setup_s": 3.0,
+      "execution_s": 135.0,
+      "flights": 455
+    },
+    {
+      "date": "2026-03-13",
+      "landing_to_gold_s": 167.013,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 835499260489294,
+      "job_s": 141.799,
+      "setup_s": 3.0,
+      "execution_s": 138.0,
+      "flights": 452
+    },
+    {
+      "date": "2026-03-14",
+      "landing_to_gold_s": 157.28,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 1052472298001126,
+      "job_s": 135.29,
+      "setup_s": 2.0,
+      "execution_s": 132.0,
+      "flights": 445
+    },
+    {
+      "date": "2026-03-15",
+      "landing_to_gold_s": 158.837,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 837515090156584,
+      "job_s": 137.706,
+      "setup_s": 2.0,
+      "execution_s": 135.0,
+      "flights": 446
+    },
+    {
+      "date": "2026-03-16",
+      "landing_to_gold_s": 157.317,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 194889995109277,
+      "job_s": 139.574,
+      "setup_s": 2.0,
+      "execution_s": 136.0,
+      "flights": 450
+    },
+    {
+      "date": "2026-03-17",
+      "landing_to_gold_s": 159.375,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 314969983450433,
+      "job_s": 133.077,
+      "setup_s": 1.0,
+      "execution_s": 131.0,
+      "flights": 464
+    },
+    {
+      "date": "2026-03-18",
+      "landing_to_gold_s": 156.418,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 13396132782221,
+      "job_s": 137.131,
+      "setup_s": 2.0,
+      "execution_s": 134.0,
+      "flights": 471
+    },
+    {
+      "date": "2026-03-19",
+      "landing_to_gold_s": 156.78,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 998332622190145,
+      "job_s": 135.737,
+      "setup_s": 3.0,
+      "execution_s": 132.0,
+      "flights": 468
+    },
+    {
+      "date": "2026-03-20",
+      "landing_to_gold_s": 173.123,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 344893191023118,
+      "job_s": 141.808,
+      "setup_s": 2.0,
+      "execution_s": 139.0,
+      "flights": 456
+    },
+    {
+      "date": "2026-03-21",
+      "landing_to_gold_s": 167.651,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 3397215392164,
+      "job_s": 139.393,
+      "setup_s": 2.0,
+      "execution_s": 136.0,
+      "flights": 467
+    },
+    {
+      "date": "2026-03-22",
+      "landing_to_gold_s": 175.099,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 1112626985873201,
+      "job_s": 143.274,
+      "setup_s": 2.0,
+      "execution_s": 140.0,
+      "flights": 446
+    },
+    {
+      "date": "2026-03-23",
+      "landing_to_gold_s": 166.32,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 394987423025439,
+      "job_s": 139.587,
+      "setup_s": 2.0,
+      "execution_s": 137.0,
+      "flights": 452
+    },
+    {
+      "date": "2026-03-24",
+      "landing_to_gold_s": 159.36,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 927755784379807,
+      "job_s": 141.423,
+      "setup_s": 1.0,
+      "execution_s": 139.0,
+      "flights": 453
+    },
+    {
+      "date": "2026-03-25",
+      "landing_to_gold_s": 160.451,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 509632903453258,
+      "job_s": 141.276,
+      "setup_s": 3.0,
+      "execution_s": 137.0,
+      "flights": 461
+    },
+    {
+      "date": "2026-03-26",
+      "landing_to_gold_s": 159.665,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 1041485200360181,
+      "job_s": 140.552,
+      "setup_s": 3.0,
+      "execution_s": 136.0,
+      "flights": 453
+    },
+    {
+      "date": "2026-03-27",
+      "landing_to_gold_s": 167.361,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 55553305924026,
+      "job_s": 142.075,
+      "setup_s": 3.0,
+      "execution_s": 138.0,
+      "flights": 458
+    },
+    {
+      "date": "2026-03-28",
+      "landing_to_gold_s": 154.099,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 277698713888279,
+      "job_s": 140.72,
+      "setup_s": 2.0,
+      "execution_s": 138.0,
+      "flights": 462
+    },
+    {
+      "date": "2026-03-29",
+      "landing_to_gold_s": 156.076,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 611894465232122,
+      "job_s": 140.808,
+      "setup_s": 2.0,
+      "execution_s": 137.0,
+      "flights": 450
+    },
+    {
+      "date": "2026-03-30",
+      "landing_to_gold_s": 160.403,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 430806295866677,
+      "job_s": 137.634,
+      "setup_s": 2.0,
+      "execution_s": 135.0,
+      "flights": 440
+    },
+    {
+      "date": "2026-03-31",
+      "landing_to_gold_s": 159.483,
+      "waited_for_correction_s": 0,
+      "databricks_run_id": 297830117279432,
+      "job_s": 140.427,
+      "setup_s": 2.0,
+      "execution_s": 137.0,
+      "flights": 458
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "context": {
+    "command": "python -m benchmarks.planner",
+    "commit": "588fda6",
+    "date": "2026-12-14",
+    "machine": "Apple M4, 10 cores, 16 GB memory",
+    "data": "NASA C-MAPSS, sha256 74bef434a34db25c"
+  },
+  "seeds": [
+    401,
+    402
+  ],
+  "effort": 2.0,
+  "sizes": [
+    {
+      "base_size": 30,
+      "aircraft_planned": 28.8,
+      "evenings": 60,
+      "swaps_planned": 13.5,
+      "median_s": 0.0041,
+      "p95_s": 0.0058,
+      "worst_s": 0.0067,
+      "proved_best": 60,
+      "worst_gap_percent": 0.0,
+      "fallbacks": 0,
+      "infeasible": 0
+    },
+    {
+      "base_size": 60,
+      "aircraft_planned": 58.0,
+      "evenings": 60,
+      "swaps_planned": 27.6,
+      "median_s": 0.007,
+      "p95_s": 0.0089,
+      "worst_s": 0.0098,
+      "proved_best": 60,
+      "worst_gap_percent": 0.0,
+      "fallbacks": 0,
+      "infeasible": 0
+    },
+    {
+      "base_size": 120,
+      "aircraft_planned": 116.1,
+      "evenings": 60,
+      "swaps_planned": 55.2,
+      "median_s": 0.0121,
+      "p95_s": 0.0153,
+      "worst_s": 0.0174,
+      "proved_best": 60,
+      "worst_gap_percent": 0.0,
+      "fallbacks": 0,
+      "infeasible": 0
+    },
+    {
+      "base_size": 240,
+      "aircraft_planned": 230.9,
+      "evenings": 60,
+      "swaps_planned": 114.0,
+      "median_s": 0.0291,
+      "p95_s": 0.0385,
+      "worst_s": 0.0498,
+      "proved_best": 60,
+      "worst_gap_percent": 0.0,
+      "fallbacks": 0,
+      "infeasible": 0
+    },
+    {
+      "base_size": 480,
+      "aircraft_planned": 464.1,
+      "evenings": 60,
+      "swaps_planned": 227.8,
+      "median_s": 0.0697,
+      "p95_s": 0.0839,
+      "worst_s": 0.0898,
+      "proved_best": 60,
+      "worst_gap_percent": 0.0,
+      "fallbacks": 0,
+      "infeasible": 0
+    },
+    {
+      "base_size": 960,
+      "aircraft_planned": 924.8,
+      "evenings": 60,
+      "swaps_planned": 452.1,
+      "median_s": 0.1517,
+      "p95_s": 0.1865,
+      "worst_s": 0.2473,
+      "proved_best": 60,
+      "worst_gap_percent": 0.0,
+      "fallbacks": 0,
+      "infeasible": 0
+    }
+  ]
+}

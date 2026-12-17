@@ -90,7 +90,8 @@ def write_report(results: pd.DataFrame, commit: str) -> None:
         f"Average over {results['seed'].nunique()} simulated fleets per scenario, 90 days each."
         " All three policies were tuned again for every scenario, on validation fleets. The last"
         " column is the difference in cost between the optimizer and the cheaper of the two simple"
-        " rules, with a 95% interval.",
+        " rules, with a 95% interval. All predictions come from the model as it was before day 1,"
+        ' as in the backtest\'s "frozen model" rows.',
         "",
         "**Usual weights** is the optimizer as tuned for 3 crews and 10 shop days. In the first"
         " version of this report that was the only one, and it lost clearly wherever crews or"
