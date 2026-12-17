@@ -19,6 +19,7 @@ on how busy the shared compute is. Times are given too, as the middle of five ru
 
 import argparse
 import time
+import uuid
 from statistics import median
 
 from databricks.sdk.service.sql import QueryFilter
@@ -33,19 +34,21 @@ TABLE = f"{SCHEMA}.engine_features_copies"
 COPIES = 50
 REPEATS = 5
 FIRST_DAY, DAYS = "2026-01-01", 90
-# One day per run, spread over the 90 days. Each run also asks about another engine, so no run can
-# be answered from the result cache. (Changing only the text of a query wasn't enough.)
+# One day per run, spread over the 90 days, and another engine in each run.
 QUERY_DAYS = ("2026-01-20", "2026-02-05", "2026-02-15", "2026-03-01", "2026-03-20")
 
 
-def queries(table: str, engine: str, day: str) -> dict[str, str]:
+def queries(table: str, engine: str, day: str, tag: str) -> dict[str, str]:
+    """The tag goes into every answer, so Databricks can't hand back an answer it saved earlier.
+    A condition that is always true wasn't enough: it is simplified away, and the cache matched."""
     return {
         "one engine": (
-            f"SELECT cycle, event_time, sensor_02_z FROM {table}"
+            f"SELECT '{tag}' AS tag, cycle, event_time, sensor_02_z FROM {table}"
             f" WHERE engine_lifecycle_id = '{engine}' ORDER BY cycle"
         ),
         "one day": (
-            f"SELECT aircraft_id, count(*) FROM {table} WHERE event_time >= '{day}'"
+            f"SELECT '{tag}' AS tag, aircraft_id, count(*) FROM {table}"
+            f" WHERE event_time >= '{day}'"
             f" AND event_time < date_add('{day}', 1) GROUP BY aircraft_id"
         ),
     }
@@ -126,7 +129,7 @@ def measure(client, warehouse: str, table: str) -> dict:
     engines = spread_out(names, REPEATS)
     ids: dict[str, list[str]] = {}
     for engine, day in zip(engines, QUERY_DAYS, strict=True):
-        for name, text in queries(table, engine, day).items():
+        for name, text in queries(table, engine, day, uuid.uuid4().hex).items():
             ids.setdefault(name, []).append(execute(client, warehouse, text)[0])
     result = {"layout": layout(client, warehouse, table), "engines": engines, "queries": {}}
     for name, statement_ids in ids.items():
