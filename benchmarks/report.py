@@ -8,6 +8,7 @@ sentences only describe how it was measured.
 
 from statistics import median
 
+from benchmarks.clustering import NAME as CLUSTERING
 from benchmarks.pipeline_speed import NAME as SPEED
 from benchmarks.planner import NAME as PLANNER
 from benchmarks.refresh import NAME as REFRESH
@@ -276,11 +277,75 @@ def speed_section(results: dict) -> list[str]:
     ]
 
 
+def _megabytes(count: int) -> str:
+    return f"{count / 1e6:,.0f} MB"
+
+
+def clustering_section(results: dict) -> list[str]:
+    states = {
+        "The real gold table": results["gold"],
+        f"{results['copies']} copies, as appended": results["before"],
+        f"{results['copies']} copies, after OPTIMIZE": results["after"],
+    }
+    rows = []
+    for query in ("one engine", "one day"):
+        for state, measured in states.items():
+            first = measured["queries"][query]["runs"][0]
+            rows.append(
+                [
+                    query.capitalize(),
+                    state,
+                    f"{measured['layout']['files']:,}",
+                    f"{first['read_files']:,}",
+                    f"{first['skipped_files']:,}",
+                    f"{first['rows_read']:,}",
+                    _seconds(measured["queries"][query]["middle_ms"] / 1000),
+                ]
+            )
+    gold, before, after = results["gold"], results["before"], results["after"]
+
+    def files(measured: dict, query: str) -> str:
+        read = measured["queries"][query]["runs"][0]["read_files"]
+        return f"{read:,} of {measured['layout']['files']:,} files"
+
+    return [
+        "## Does clustering help the dashboards' queries?",
+        "",
+        "Two queries of the kind the dashboards send: one engine's features over time (the"
+        " engine page), and the whole fleet on one simulated day. The table is engine_features,"
+        " clustered by engine and time, like all of gold.",
+        "",
+        f"At the project's real size the table is {gold['layout']['files']:,}"
+        f" file{'' if gold['layout']['files'] == 1 else 's'} of"
+        f" {_megabytes(gold['layout']['bytes'])}, so every query reads it whole and the layout"
+        f" can't matter. To see where it starts to, a copy with {results['copies']} times the"
+        f" data ({results['rows']:,} rows, {_megabytes(after['layout']['bytes'])}) was appended one"
+        " simulated day at a time, like the pipeline does, and measured before and after"
+        " OPTIMIZE.",
+        "",
+        *_table(["Query", "Table", "Files", "Read", "Skipped", "Rows read", "Middle time"], rows),
+        "",
+        f"- One engine: {files(before, 'one engine')} as appended, {files(after, 'one engine')}"
+        " after OPTIMIZE.",
+        f"- One day: {files(before, 'one day')} as appended, {files(after, 'one day')} after"
+        " OPTIMIZE.",
+        "- Files read and skipped come from Databricks' query history and don't depend on how"
+        " busy the shared compute is. The times do: they are the middle of"
+        f" {len(after['queries']['one engine']['runs'])} runs on Free Edition's smallest SQL"
+        " warehouse, with no answer from the result cache.",
+        "- The copies are synthetic: the same simulated engines, each with its own id.",
+        "",
+        _source(results["context"]),
+        "",
+    ]
+
+
 SECTIONS = {
     SPARK: spark_section,
     REFRESH: refresh_section,
     PLANNER: planner_section,
     SPEED: speed_section,
+    CLUSTERING: clustering_section,
 }
 
 

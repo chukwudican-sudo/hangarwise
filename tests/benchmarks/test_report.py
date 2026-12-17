@@ -133,3 +133,25 @@ def test_the_speed_section_reports_the_stopped_days_apart():
     assert "4.2 flights per second" in text
     assert "The 1 day the quality gate stopped is left out" in text and "waited 15.0 min" in text
     assert "then took 4.0 min" in text
+
+
+def test_the_clustering_section_says_how_many_files_each_layout_reads():
+    def measured(files, engine_read, day_read):
+        def query(read):
+            run = {"read_files": read, "skipped_files": files - read, "rows_read": 10,
+                   "total_ms": 500}  # fmt: skip
+            return {"runs": [run, run], "middle_ms": 500}
+
+        asked = {"one engine": query(engine_read), "one day": query(day_read)}
+        return {"layout": {"files": files, "bytes": 2_000_000}, "queries": asked}
+
+    results = {
+        "context": {"command": "c", "date": "d", "commit": "abc", "machine": "m", "data": "x"},
+        "gold": measured(1, 1, 1), "copies": 50, "rows": 3_000_000,
+        "before": measured(90, 90, 1), "after": measured(4, 1, 2),
+    }  # fmt: skip
+    text = "\n".join(report.clustering_section(results))
+    assert "| One engine | 50 copies, as appended | 90 | 90 | 0 | 10 | 0.500 s |" in text
+    assert "- One engine: 90 of 90 files as appended, 1 of 4 files after OPTIMIZE." in text
+    assert "- One day: 1 of 90 files as appended, 2 of 4 files after OPTIMIZE." in text
+    assert "1 file of 2 MB" in text and "middle of 2 runs" in text
