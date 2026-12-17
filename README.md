@@ -78,6 +78,7 @@ Measured, and published whichever way it came out. [All benchmarks](docs/benchma
 - **One new day against a full rebuild:** a new day takes about 29 s. Rebuilding all 90 days takes 16.4 minutes, 10.9 s per day.
 - **The planner:** a 30-day plan for a base with 960 aircraft takes 0.15 s, and every plan was proved the best possible.
 - **On Databricks:** a simulated day goes from its landing files to gold in 2.6 minutes (middle value of 90 days).
+- **Clustering:** at the project's real size the biggest gold table is one 25 MB file, so its layout can't matter. On a copy with 50 times the data, clustering by engine and OPTIMIZE cut what an engine query reads 6 times, but a one-day query read 17 times more than with the day-by-day layout.
 
 ## Run it yourself
 

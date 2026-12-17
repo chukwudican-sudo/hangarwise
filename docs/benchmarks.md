@@ -106,6 +106,29 @@ Read from the real replay of 90 simulated days, nothing run again. One Databrick
 
 Made by `python -m benchmarks.pipeline_speed` on 2026-12-16, commit `fd989ca`, on Databricks Free Edition, serverless jobs, read from this Mac. Data: NASA C-MAPSS, sha256 74bef434a34db25c.
 
+## Does clustering help the dashboards' queries?
+
+Two queries of the kind the dashboards send: one engine's features over time (the engine page), and the whole fleet on one simulated day. The table is engine_features, clustered by engine and time, like all of gold. Each query ran 5 times, for different engines and days; the table shows the middle value.
+
+At the project's real size the table is 1 file of 25 MB, so every query reads it and the layout can't matter. To see where it starts to, a copy with 50 times the data (3,176,400 rows) was appended one simulated day at a time, like the pipeline does, and measured before and after OPTIMIZE.
+
+| Query | Table | Files | Data read | Rows read | Middle time |
+| --- | --- | --- | --- | --- | --- |
+| One engine | The real gold table | 1 | 0.8 MB | 150 | 0.323 s |
+| One engine | 50 copies, as appended | 93 | 39.2 MB | 150 | 0.464 s |
+| One engine | 50 copies, after OPTIMIZE | 6 | 6.5 MB | 150 | 0.414 s |
+| One day | The real gold table | 1 | 0.6 MB | 456 | 0.317 s |
+| One day | 50 copies, as appended | 93 | 0.3 MB | 22,800 | 0.350 s |
+| One day | 50 copies, after OPTIMIZE | 6 | 5.2 MB | 22,800 | 0.356 s |
+
+- One engine: 39.2 MB read as appended, 6.5 MB after OPTIMIZE: 6 times less.
+- One day: 0.3 MB read as appended, 5.2 MB after OPTIMIZE: 17 times more. Appending day by day keeps each day in few files; clustering by engine first puts each engine together instead. Which layout is better depends on which question is asked most.
+- The slowest of all 30 queries took 0.495 s. Free Edition's compute is shared, so differences that small say little. The data read comes from Databricks' query history and doesn't depend on that. No answer came from the result cache.
+- Databricks' count of files read was 0 for many of the engine queries, although rows were read, so the data read is used instead.
+- The copies are synthetic: the same simulated engines, each with its own id.
+
+Made by `python -m benchmarks.clustering` on 2026-12-16, commit `377f2c5`, on Databricks Free Edition, the 2X-Small serverless SQL warehouse. Data: NASA C-MAPSS, sha256 74bef434a34db25c.
+
 ## Measured elsewhere
 
 - Data problems caught: [data-quality-report.md](data-quality-report.md)

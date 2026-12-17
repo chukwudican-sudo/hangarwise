@@ -1,0 +1,333 @@
+{
+  "context": {
+    "command": "python -m benchmarks.clustering",
+    "commit": "377f2c5",
+    "date": "2026-12-16",
+    "machine": "Databricks Free Edition, the 2X-Small serverless SQL warehouse",
+    "data": "NASA C-MAPSS, sha256 74bef434a34db25c"
+  },
+  "gold": {
+    "layout": {
+      "files": 1,
+      "bytes": 25029530
+    },
+    "engines": [
+      "AC-00001-L01",
+      "AC-00050-L01",
+      "AC-00097-L01",
+      "AC-00146-L02",
+      "AC-00193-L01"
+    ],
+    "queries": {
+      "one engine": {
+        "runs": [
+          {
+            "total_ms": 323,
+            "read_files": 1,
+            "skipped_files": 0,
+            "read_bytes": 791572,
+            "rows_read": 151,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 379,
+            "read_files": 1,
+            "skipped_files": 0,
+            "read_bytes": 791572,
+            "rows_read": 137,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 301,
+            "read_files": 1,
+            "skipped_files": 0,
+            "read_bytes": 791572,
+            "rows_read": 151,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 379,
+            "read_files": 1,
+            "skipped_files": 0,
+            "read_bytes": 791572,
+            "rows_read": 38,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 305,
+            "read_files": 1,
+            "skipped_files": 0,
+            "read_bytes": 791572,
+            "rows_read": 150,
+            "from_result_cache": false
+          }
+        ],
+        "middle_ms": 323
+      },
+      "one day": {
+        "runs": [
+          {
+            "total_ms": 317,
+            "read_files": 1,
+            "skipped_files": 0,
+            "read_bytes": 610826,
+            "rows_read": 464,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 318,
+            "read_files": 1,
+            "skipped_files": 0,
+            "read_bytes": 610826,
+            "rows_read": 448,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 392,
+            "read_files": 1,
+            "skipped_files": 0,
+            "read_bytes": 610826,
+            "rows_read": 459,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 273,
+            "read_files": 1,
+            "skipped_files": 0,
+            "read_bytes": 610826,
+            "rows_read": 450,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 288,
+            "read_files": 1,
+            "skipped_files": 0,
+            "read_bytes": 610826,
+            "rows_read": 456,
+            "from_result_cache": false
+          }
+        ],
+        "middle_ms": 317
+      }
+    }
+  },
+  "copies": 50,
+  "rows": 3176400,
+  "days": [
+    "2026-01-20",
+    "2026-02-05",
+    "2026-02-15",
+    "2026-03-01",
+    "2026-03-20"
+  ],
+  "before": {
+    "layout": {
+      "files": 93,
+      "bytes": 336642100
+    },
+    "engines": [
+      "AC-00001-L01#0",
+      "AC-00050-L01#18",
+      "AC-00097-L01#27",
+      "AC-00146-L02#36",
+      "AC-00193-L01#45"
+    ],
+    "queries": {
+      "one engine": {
+        "runs": [
+          {
+            "total_ms": 495,
+            "read_files": 0,
+            "skipped_files": 0,
+            "read_bytes": 10419205,
+            "rows_read": 151,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 430,
+            "read_files": 0,
+            "skipped_files": 0,
+            "read_bytes": 38786471,
+            "rows_read": 137,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 492,
+            "read_files": 0,
+            "skipped_files": 0,
+            "read_bytes": 41975346,
+            "rows_read": 151,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 389,
+            "read_files": 0,
+            "skipped_files": 0,
+            "read_bytes": 39198017,
+            "rows_read": 38,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 464,
+            "read_files": 0,
+            "skipped_files": 0,
+            "read_bytes": 41631903,
+            "rows_read": 150,
+            "from_result_cache": false
+          }
+        ],
+        "middle_ms": 464
+      },
+      "one day": {
+        "runs": [
+          {
+            "total_ms": 393,
+            "read_files": 1,
+            "skipped_files": 92,
+            "read_bytes": 314563,
+            "rows_read": 23200,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 350,
+            "read_files": 1,
+            "skipped_files": 92,
+            "read_bytes": 312303,
+            "rows_read": 22400,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 346,
+            "read_files": 1,
+            "skipped_files": 92,
+            "read_bytes": 313991,
+            "rows_read": 22950,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 375,
+            "read_files": 1,
+            "skipped_files": 92,
+            "read_bytes": 312501,
+            "rows_read": 22500,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 348,
+            "read_files": 1,
+            "skipped_files": 92,
+            "read_bytes": 313199,
+            "rows_read": 22800,
+            "from_result_cache": false
+          }
+        ],
+        "middle_ms": 350
+      }
+    }
+  },
+  "after": {
+    "layout": {
+      "files": 6,
+      "bytes": 385837568
+    },
+    "engines": [
+      "AC-00001-L01#0",
+      "AC-00050-L01#18",
+      "AC-00097-L01#27",
+      "AC-00146-L02#36",
+      "AC-00193-L01#45"
+    ],
+    "queries": {
+      "one engine": {
+        "runs": [
+          {
+            "total_ms": 362,
+            "read_files": 1,
+            "skipped_files": 5,
+            "read_bytes": 3021963,
+            "rows_read": 151,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 430,
+            "read_files": 0,
+            "skipped_files": 0,
+            "read_bytes": 6512384,
+            "rows_read": 137,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 414,
+            "read_files": 0,
+            "skipped_files": 0,
+            "read_bytes": 7162351,
+            "rows_read": 151,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 368,
+            "read_files": 0,
+            "skipped_files": 0,
+            "read_bytes": 7162351,
+            "rows_read": 38,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 489,
+            "read_files": 0,
+            "skipped_files": 0,
+            "read_bytes": 6537121,
+            "rows_read": 150,
+            "from_result_cache": false
+          }
+        ],
+        "middle_ms": 414
+      },
+      "one day": {
+        "runs": [
+          {
+            "total_ms": 415,
+            "read_files": 3,
+            "skipped_files": 3,
+            "read_bytes": 5070405,
+            "rows_read": 23200,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 352,
+            "read_files": 3,
+            "skipped_files": 3,
+            "read_bytes": 5209933,
+            "rows_read": 22400,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 356,
+            "read_files": 3,
+            "skipped_files": 3,
+            "read_bytes": 5209933,
+            "rows_read": 22950,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 349,
+            "read_files": 3,
+            "skipped_files": 3,
+            "read_bytes": 5209933,
+            "rows_read": 22500,
+            "from_result_cache": false
+          },
+          {
+            "total_ms": 356,
+            "read_files": 3,
+            "skipped_files": 3,
+            "read_bytes": 5209933,
+            "rows_read": 22800,
+            "from_result_cache": false
+          }
+        ],
+        "middle_ms": 356
+      }
+    }
+  }
+}
