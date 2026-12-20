@@ -339,7 +339,10 @@ def test_an_axis_title_belongs_to_a_field_on_that_axis(sheet):
 
 
 def test_the_map_is_dark_the_way_tableau_writes_it():
-    """Compared with a workbook Tableau Public 2026.3 saved after switching the map to Dark."""
+    """Compared with a workbook Tableau Public 2026.3 saved after switching the map to Dark. The
+    format feature for map styles has to be declared too, or Tableau shows the light map."""
+    manifest = ROOT.find("document-format-change-manifest")
+    assert manifest.find("MapboxVectorStylesAndLayers") is not None
     style = WORKSHEETS["Map"].find("table/style")
     rules = [rule.get("element") for rule in style]
     assert rules[-3:] == ["map-layer", "map", "map-data-layer"]

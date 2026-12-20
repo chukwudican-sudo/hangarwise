@@ -32,7 +32,13 @@ VERSION = "18.1"
 # The oldest Tableau release whose published schema this workbook is checked against.
 SOURCE_BUILD = "2026.1.0 (20261.26.0101.0000)"
 # Names from a workbook saved by Tableau Public 2026.3. A name Tableau doesn't know stops the load.
-FORMAT_FEATURES = ("SheetIdentifierTracking", "WindowsPersistSimpleIdentifiers")
+# MapboxVectorStylesAndLayers: the map style is in the newer format. Without it Tableau read
+# "dark" the old way and showed the light map (2026-12-20).
+FORMAT_FEATURES = (
+    "MapboxVectorStylesAndLayers",
+    "SheetIdentifierTracking",
+    "WindowsPersistSimpleIdentifiers",
+)
 WIDTH, HEIGHT = 1200, 800
 CREDIT = (
     "Data: NASA C-MAPSS turbofan engine degradation simulation. The fleet, its bases and its"

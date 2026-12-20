@@ -2,6 +2,7 @@
 
 <workbook original-version="18.1" source-build="2026.1.0 (20261.26.0101.0000)" source-platform="win" version="18.1">
   <document-format-change-manifest>
+    <MapboxVectorStylesAndLayers />
     <SheetIdentifierTracking />
     <WindowsPersistSimpleIdentifiers />
   </document-format-change-manifest>
