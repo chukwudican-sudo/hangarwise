@@ -5,7 +5,7 @@ NASA C-MAPSS simulated engine data. The fleet, its bases and its costs are made 
 | Folder | What | Opens in |
 | --- | --- | --- |
 | [powerbi/](powerbi) | "Fleet Control Room", five pages | Power BI Desktop, Windows only, free |
-| [tableau/](tableau) | Two of those pages, for anyone with a browser | Tableau Public, free |
+| [tableau/](tableau) | Two of those pages, for anyone with a browser: [published here](https://public.tableau.com/app/profile/chukwudi.ndubuisi/viz/Hangarwise1/Fleetoverview) | Tableau Public, free |
 | [Hangarwise-report.pdf](Hangarwise-report.pdf) | The five Power BI pages, exported on 2026-12-16 | Any PDF reader |
 
 Both are generated from a description in Python, so they can be reviewed and tested without opening them: [powerbi/model.py](powerbi/model.py) and [powerbi/pages.py](powerbi/pages.py), and [tableau/build.py](tableau/build.py). What they read is in the [contract](../docs/contracts/dashboards.md).
@@ -31,7 +31,7 @@ python -m bi.export
 python -m bi.tableau.build --package
 ```
 
-This writes `data/bi/Hangarwise.twbx`, with the data inside, because Tableau Public can't connect to Databricks. Each table is in it twice: as CSV, to read, and as a Tableau extract (`.hyper`), which Tableau Public requires. Open it with Tableau Public 2026.1 or later.
+This writes `data/bi/Hangarwise.twbx`, with the data inside, because Tableau Public can't connect to Databricks. Each table is in it twice: as CSV, to read, and as a Tableau extract (`.hyper`), which Tableau Public requires. Open it with Tableau Public 2026.1 or later, and publish it with **File > Save to Tableau Public As**.
 
 ## Change something
 

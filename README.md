@@ -2,11 +2,11 @@
 
 **NASA C-MAPSS simulated engine data.** No real aircraft, airline or engine is involved.
 
-**See it:** [all five dashboard pages as a PDF](bi/Hangarwise-report.pdf). A public Tableau link and a short video will follow.
+**See it:** [the fleet overview and the policy comparison on Tableau Public](https://public.tableau.com/app/profile/chukwudi.ndubuisi/viz/Hangarwise1/Fleetoverview), interactive in any browser, and [all five Power BI pages as a PDF](bi/Hangarwise-report.pdf). A short video will follow.
 
 Hangarwise is a predictive-maintenance data platform for a simulated fleet of 240 aircraft. Sensor readings land every hour, a Spark pipeline on Databricks cleans them and stops when the data can't be trusted, a model predicts how many flights each engine has left as a cautious range, and an optimizer plans engine swaps within crew, hangar and spare-engine limits. On 20 simulated fleets, planning with the predictions had 89% fewer engine failures and cost 52% less than a tuned fixed interval. A simple rule on the same predictions came close, and the optimizer doesn't win everywhere. All of it runs on free tools: Databricks Free Edition, Airflow in Docker, Power BI Desktop and Tableau Public.
 
-**Status:** everything is built and tested, up to the dashboards and the benchmarks. Still to come: the public Tableau link and the video.
+**Status:** everything is built and tested, up to the dashboards and the benchmarks. Still to come: the video.
 
 ## How it fits together
 
@@ -121,7 +121,7 @@ To stop Airflow, run the same command with `stop` instead of `up -d --build --wa
 
 ### The dashboards
 
-Five Power BI pages, and two of them again in Tableau. Both are written by a script and tested before anyone opens them, and both were checked by hand in the real programs. How to open and change them: [bi/README.md](bi/README.md). The five headline numbers are the same in SQL, in the exported files, in the simulator's own records and in Power BI: [bi-reconciliation.md](docs/bi-reconciliation.md).
+Five Power BI pages, and two of them again in Tableau, [published on Tableau Public](https://public.tableau.com/app/profile/chukwudi.ndubuisi/viz/Hangarwise1/Fleetoverview). Both are written by a script and tested before anyone opens them, and both were checked by hand in the real programs. How to open and change them: [bi/README.md](bi/README.md). The five headline numbers are the same in SQL, in the exported files, in the simulator's own records and in Power BI: [bi-reconciliation.md](docs/bi-reconciliation.md).
 
 ## Design decisions
 
