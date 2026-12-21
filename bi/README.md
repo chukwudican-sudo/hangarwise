@@ -5,7 +5,7 @@ NASA C-MAPSS simulated engine data. The fleet, its bases and its costs are made 
 | Folder | What | Opens in |
 | --- | --- | --- |
 | [powerbi/](powerbi) | "Fleet Control Room", five pages | Power BI Desktop, Windows only, free |
-| [tableau/](tableau) | Two of those pages, for anyone with a browser: [published here](https://public.tableau.com/app/profile/chukwudi.ndubuisi/viz/Hangarwise1/Fleetoverview) | Tableau Public, free |
+| [tableau/](tableau) | Two of those pages, for anyone with a browser: [published here](https://public.tableau.com/app/profile/chukwudi.ndubuisi/viz/Hangarwise/Fleetoverview) | Tableau Public, free |
 | [Hangarwise-report.pdf](Hangarwise-report.pdf) | The five Power BI pages, exported on 2026-12-16 | Any PDF reader |
 
 Both are generated from a description in Python, so they can be reviewed and tested without opening them: [powerbi/model.py](powerbi/model.py) and [powerbi/pages.py](powerbi/pages.py), and [tableau/build.py](tableau/build.py). What they read is in the [contract](../docs/contracts/dashboards.md).
