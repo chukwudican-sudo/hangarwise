@@ -1,12 +1,14 @@
 # Hangarwise
 
-**NASA C-MAPSS simulated engine data.** No real aircraft, airline or engine is involved.
+**Hangarwise — predictive maintenance data platform.** NASA C-MAPSS simulated engine data: no real aircraft, airline or engine is involved.
 
 **See it:** [the fleet overview and the policy comparison on Tableau Public](https://public.tableau.com/app/profile/chukwudi.ndubuisi/viz/Hangarwise/Fleetoverview), interactive in any browser, and [all five Power BI pages as a PDF](bi/Hangarwise-report.pdf). A short video will follow.
 
 Hangarwise is a predictive-maintenance data platform for a simulated fleet of 240 aircraft. Sensor readings land every hour, a Spark pipeline on Databricks cleans them and stops when the data can't be trusted, a model predicts how many flights each engine has left as a cautious range, and an optimizer plans engine swaps within crew, hangar and spare-engine limits. On 20 simulated fleets, planning with the predictions had 89% fewer engine failures and cost 52% less than a tuned fixed interval. A simple rule on the same predictions came close, and the optimizer doesn't win everywhere. All of it runs on free tools: Databricks Free Edition, Airflow in Docker, Power BI Desktop and Tableau Public.
 
 **Status:** everything is built and tested, up to the dashboards and the benchmarks. Still to come: the video.
+
+**Run it:** `pip install -r requirements-dev.txt`, then `pytest` and `python -m simulator.run` (Python 3.12 and Java 17). The full pipeline also needs Docker and a Databricks workspace: see [Run it yourself](#run-it-yourself).
 
 ## How it fits together
 
@@ -28,19 +30,20 @@ flowchart LR
 - **Databricks Free Edition** runs the Spark jobs, deployed as an Asset Bundle. The same code runs on a laptop with local Spark and Delta, which is how the tests run.
 - **Unity Catalog** keeps the answers (when each engine really fails) behind a separate login that only the backtest uses.
 
-## Does planning with predictions help?
+## Results (simulated)
 
-Three ways to decide when to swap an engine, tested on the same 20 simulated fleets of 240 aircraft over 90 days. All three were tuned on other engines first, and all three face the same engines, crews and spare parts. Averages per fleet, with made-up costs:
+Three ways to decide when to swap an engine, tested on the same 20 simulated fleets of 240 aircraft over 90 days. All three were tuned on other engines first, and all three face the same engines, crews and spare parts. Averages per fleet ± one standard deviation between fleets; costs are made-up units.
 
 | | Fixed interval | Threshold rule | Optimizer |
 | --- | --- | --- | --- |
-| Engine failures | 12.3 | **0.3** | 1.4 |
-| Aircraft-days on the ground | 1,260 | 787 | **749** |
-| Flights of engine life thrown away | 25,146 | 4,377 | **2,849** |
-| Cost, in made-up units | 58,634 | 29,853 | **28,131** |
+| Engine failures | 12.3 ± 3.3 | **0.3 ± 1.1** | 1.4 ± 1.3 |
+| Aircraft-days on the ground | 1,260 ± 24 | 787 ± 25 | **749 ± 31** |
+| Flights of engine life thrown away | 25,146 ± 1,287 | 4,377 ± 197 | **2,849 ± 259** |
+| Aircraft available | 94.2% ± 0.1% | 96.4% ± 0.1% | **96.5% ± 0.1%** |
+| Cost | 58,634 ± 1,352 | 29,853 ± 917 | **28,131 ± 1,344** |
 
-- **Predictions make the big difference.** Against swapping every 140 flights, the optimizer has 89% fewer failures and costs 52% less (95% interval: 29,700 to 31,300 units less).
-- **The optimizer adds a little on top.** It costs 6% less than simply swapping when the cautious estimate drops below 15 flights. In return it accepts about one more failure per fleet.
+- **Predictions make the big difference.** Against swapping every 140 flights, the optimizer has 89% fewer failures and costs 52% less: 30,504 units less per fleet (95% interval: 29,719 to 31,288).
+- **A simple threshold rule came close on cost.** The optimizer costs only 6% less than simply swapping when the cautious estimate drops below 15 flights (1,722 units per fleet, 95% interval: 1,272 to 2,172), and in return has about one more failure per fleet.
 - **Retraining the model every week made no clear difference** in these 90 days.
 - **The optimizer doesn't always win.** It beats the fixed interval under every cost and duration that was changed by ±50%. But if a failure cost half as much, the simple threshold rule would be 5% cheaper, and if spare engines came back faster or slower the difference isn't clear. Over 15 what-if scenarios with 1 to 5 crews and a faster or slower repair shop, the optimizer is clearly cheapest in 7, the threshold rule in 4 (by 1 to 3%), and 4 are too close to call. With one crew per base the threshold rule wins every time: there is little left to optimise beyond "most urgent first".
 
@@ -161,3 +164,7 @@ Technical names (the Databricks catalog and logins, the Airflow and Docker names
 NASA C-MAPSS turbofan engine degradation dataset: https://data.nasa.gov/dataset/c-mapss-aircraft-engine-simulator-data
 
 A. Saxena, K. Goebel, D. Simon and N. Eklund, "Damage Propagation Modeling for Aircraft Engine Run-to-Failure Simulation", PHM08, Denver, 2008.
+
+## License
+
+The code is under the MIT license: see [LICENSE](LICENSE). NASA's data isn't part of the repo; it is downloaded when you run the simulator.
